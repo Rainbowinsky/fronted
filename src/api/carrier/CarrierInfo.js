@@ -1,0 +1,44 @@
+import request from '@/utils/request'
+
+// 查询载体信息列表
+export function listCarrierInfo(query) {
+  return request({
+    url: '/carrier/CarrierInfo/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询载体信息详细
+export function getCarrierInfo(id) {
+  return request({
+    url: '/carrier/CarrierInfo/' + id,
+    method: 'get'
+  })
+}
+
+// 新增载体信息
+export function addCarrierInfo(data) {
+  return request({
+    url: '/carrier/CarrierInfo',
+    method: 'post',
+    data: data
+  })
+}
+
+// 修改载体信息
+export function updateCarrierInfo(data) {
+  return request({
+    url: '/carrier/CarrierInfo',
+    method: 'put',
+    data: data
+  })
+}
+
+// 删除载体信息
+export function delCarrierInfo(id) {
+  return request({
+    url: '/carrier/CarrierInfo/' + id,
+    method: 'delete'
+  })
+}

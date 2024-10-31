@@ -1,0 +1,44 @@
+import request from '@/utils/request'
+
+// 查询盘点任务列表
+export function listInventory(query) {
+  return request({
+    url: '/carrier/inventory/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询盘点任务详细
+export function getInventory(id) {
+  return request({
+    url: '/carrier/inventory/' + id,
+    method: 'get'
+  })
+}
+
+// 新增盘点任务
+export function addInventory(data) {
+  return request({
+    url: '/carrier/inventory',
+    method: 'post',
+    data: data
+  })
+}
+
+// 修改盘点任务
+export function updateInventory(data) {
+  return request({
+    url: '/carrier/inventory',
+    method: 'put',
+    data: data
+  })
+}
+
+// 删除盘点任务
+export function delInventory(id) {
+  return request({
+    url: '/carrier/inventory/' + id,
+    method: 'delete'
+  })
+}

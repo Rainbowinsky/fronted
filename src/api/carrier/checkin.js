@@ -1,0 +1,44 @@
+import request from '@/utils/request'
+
+// 查询载体登记申请列表
+export function listCheckin(query) {
+  return request({
+    url: '/carrier/checkin/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询载体登记申请详细
+export function getCheckin(id) {
+  return request({
+    url: '/carrier/checkin/' + id,
+    method: 'get'
+  })
+}
+
+// 新增载体登记申请
+export function addCheckin(data) {
+  return request({
+    url: '/carrier/checkin',
+    method: 'post',
+    data: data
+  })
+}
+
+// 修改载体登记申请
+export function updateCheckin(data) {
+  return request({
+    url: '/carrier/checkin',
+    method: 'put',
+    data: data
+  })
+}
+
+// 删除载体登记申请
+export function delCheckin(id) {
+  return request({
+    url: '/carrier/checkin/' + id,
+    method: 'delete'
+  })
+}
