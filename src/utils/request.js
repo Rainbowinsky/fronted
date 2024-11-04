@@ -104,6 +104,10 @@ service.interceptors.response.use(res => {
       Notification.error({ title: msg })
       return Promise.reject('error')
     } else {
+      // 转total类型
+      if (res.data.total) {
+        res.data.total = Number(res.data.total)
+      }
       return res.data
     }
   },

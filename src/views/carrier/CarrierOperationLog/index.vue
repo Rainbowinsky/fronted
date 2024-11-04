@@ -1,39 +1,6 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="单位名称" prop="companyName">
-        <el-input
-          v-model="queryParams.companyName"
-          placeholder="请输入单位名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="部门名称" prop="departmentName">
-        <el-input
-          v-model="queryParams.departmentName"
-          placeholder="请输入部门名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      
-      <el-form-item label="记录时间" prop="recodeTime">
-        <el-date-picker clearable
-          v-model="queryParams.recodeTime"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择记录时间">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="记录位置" prop="recodeLocation">
-        <el-input
-          v-model="queryParams.recodeLocation"
-          placeholder="请输入记录位置"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="载体名称" prop="mediumName">
         <el-input
           v-model="queryParams.mediumName"
@@ -42,56 +9,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="载体id" prop="mediumId">
-        <el-input
-          v-model="queryParams.mediumId"
-          placeholder="请输入载体id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="密级" prop="securityLevel">
-        <el-input
-          v-model="queryParams.securityLevel"
-          placeholder="请输入密级"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="密级名称" prop="securityLevelName">
-        <el-input
-          v-model="queryParams.securityLevelName"
-          placeholder="请输入密级名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="类型名称" prop="mediumTypeName">
-        <el-input
-          v-model="queryParams.mediumTypeName"
-          placeholder="请输入载体类型名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="责任人" prop="responsiblePerson">
-        <el-input
-          v-model="queryParams.responsiblePerson"
-          placeholder="请输入责任人"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      
-      <el-form-item label="在位柜名称" prop="cabinetName">
-        <el-input
-          v-model="queryParams.cabinetName"
-          placeholder="请输入在位柜名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      
       <el-form-item label="载体编号" prop="mediumNumber">
         <el-input
           v-model="queryParams.mediumNumber"
@@ -100,6 +17,32 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="载体类型" prop="mediumType">
+        <el-select
+        placeholder="请选择载体类型"
+        v-model="queryParams.mediumType"
+        clearable>
+          <el-option 
+          v-for="item in carrierOptions"
+          :key="item.dictValue"
+          :label="item.dictLabel"
+          :value="item.dictValue">
+          </el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="密级" prop="securityLevel">
+        <el-select
+        placeholder="请选择密级"
+        v-model="queryParams.securityLevel"
+        clearable>
+          <el-option 
+          v-for="item in secrecyLevel"
+          :key="item.dictValue"
+          :label="item.dictLabel"
+          :value="item.dictValue">
+          </el-option>
+        </el-select>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -107,7 +50,7 @@
     </el-form>
 
     <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
+      <!-- <el-col :span="1.5">
         <el-button
           type="primary"
           plain
@@ -138,7 +81,7 @@
           @click="handleDelete"
           v-hasPermi="['carrier:CarrierOperationLog:remove']"
         >删除</el-button>
-      </el-col>
+      </el-col> -->
       <el-col :span="1.5">
         <el-button
           type="warning"
@@ -154,55 +97,11 @@
 
     <el-table v-loading="loading" :data="CarrierOperationLogList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="单位名称" align="center" prop="companyName" />
-      <el-table-column label="部门名称" align="center" prop="departmentName" />
-      <el-table-column label="rfid展示" align="center" prop="rfidShow" />
-      <el-table-column label="记录时间" align="center" prop="recodeTime" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.recodeTime, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="记录类型" align="center" prop="recodeType" />
-      <el-table-column label="记录位置" align="center" prop="recodeLocation" />
       <el-table-column label="载体名称" align="center" prop="mediumName" />
-      <el-table-column label="载体id" align="center" prop="mediumId" />
-      <el-table-column label="密级" align="center" prop="securityLevel" />
+      <el-table-column label="rfid" align="center" prop="rfid" />
       <el-table-column label="密级名称" align="center" prop="securityLevelName" />
-      <el-table-column label="载体类型code" align="center" prop="mediumType" />
-      <el-table-column label="载体类型名称" align="center" prop="mediumTypeName" />
-      <el-table-column label="责任人" align="center" prop="responsiblePerson" />
-      <el-table-column label="责任人id" align="center" prop="responsiblePersonId" />
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="在位柜名称" align="center" prop="cabinetName" />
-      <el-table-column label="授权开始时间" align="center" prop="authorizationStartTime" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.authorizationStartTime, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="授权结束时间" align="center" prop="authorizationEndTime" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.authorizationEndTime, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
+      <el-table-column label="载体类型" align="center" prop="mediumTypeName" />
       <el-table-column label="载体编号" align="center" prop="mediumNumber" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['carrier:CarrierOperationLog:edit']"
-          >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['carrier:CarrierOperationLog:remove']"
-          >删除</el-button>
-        </template>
-      </el-table-column>
     </el-table>
     
     <pagination
@@ -293,6 +192,7 @@
 </template>
 
 <script>
+import { listData } from "@/api/system/dict/data";
 import { listCarrierOperationLog, getCarrierOperationLog, delCarrierOperationLog, addCarrierOperationLog, updateCarrierOperationLog } from "@/api/carrier/CarrierOperationLog";
 
 export default {
@@ -321,39 +221,14 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        companyName: null,
-        departmentName: null,
-        rfidShow: null,
-        recodeTime: null,
-        recodeType: null,
-        recodeLocation: null,
-        mediumName: null,
-        mediumId: null,
-        securityLevel: null,
-        securityLevelName: null,
-        mediumType: null,
-        mediumTypeName: null,
-        responsiblePerson: null,
-        responsiblePersonId: null,
-        mediumStatusCode: null,
-        mediumStatusName: null,
-        operationPersonId: null,
-        operationPersonName: null,
-        izAlert: null,
-        alertType: null,
-        result: null,
-        izHandle: null,
-        resultTime: null,
-        resultPersonId: null,
-        resultPersonName: null,
-        rfidMark: null,
-        cabinetName: null,
-        cabinetItemCode: null,
-        authorizationStartTime: null,
-        authorizationEndTime: null,
-        mediumNumber: null,
-        picList: null,
+        queryParams: '',
+        securityLevel: '',
+        mediumType: '',
+        mediumName: '',
+        
       },
+      carrierOptions: [],
+      secrecyLevel:[],
       // 表单参数
       form: {},
       // 表单校验
@@ -363,8 +238,16 @@ export default {
   },
   created() {
     this.getList();
+    this.getDictData()
   },
   methods: {
+    // 获取类型 密级
+    async getDictData(type) {
+      let res = await listData({ dictType: 'secrecy_level' })
+      this.secrecyLevel = res.rows || []
+      let req = await listData({ dictType: 'carrier_type' })
+      this.carrierOptions = req.rows || []
+    },
     /** 查询载体操作列表 */
     getList() {
       this.loading = true;
@@ -381,52 +264,7 @@ export default {
     },
     // 表单重置
     reset() {
-      this.form = {
-        companyName: null,
-        companyId: null,
-        departmentName: null,
-        departmentId: null,
-        rfidShow: null,
-        recodeTime: null,
-        recodeType: null,
-        recodeLocation: null,
-        mediumName: null,
-        mediumId: null,
-        securityLevel: null,
-        securityLevelName: null,
-        mediumType: null,
-        mediumTypeName: null,
-        responsiblePerson: null,
-        responsiblePersonId: null,
-        createTime: null,
-        createBy: null,
-        updateTime: null,
-        updateBy: null,
-        remark: null,
-        mediumStatusCode: null,
-        mediumStatusName: null,
-        operationPersonId: null,
-        operationPersonName: null,
-        izAlert: null,
-        alertType: null,
-        result: null,
-        izHandle: null,
-        resultTime: null,
-        resultPersonId: null,
-        resultPersonName: null,
-        rfidMark: null,
-        cabinetId: null,
-        cabinetName: null,
-        cabinetItemId: null,
-        cabinetItemCode: null,
-        authorizationStartTime: null,
-        authorizationEndTime: null,
-        mediumNumber: null,
-        holderName: null,
-        holderNameId: null,
-        picList: null,
-        tenantId: null
-      };
+      this.form = {};
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
