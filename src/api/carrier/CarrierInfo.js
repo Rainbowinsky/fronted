@@ -42,3 +42,11 @@ export function delCarrierInfo(id) {
     method: 'delete'
   })
 }
+// 查询柜格信息
+export function getSelectCarrCabinet() {
+  return request({
+    url: '/carrier/CarrierInfo/selectCarrCabinetList',
+    method: 'get'
+  })
+}
+
