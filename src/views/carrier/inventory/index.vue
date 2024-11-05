@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="110px">
       <el-form-item label="盘点任务标题" prop="title">
         <el-input
           v-model="queryParams.title"
@@ -9,77 +9,31 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="盘点时间" prop="inventoryDate">
-        <el-date-picker clearable
-          v-model="queryParams.inventoryDate"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择盘点时间">
-        </el-date-picker>
-      </el-form-item>
       <el-form-item label="盘点负责人" prop="inventoryStaff">
-        <el-input
-          v-model="queryParams.inventoryStaff"
-          placeholder="请输入盘点负责人"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+        <el-select
+        placeholder="请选择盘点负责人"
+        v-model="queryParams.securityLevel"
+        clearable>
+          <el-option 
+          v-for="item in []"
+          :key="item.dictValue"
+          :label="item.dictLabel"
+          :value="item.dictValue">
+          </el-option>
+        </el-select>
       </el-form-item>
-      <el-form-item label="计划开始日期" prop="planStartDate">
-        <el-date-picker clearable
-          v-model="queryParams.planStartDate"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择计划开始日期">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="实际开始日期" prop="actualStartDate">
-        <el-date-picker clearable
-          v-model="queryParams.actualStartDate"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择实际开始日期">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="计划结束日期" prop="planEndDate">
-        <el-date-picker clearable
-          v-model="queryParams.planEndDate"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择计划结束日期">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="实际结束日期" prop="actualEndDate">
-        <el-date-picker clearable
-          v-model="queryParams.actualEndDate"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择实际结束日期">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="盘点柜组" prop="cabinetId">
-        <el-input
-          v-model="queryParams.cabinetId"
-          placeholder="请输入盘点柜组"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="柜格id" prop="cabinetItemId">
-        <el-input
-          v-model="queryParams.cabinetItemId"
-          placeholder="请输入柜格id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="区域id" prop="locationId">
-        <el-input
-          v-model="queryParams.locationId"
-          placeholder="请输入区域id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="盘点状态" prop="inventoryStaff">
+        <el-select
+        placeholder="请选择盘点状态"
+        v-model="queryParams.securityLevel"
+        clearable>
+          <el-option 
+          v-for="item in []"
+          :key="item.dictValue"
+          :label="item.dictLabel"
+          :value="item.dictValue">
+          </el-option>
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -141,49 +95,55 @@
           <span>{{ parseTime(scope.row.inventoryDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="盘点负责人" align="center" prop="inventoryStaff" />
-      <el-table-column label="计划开始日期" align="center" prop="planStartDate" width="180">
+      <el-table-column label="负责人" align="center" prop="inventoryStaff" />
+      <el-table-column label="盘点柜组" align="center" prop="cabinetId" />
+
+      <el-table-column label="开始日期" align="center" prop="planStartDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.planStartDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="实际开始日期" align="center" prop="actualStartDate" width="180">
+      <!-- <el-table-column label="实际开始日期" align="center" prop="actualStartDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.actualStartDate, '{y}-{m}-{d}') }}</span>
         </template>
-      </el-table-column>
+      </el-table-column> -->
+      <el-table-column label="状态" align="center" prop="status" />
       <el-table-column label="计划结束日期" align="center" prop="planEndDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.planEndDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="实际结束日期" align="center" prop="actualEndDate" width="180">
+      <!-- <el-table-column label="实际结束日期" align="center" prop="actualEndDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.actualEndDate, '{y}-{m}-{d}') }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="盘点状态" align="center" prop="status" />
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="盘点柜组" align="center" prop="cabinetId" />
+      </el-table-column> -->
+      <!-- <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="柜格id" align="center" prop="cabinetItemId" />
       <el-table-column label="区域id" align="center" prop="locationId" />
-      <el-table-column label="盘点类型，0手动，1自动" align="center" prop="type" />
+      <el-table-column label="盘点类型，0手动，1自动" align="center" prop="type" /> -->
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
             type="text"
-            icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
-            v-hasPermi="['carrier:inventory:edit']"
-          >修改</el-button>
+          >详情</el-button>
           <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
-            v-hasPermi="['carrier:inventory:remove']"
-          >删除</el-button>
+            v-hasPermi="['carrier:inventory:edit']"
+          >手动盘点</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-delete"
+            @click="handleDelete(scope.row)"
+            v-hasPermi="['carrier:inventory:edit']"
+          >自动盘点</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -197,23 +157,30 @@
     />
 
     <!-- 添加或修改盘点任务对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="盘点任务标题" prop="title">
+    <el-dialog :title="title" :visible.sync="open" width="60%" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="110px" :inline="true">
+        <el-form-item label="盘点标题" prop="title">
           <el-input v-model="form.title" placeholder="请输入盘点任务标题" />
         </el-form-item>
-        <el-form-item label="盘点时间" prop="inventoryDate">
-          <el-date-picker clearable
-            v-model="form.inventoryDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择盘点时间">
-          </el-date-picker>
+        <el-form-item label="盘点人" prop="inventoryStaff">
+          <el-input v-model="form.inventoryStaff" placeholder="请输入盘点人"></el-input>
         </el-form-item>
-        <el-form-item label="盘点负责人" prop="inventoryStaff">
-          <el-input v-model="form.inventoryStaff" placeholder="请输入盘点负责人" />
+        <el-form-item label="负责人" prop="inventoryStaff">
+          <el-select
+          filterable
+          placeholder="请选择负责人"
+          v-model="form.inventoryStaff"
+          :disabled="disabled"
+          clearable>
+            <el-option 
+            v-for="item in seletUser"
+            :key="item.userId"
+            :label="item.userName"
+            :value="item.userId">
+            </el-option>
+          </el-select>
         </el-form-item>
-        <el-form-item label="计划开始日期" prop="planStartDate">
+        <el-form-item label="计划盘点时间" prop="planStartDate">
           <el-date-picker clearable
             v-model="form.planStartDate"
             type="date"
@@ -221,15 +188,7 @@
             placeholder="请选择计划开始日期">
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="实际开始日期" prop="actualStartDate">
-          <el-date-picker clearable
-            v-model="form.actualStartDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择实际开始日期">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="计划结束日期" prop="planEndDate">
+        <el-form-item label="计划结束时间" prop="planEndDate">
           <el-date-picker clearable
             v-model="form.planEndDate"
             type="date"
@@ -237,27 +196,91 @@
             placeholder="请选择计划结束日期">
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="实际结束日期" prop="actualEndDate">
-          <el-date-picker clearable
-            v-model="form.actualEndDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择实际结束日期">
-          </el-date-picker>
-        </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" placeholder="请输入备注" />
         </el-form-item>
-        <el-form-item label="盘点柜组" prop="cabinetId">
-          <el-input v-model="form.cabinetId" placeholder="请输入盘点柜组" />
-        </el-form-item>
-        <el-form-item label="柜格id" prop="cabinetItemId">
-          <el-input v-model="form.cabinetItemId" placeholder="请输入柜格id" />
-        </el-form-item>
-        <el-form-item label="区域id" prop="locationId">
-          <el-input v-model="form.locationId" placeholder="请输入区域id" />
-        </el-form-item>
       </el-form>
+      <h2>盘点载体</h2>
+      <div>
+      <el-row :gutter="20">
+        <!--部门数据-->
+        <el-col :span="4" :xs="24">
+          <div class="left-tree">
+            <div class="head-container">
+              <el-input
+                v-model="deptName"
+                placeholder="请输入部门名称"
+                clearable
+                size="small"
+                prefix-icon="el-icon-search"
+                style="margin-bottom: 20px"
+              />
+            </div>
+            <div class="detp-tree">
+              <el-tree
+                :data="deptOptions"
+                :props="defaultProps"
+                :expand-on-click-node="false"
+                :filter-node-method="filterNode"
+                ref="tree"
+                node-key="id"
+                default-expand-all
+                highlight-current
+                @node-click="handleNodeClick"
+              />
+            </div>
+          </div>
+        </el-col>
+        <!--用户数据-->
+        <el-col :span="20" :xs="24">
+            <el-form :model="userParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+              <el-form-item label="载体编码" prop="userName">
+                <el-input
+                  v-model="userParams.userName"
+                  placeholder="请输入载体编码"
+                  clearable
+                  style="width: 240px"
+                  @keyup.enter.native="handleQuery"
+                />
+              </el-form-item>
+              <el-form-item label="载体类型" prop="type">
+                <el-select
+                placeholder="请选择载体类型"
+                v-model="queryParams.type"
+                clearable>
+                  <el-option 
+                  v-for="item in carrierOptions"
+                  :key="item.dictValue"
+                  :label="item.dictLabel"
+                  :value="item.dictValue">
+                  </el-option>
+                </el-select>
+              </el-form-item>
+              <el-form-item>
+                <el-button type="primary" icon="el-icon-search" size="mini" @click="carrierQuery">搜索</el-button>
+                <el-button icon="el-icon-refresh" size="mini" @click="carrierReset">重置</el-button>
+              </el-form-item>
+            </el-form>
+            <el-table v-loading="loading" :data="carrier.list" @selection-change="handleSelectionChange">
+              <el-table-column type="selection" width="50" align="center" />
+              <el-table-column type="index" label="唯一标识"  width="85" align="center" />
+              <el-table-column label="载体名称" align="center" prop="name" />
+              <el-table-column label="frid" align="center" prop="rfid" />
+              <el-table-column label="责任人" align="center" prop="responsiblePerson" />
+              <el-table-column label="载体类型" align="center" prop="typeName" />
+              <el-table-column label="保密级别" align="center" prop="securityLevelName" />
+              <el-table-column label="状态" align="center" prop="statusName" />
+            </el-table>
+            <pagination
+              v-show="carrier.total>0"
+              :total="carrier.total"
+              :page.sync="carrier.pageNum"
+              :limit.sync="carrier.pageSize"
+              @pagination="getList"
+            />
+        </el-col>
+      </el-row>
+      </div>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
@@ -267,7 +290,10 @@
 </template>
 
 <script>
+import { listData } from "@/api/system/dict/data";
 import { listInventory, getInventory, delInventory, addInventory, updateInventory } from "@/api/carrier/inventory";
+import { listCarrierInfo } from "@/api/carrier/CarrierInfo";
+import { listUser,deptTreeSelect } from "@/api/system/user";
 
 export default {
   name: "Inventory",
@@ -308,17 +334,65 @@ export default {
         locationId: null,
         type: null,
       },
+      deptName:'',
+      defaultProps: {
+        children: "children",
+        label: "label"
+      },
+      disabled:true,
+      deptOptions:[],
+      userParams: {},
+      carrierOptions:[],
       // 表单参数
-      form: {},
+      form: {
+        title: '',
+        inventoryStaff:'',
+        planStartDate:'',
+        planEndDate:'',
+        remark:'',
+      },
+      seletUser:[],
+      carrier: {
+        pageNum: 1,
+        pageSize: 10,
+        total: 0,
+        list: []
+      },
       // 表单校验
       rules: {
+        title: [
+          { required: true, message: "载体标题不能为空", trigger: "blur" }
+        ],
+        inventoryStaff:[
+          { required: true, message: "负责人不能为空", trigger: "blur" }
+        ],
+        planStartDate:[
+          { required: true, message: "计划开始时间不能为空", trigger: "blur" }
+        ],
+        planEndDate: [
+          { required: true, message: "计划结束时间不能为空", trigger: "change" }
+        ],
       }
     };
   },
+  watch: {
+    // 根据名称筛选部门树
+    deptName(val) {
+      this.$refs.tree.filter(val);
+    }
+  },
   created() {
     this.getList();
+    this.getDictData();
   },
   methods: {
+    // 获取类型
+    async getDictData(type) {
+      // let res = await listData({ dictType: 'secrecy_level' })
+      // this.secrecyLevel = res.rows || []
+      let req = await listData({ dictType: 'carrier_type' })
+      this.carrierOptions = req.rows || []
+    },
     /** 查询盘点任务列表 */
     getList() {
       this.loading = true;
@@ -373,21 +447,50 @@ export default {
       this.single = selection.length!==1
       this.multiple = !selection.length
     },
+    async getlistCarrierInfo() {
+      let { pageNum, pageSize } = this.carrier
+      let res = await listCarrierInfo({pageNum, pageSize})
+      if (res.code == 200) {
+        this.carrier.list = res.rows
+        this.carrier.total = res.total
+      }
+    },
     /** 新增按钮操作 */
-    handleAdd() {
+    async handleAdd() {
       this.reset();
       this.open = true;
+      this.getDeptTree();
+      this.getlistCarrierInfo();
+      let req = await listUser()
+      this.seletUser = req.rows
       this.title = "添加盘点任务";
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
       const id = row.id || this.ids
+      this.getDeptTree();
       getInventory(id).then(response => {
         this.form = response.data;
         this.open = true;
         this.title = "修改盘点任务";
       });
+    },
+    /** 查询部门下拉树结构 */
+    getDeptTree() {
+      deptTreeSelect().then(response => {
+        this.deptOptions = response.data;
+      });
+    },
+    // 筛选节点
+    filterNode(value, data) {
+      if (!value) return true;
+      return data.label.indexOf(value) !== -1;
+    },
+    // 节点单击事件
+    handleNodeClick(data) {
+      this.userParams.deptId = data.id;
+      this.deptQuery();
     },
     /** 提交按钮 */
     submitForm() {
@@ -408,6 +511,16 @@ export default {
           }
         }
       });
+    },
+    /** 搜索按钮操作 */
+    carrierQuery() {
+      this.carrier.pageNum = 1;
+      this.getuserList();
+    },
+    carrierReset() {
+      Object.keys(this.carrier).forEach(key => {
+        this.carrier[key] = "";
+      })
     },
     /** 删除按钮操作 */
     handleDelete(row) {
