@@ -237,10 +237,10 @@
           </el-select>
         </el-form-item>
         <el-form-item label="保密期限(天)" prop="secrecyPeriod">
-          <el-input v-model="form.secrecyPeriod" :disabled="disabled" placeholder="请输入保密期限(天)" />
+          <el-input v-model="form.secrecyPeriod" type="number" :disabled="disabled" placeholder="请输入保密期限(天)" />
         </el-form-item>
         <el-form-item label="使用寿命" prop="usefulLife">
-          <el-input v-model="form.usefulLife" :disabled="disabled" placeholder="请输入使用寿命(天)" />
+          <el-input v-model="form.usefulLife" type="number" :disabled="disabled" placeholder="请输入使用寿命(天)" />
         </el-form-item>
       </el-form>
       <h2>知悉范围</h2>
