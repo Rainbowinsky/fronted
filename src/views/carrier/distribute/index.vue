@@ -1,7 +1,6 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      
       <el-form-item label="申请单号" prop="applyNumber">
         <el-input
           v-model="queryParams.applyNumber"
@@ -10,54 +9,15 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="标题" prop="applyTitle">
-        <el-input
-          v-model="queryParams.applyTitle"
-          placeholder="请输入标题"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="用途" prop="purpose">
-        <el-input
-          v-model="queryParams.purpose"
-          placeholder="请输入用途"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="申请人" prop="applicant">
-        <el-input
-          v-model="queryParams.applicant"
-          placeholder="请输入申请人"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="申请级别" prop="level">
-        <el-input
-          v-model="queryParams.level"
-          placeholder="请输入申请级别"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      
-      <el-form-item label="单据状态" prop="state">
-        <el-input
-          v-model="queryParams.state"
-          placeholder="请输入单据状态"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="流程状态" prop="processFlag">
-        <el-input
-          v-model="queryParams.processFlag"
-          placeholder="请输入流程状态"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="申请类型" prop="type">
+        <el-select v-model="queryParams.type" placeholder="请选择申请类型">
+          <el-option 
+          v-for="item in []" 
+          :key="item.value" 
+          :label="item.label" 
+          :value="item.value">
+          </el-option>
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -76,7 +36,7 @@
           v-hasPermi="['carrier:distribute:add']"
         >新增</el-button>
       </el-col>
-      <el-col :span="1.5">
+      <!-- <el-col :span="1.5">
         <el-button
           type="success"
           plain
@@ -86,7 +46,7 @@
           @click="handleUpdate"
           v-hasPermi="['carrier:distribute:edit']"
         >修改</el-button>
-      </el-col>
+      </el-col> -->
       <el-col :span="1.5">
         <el-button
           type="danger"
@@ -113,34 +73,21 @@
 
     <el-table v-loading="loading" :data="distributeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="唯一编号" align="center" prop="code" />
-      <el-table-column label="申请单号" align="center" prop="applyNumber" />
-      <el-table-column label="标题" align="center" prop="applyTitle" />
-      <el-table-column label="用途" align="center" prop="purpose" />
+      <el-table-column label="编号" align="center" prop="code" />
+      <el-table-column label="申请单号" align="center" prop="applyTitle" />
+      <el-table-column label="申请标题" align="center" prop="applyTitle" />
+      <el-table-column label="申请用途" align="center" prop="purpose" />
+      <el-table-column label="申请类型" align="center" prop="applyNumber" />
       <el-table-column label="申请人" align="center" prop="applicant" />
-      <el-table-column label="申请级别" align="center" prop="level" />
-      <el-table-column label="预计分发日期" align="center" prop="distributeDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.distributeDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="实际分发日期" align="center" prop="actualDistributeDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.actualDistributeDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="单据状态" align="center" prop="state" />
-      <el-table-column label="流程状态" align="center" prop="processFlag" />
-      <el-table-column label="申请部门" align="center" prop="applicantDeptName" />
-      <el-table-column label="是否运行外出" align="center" prop="allowInout" />
+      <el-table-column label="预计申请时间" align="center" prop="level" />
+      <el-table-column label="状态" align="center" prop="processFlag" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
             type="text"
             icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
+            @click="handleUpdate(scope.row,'edit')"
             v-hasPermi="['carrier:distribute:edit']"
           >修改</el-button>
           <el-button
@@ -150,6 +97,13 @@
             @click="handleDelete(scope.row)"
             v-hasPermi="['carrier:distribute:remove']"
           >删除</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-delete"
+            @click="handleUpdate(scope.row,'view')"
+            v-hasPermi="['carrier:distribute:remove']"
+          >详情</el-button>
         </template>
       </el-table-column>
     </el-table>
