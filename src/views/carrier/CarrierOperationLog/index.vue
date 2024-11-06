@@ -102,6 +102,15 @@
       <el-table-column label="密级名称" align="center" prop="securityLevelName" />
       <el-table-column label="载体类型" align="center" prop="mediumTypeName" />
       <el-table-column label="载体编号" align="center" prop="mediumNumber" />
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+        <template slot-scope="scope">
+          <el-button
+            size="mini"
+            type="text"
+            @click="handleUpdate(scope.row,'view')"
+          >操作记录</el-button>
+        </template>
+      </el-table-column>
     </el-table>
     
     <pagination
@@ -293,10 +302,11 @@ export default {
     handleUpdate(row) {
       this.reset();
       const id = row.id || this.ids
+      this.title = "操作记录";
       getCarrierOperationLog(id).then(response => {
         this.form = response.data;
         this.open = true;
-        this.title = "修改载体操作";
+        //this.title = "修改载体操作";
       });
     },
     /** 提交按钮 */
