@@ -49,4 +49,12 @@ export function getSelectCarrCabinet() {
     method: 'get'
   })
 }
+// 根据区域查询所属载体信息
+export function getSelectAreaCarrCabinetList(data) {
+  return request({
+    url: '/carrier/CarrierInfo/selectAreaCarrCabinetList',
+    method: 'post',
+    data
+  })
+}
 

@@ -59,7 +59,7 @@
           icon="el-icon-edit"
           size="mini"
           :disabled="single"
-          @click="handleUpdate"
+          @click="handleUpdate('','edit')"
           v-hasPermi="['carrier:inventory:edit']"
         >修改</el-button>
       </el-col>
@@ -74,6 +74,16 @@
           v-hasPermi="['carrier:inventory:remove']"
         >删除</el-button>
       </el-col>
+      <!-- <el-col :span="1.5">
+        <el-button
+          type="warning"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleExport"
+          v-hasPermi="['carrier:inventory:export']"
+        >导入</el-button>
+      </el-col> -->
       <el-col :span="1.5">
         <el-button
           type="warning"
@@ -91,24 +101,16 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="盘点任务标题" align="center" prop="title" />
       <el-table-column label="盘点时间" align="center" prop="inventoryDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.inventoryDate, '{y}-{m}-{d}') }}</span>
-        </template>
       </el-table-column>
       <el-table-column label="负责人" align="center" prop="inventoryStaff" />
       <el-table-column label="盘点柜组" align="center" prop="cabinetId" />
-
-      <el-table-column label="开始日期" align="center" prop="planStartDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.planStartDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
+      <el-table-column label="开始日期" align="center" prop="planStartDate"></el-table-column>
       <!-- <el-table-column label="实际开始日期" align="center" prop="actualStartDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.actualStartDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column> -->
-      <el-table-column label="状态" align="center" prop="status" />
+      <el-table-column label="状态" align="center" prop="statusName" />
       <el-table-column label="计划结束日期" align="center" prop="planEndDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.planEndDate, '{y}-{m}-{d}') }}</span>
@@ -128,20 +130,18 @@
           <el-button
             size="mini"
             type="text"
-            @click="handleUpdate(scope.row)"
+            @click="handleUpdate(scope.row,'view')"
           >详情</el-button>
           <el-button
             size="mini"
             type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
+            @click="handleUpdate(scope.row,'edit',)"
             v-hasPermi="['carrier:inventory:edit']"
           >手动盘点</el-button>
           <el-button
             size="mini"
             type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
+            @click="handleUpdate(scope.row,'edit',)"
             v-hasPermi="['carrier:inventory:edit']"
           >自动盘点</el-button>
         </template>
@@ -157,20 +157,34 @@
     />
 
     <!-- 添加或修改盘点任务对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="60%" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="110px" :inline="true">
+    <el-dialog :title="title" :visible.sync="open" width="60%" @close="cancel" append-to-body>
+      <el-form ref="form" class="class_form" :model="form" :rules="rules" label-width="110px" :inline="true">
         <el-form-item label="盘点标题" prop="title">
-          <el-input v-model="form.title" placeholder="请输入盘点任务标题" />
+          <el-input v-model="form.title" :disabled="disabled" placeholder="请输入盘点任务标题" />
         </el-form-item>
-        <el-form-item label="盘点人" prop="inventoryStaff">
-          <el-input v-model="form.inventoryStaff" placeholder="请输入盘点人"></el-input>
+        <el-form-item label="盘点人" prop="inventoryStaffId">
+          <el-select
+          filterable
+          placeholder="请选择盘点人"
+          v-model="form.inventoryStaffId"
+          :disabled="disabled"
+          @change="inventoryChange"
+          clearable>
+            <el-option 
+            v-for="item in seletUser"
+            :key="item.userId"
+            :label="item.userName"
+            :value="item.userId">
+            </el-option>
+          </el-select>
         </el-form-item>
-        <el-form-item label="负责人" prop="inventoryStaff">
+        <el-form-item label="负责人" prop="responsiblePersonId">
           <el-select
           filterable
           placeholder="请选择负责人"
-          v-model="form.inventoryStaff"
+          v-model="form.responsiblePersonId"
           :disabled="disabled"
+          @change="responsibleChange"
           clearable>
             <el-option 
             v-for="item in seletUser"
@@ -185,6 +199,7 @@
             v-model="form.planStartDate"
             type="date"
             value-format="yyyy-MM-dd"
+            :disabled="disabled"
             placeholder="请选择计划开始日期">
           </el-date-picker>
         </el-form-item>
@@ -193,60 +208,44 @@
             v-model="form.planEndDate"
             type="date"
             value-format="yyyy-MM-dd"
+            :disabled="disabled"
             placeholder="请选择计划结束日期">
           </el-date-picker>
         </el-form-item>
+        <el-form-item label="区域" prop="locationIds">
+          <el-cascader
+          v-model="form.locationIds"
+          :options="areaOptions"
+          @change="handleAreaChange"
+          :disabled="disabled"
+          :props="{
+            checkStrictly:true,
+            label:'regionName',
+            value:'regionCode',
+          }"
+          clearable></el-cascader>
+        </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注" />
+          <el-input style="width: 550px;" type="textarea" :rows="3" v-model="form.remark" :disabled="disabled" placeholder="请输入备注" />
         </el-form-item>
       </el-form>
       <h2>盘点载体</h2>
       <div>
       <el-row :gutter="20">
-        <!--部门数据-->
-        <el-col :span="4" :xs="24">
-          <div class="left-tree">
-            <div class="head-container">
-              <el-input
-                v-model="deptName"
-                placeholder="请输入部门名称"
-                clearable
-                size="small"
-                prefix-icon="el-icon-search"
-                style="margin-bottom: 20px"
-              />
-            </div>
-            <div class="detp-tree">
-              <el-tree
-                :data="deptOptions"
-                :props="defaultProps"
-                :expand-on-click-node="false"
-                :filter-node-method="filterNode"
-                ref="tree"
-                node-key="id"
-                default-expand-all
-                highlight-current
-                @node-click="handleNodeClick"
-              />
-            </div>
-          </div>
-        </el-col>
         <!--用户数据-->
-        <el-col :span="20" :xs="24">
-            <el-form :model="userParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+            <!-- <el-form :model="userParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
               <el-form-item label="载体编码" prop="userName">
                 <el-input
-                  v-model="userParams.userName"
+                  v-model="carrierForm.number"
                   placeholder="请输入载体编码"
                   clearable
                   style="width: 240px"
-                  @keyup.enter.native="handleQuery"
                 />
               </el-form-item>
               <el-form-item label="载体类型" prop="type">
                 <el-select
                 placeholder="请选择载体类型"
-                v-model="queryParams.type"
+                v-model="carrierForm.type"
                 clearable>
                   <el-option 
                   v-for="item in carrierOptions"
@@ -260,29 +259,42 @@
                 <el-button type="primary" icon="el-icon-search" size="mini" @click="carrierQuery">搜索</el-button>
                 <el-button icon="el-icon-refresh" size="mini" @click="carrierReset">重置</el-button>
               </el-form-item>
-            </el-form>
-            <el-table v-loading="loading" :data="carrier.list" @selection-change="handleSelectionChange">
-              <el-table-column type="selection" width="50" align="center" />
-              <el-table-column type="index" label="唯一标识"  width="85" align="center" />
-              <el-table-column label="载体名称" align="center" prop="name" />
-              <el-table-column label="frid" align="center" prop="rfid" />
-              <el-table-column label="责任人" align="center" prop="responsiblePerson" />
-              <el-table-column label="载体类型" align="center" prop="typeName" />
-              <el-table-column label="保密级别" align="center" prop="securityLevelName" />
-              <el-table-column label="状态" align="center" prop="statusName" />
-            </el-table>
-            <pagination
-              v-show="carrier.total>0"
-              :total="carrier.total"
-              :page.sync="carrier.pageNum"
-              :limit.sync="carrier.pageSize"
-              @pagination="getList"
-            />
-        </el-col>
+            </el-form> -->
+        <el-table v-loading="loading" :data="carrier.list">
+          <el-table-column type="index" label="唯一标识"  width="85" align="center" />
+          <el-table-column label="载体名称" align="center" prop="name" />
+          <el-table-column label="frid" align="center" prop="rfid" />
+          <el-table-column label="责任人" align="center" prop="responsiblePerson" />
+          <el-table-column label="载体类型" align="center" prop="typeName" />
+          <el-table-column label="保密级别" align="center" prop="securityLevelName" />
+          <el-table-column label="状态" align="center" prop="statusName" >
+            <template slot-scope="{row}">
+              <div v-if="viewType=='edit'">
+                <el-select v-model="row.status">
+                  <el-option
+                  v-for="item in carrierStatus"
+                  :key="item.dictValue"
+                  :label="item.dictLabel"
+                  :value="item.dictValue">
+                  </el-option>
+                </el-select></div>
+              <div v-else>
+                {{ row.statusName }}
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
+        <pagination
+          v-show="carrier.total>0"
+          :total="carrier.total"
+          :page.sync="carrier.pageNum"
+          :limit.sync="carrier.pageSize"
+          @pagination="getList"
+        />
       </el-row>
       </div>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
+        <el-button type="primary" @click="submitForm" v-if="!disabled">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
@@ -292,8 +304,10 @@
 <script>
 import { listData } from "@/api/system/dict/data";
 import { listInventory, getInventory, delInventory, addInventory, updateInventory } from "@/api/carrier/inventory";
-import { listCarrierInfo } from "@/api/carrier/CarrierInfo";
+import { getSelectAreaCarrCabinetList } from "@/api/carrier/CarrierInfo";
 import { listUser,deptTreeSelect } from "@/api/system/user";
+import { listLocation } from "@/api/carrier/location";
+import { getParentsById } from "@/utils/ruoyi.js";
 
 export default {
   name: "Inventory",
@@ -321,38 +335,42 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        title: null,
-        inventoryDate: null,
-        inventoryStaff: null,
-        planStartDate: null,
-        actualStartDate: null,
-        planEndDate: null,
-        actualEndDate: null,
-        status: null,
-        cabinetId: null,
-        cabinetItemId: null,
-        locationId: null,
-        type: null,
+        title: '',
+        inventoryStaff:'',
+        status: '',
       },
       deptName:'',
       defaultProps: {
         children: "children",
         label: "label"
       },
-      disabled:true,
+      disabled:false,
       deptOptions:[],
       userParams: {},
       carrierOptions:[],
       // 表单参数
       form: {
         title: '',
+        inventoryStaffId: '',
         inventoryStaff:'',
-        planStartDate:'',
+        planStartDate: '',
+        locationIds:'',
+        responsiblePersonId: '',
+        responsiblePerson:'',
         planEndDate:'',
         remark:'',
       },
-      seletUser:[],
+      inventoryDetailList:[],
+      seletUser: [],
+      areaOptions:[],
+      carrierStatus: [],
+      viewType:"",
+      carrierForm: {
+        number: '',
+        type:'',
+      },
       carrier: {
+        regionCode:"", //区域编码
         pageNum: 1,
         pageSize: 10,
         total: 0,
@@ -363,7 +381,13 @@ export default {
         title: [
           { required: true, message: "载体标题不能为空", trigger: "blur" }
         ],
-        inventoryStaff:[
+        inventoryStaffId:[
+          { required: true, message: "盘点人不能为空", trigger: "blur" }
+        ],
+        locationIds:[
+          { required: true, message: "区域不能为空", trigger: "change" }
+        ],
+        responsiblePersonId:[
           { required: true, message: "负责人不能为空", trigger: "blur" }
         ],
         planStartDate:[
@@ -379,6 +403,14 @@ export default {
     // 根据名称筛选部门树
     deptName(val) {
       this.$refs.tree.filter(val);
+    }
+  },
+  computed: {
+    carrierColumn() {
+      if (this.carrierForm.list.length > 0) {
+        let total = this.carrierForm.list.length
+        return this.carrierForm.list.slice(this.carrier.pageNum - 1, this.carrier.pageNum * this.carrier.pageSize)
+      }
     }
   },
   created() {
@@ -410,24 +442,15 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        title: null,
-        inventoryDate: null,
-        inventoryStaff: null,
-        planStartDate: null,
-        actualStartDate: null,
-        planEndDate: null,
-        actualEndDate: null,
-        status: null,
-        remark: null,
-        createTime: null,
-        createBy: null,
-        updateTime: null,
-        updateBy: null,
-        cabinetId: null,
-        cabinetItemId: null,
-        locationId: null,
-        type: null,
-        tenantId: null
+        title: '',
+        inventoryStaff: '',
+        inventoryStaffId:'',
+        planStartDate: '',
+        locationIds:[],
+        responsiblePersonId: '',
+        responsiblePerson:'',
+        planEndDate:'',
+        remark:'',
       };
       this.resetForm("form");
     },
@@ -441,18 +464,25 @@ export default {
       this.resetForm("queryForm");
       this.handleQuery();
     },
+    
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
       this.single = selection.length!==1
       this.multiple = !selection.length
     },
-    async getlistCarrierInfo() {
-      let { pageNum, pageSize } = this.carrier
-      let res = await listCarrierInfo({pageNum, pageSize})
+    async getSelectAreaCarrCabinetList() {
+      let { regionCode } = this.carrier
+      let res = await getSelectAreaCarrCabinetList({regionCode,pageNum:1, pageSize:999})
       if (res.code == 200) {
         this.carrier.list = res.rows
-        this.carrier.total = res.total
+        // 写一个前端分页
+        // this.inventoryDetailList = res.rows.map(e => {
+        //   return {
+        //     carrierCode: e.number,
+        //     confirmStaff:e.createBy
+        //   }
+        // })
       }
     },
     /** 新增按钮操作 */
@@ -460,21 +490,49 @@ export default {
       this.reset();
       this.open = true;
       this.getDeptTree();
-      this.getlistCarrierInfo();
+      this.getlistLocation();
       let req = await listUser()
       this.seletUser = req.rows
       this.title = "添加盘点任务";
     },
+    inventoryChange(value) {
+      this.form.inventoryStaff = this.seletUser.find(e=> e.userId == value).userName
+    },
+    responsibleChange(value){
+      this.form.responsiblePerson = this.seletUser.find(e=> e.userId == value).userName
+    },
     /** 修改按钮操作 */
-    handleUpdate(row) {
+    async handleUpdate(row, type, tenantId) {
       this.reset();
+      this.disabled = type == 'view'
+      this.viewType = type
+      this.form.tenantId = tenantId
       const id = row.id || this.ids
+      let req = await listUser()
+      this.seletUser = req.rows
       this.getDeptTree();
+      let res = await listData({ dictType: 'carrier_status' })
+      this.carrierStatus = res.rows
+      await this.getlistLocation();
       getInventory(id).then(response => {
+        this.title = "修改盘点任务";
         this.form = response.data;
         this.open = true;
-        this.title = "修改盘点任务";
+        this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId,'regionCode')
+        this.carrierCode = this.form.locationId
+        this.getSelectAreaCarrCabinetList();
+        this.carrier.list = response.data.inventoryDetailList || []
       });
+    },
+    async getlistLocation() {
+      let res = await listLocation()
+      this.areaOptions = this.handleTree(res.rows);
+    },
+    handleAreaChange(value){
+      if (value) {
+        this.carrier.regionCode = value[value.length - 1]
+        this.getSelectAreaCarrCabinetList()
+      }
     },
     /** 查询部门下拉树结构 */
     getDeptTree() {
@@ -497,13 +555,23 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.id != null) {
-            updateInventory(this.form).then(response => {
+            let params = {
+              ...this.form,
+              inventoryDetailList:this.inventoryDetailList,
+            }
+            updateInventory(params).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
             });
           } else {
-            addInventory(this.form).then(response => {
+            let params = {
+              ...this.form,
+              inventoryDetailList: this.inventoryDetailList,
+              locationId: this.form.locationIds[this.form.locationIds.length - 1]
+            }
+            delete params.locationIds
+            addInventory(params).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.getList();
@@ -515,17 +583,17 @@ export default {
     /** 搜索按钮操作 */
     carrierQuery() {
       this.carrier.pageNum = 1;
-      this.getuserList();
+      this.getlistCarrierInfo()
     },
     carrierReset() {
-      Object.keys(this.carrier).forEach(key => {
-        this.carrier[key] = "";
+      Object.keys(this.carrierForm).forEach(key => {
+        this.carrierForm[key] = "";
       })
     },
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除盘点任务编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除盘点任务').then(function() {
         return delInventory(ids);
       }).then(() => {
         this.getList();

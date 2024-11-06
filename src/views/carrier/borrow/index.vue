@@ -1,67 +1,34 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      
-      <el-form-item label="申请单号" prop="borrowNumber">
+      <el-form-item label="申请类型" prop="borrowNumber">
+        <el-select v-model="model" placeholder="请选择申请类型">
+          <el-option 
+          v-for="item in []" 
+          :key="item.value" 
+          :label="item.label" 
+          :value="item.value">
+          </el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="借阅标题" prop="borrowNumber">
+        <el-select v-model="model" placeholder="请选择借阅标题">
+          <el-option 
+          v-for="item in []" 
+          :key="item.value" 
+          :label="item.label" 
+          :value="item.value">
+          </el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="申请单号" prop="borrowTitle">
         <el-input
-          v-model="queryParams.borrowNumber"
+          v-model="queryParams.borrowTitle"
           placeholder="请输入申请单号"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="标题" prop="borrowTitle">
-        <el-input
-          v-model="queryParams.borrowTitle"
-          placeholder="请输入标题"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="用途" prop="purpose">
-        <el-input
-          v-model="queryParams.purpose"
-          placeholder="请输入用途"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="申请人" prop="applicant">
-        <el-input
-          v-model="queryParams.applicant"
-          placeholder="请输入申请人"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="申请级别" prop="level">
-        <el-input
-          v-model="queryParams.level"
-          placeholder="请输入申请级别"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      
-      
-      <el-form-item label="单据状态" prop="state">
-        <el-input
-          v-model="queryParams.state"
-          placeholder="请输入单据状态"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      
-      <el-form-item label="申请部门" prop="applicantDeptName">
-        <el-input
-          v-model="queryParams.applicantDeptName"
-          placeholder="请输入申请部门"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -77,9 +44,9 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['carrier:borrow:add']"
-        >新增</el-button>
+        ></el-button>
       </el-col>
-      <el-col :span="1.5">
+      <!-- <el-col :span="1.5">
         <el-button
           type="success"
           plain
@@ -89,7 +56,7 @@
           @click="handleUpdate"
           v-hasPermi="['carrier:borrow:edit']"
         >修改</el-button>
-      </el-col>
+      </el-col> -->
       <el-col :span="1.5">
         <el-button
           type="danger"
@@ -116,49 +83,38 @@
 
     <el-table v-loading="loading" :data="borrowList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="唯一编号" align="center" prop="code" />
+      <el-table-column label="编号" align="center" prop="code" />
       <el-table-column label="申请单号" align="center" prop="borrowNumber" />
-      <el-table-column label="标题" align="center" prop="borrowTitle" />
-      <el-table-column label="用途" align="center" prop="purpose" />
+      <el-table-column label="申请标题" align="center" prop="borrowTitle" />
+      <el-table-column label="申请用途" align="center" prop="purpose" />
+      <el-table-column label="申请类型" align="center" prop="level" />
       <el-table-column label="申请人" align="center" prop="applicant" />
-      <el-table-column label="申请级别" align="center" prop="level" />
-      <el-table-column label="申领日期" align="center" prop="borrowDate" width="180">
+      <el-table-column label="预计申领日期" align="center" prop="borrowDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.borrowDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="预计归还日期" align="center" prop="returnDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.returnDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="实际归还日期" align="center" prop="actualReturnDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.actualReturnDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="单据状态" align="center" prop="state" />
-      <el-table-column label="流程状态" align="center" prop="processFlag" />
-      <el-table-column label="申请部门" align="center" prop="applicantDeptName" />
-      <el-table-column label="是否允许外出" align="center" prop="allowInout" />
-      <el-table-column label="允许外出的通道门" align="center" prop="doorId" />
+      <!-- <el-table-column label="单据状态" align="center" prop="state" /> -->
+      <el-table-column label="状态" align="center" prop="processFlag" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
             type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
+            @click="handleUpdate(scope.row,'edit')"
             v-hasPermi="['carrier:borrow:edit']"
           >修改</el-button>
           <el-button
             size="mini"
             type="text"
-            icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['carrier:borrow:remove']"
           >删除</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            @click="handleDelete(scope.row,'view')"
+          >详情</el-button>
         </template>
       </el-table-column>
     </el-table>

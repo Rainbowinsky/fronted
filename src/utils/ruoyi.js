@@ -231,3 +231,19 @@ export function tansParams(params) {
 export function blobValidate(data) {
   return data.type !== 'application/json'
 }
+
+// 根据子级id获取父级
+export function getParentsById(list, id, key) {
+  for (let i in list) {
+    if (list[i][key] == id) {
+      return [list[i][key]]
+    }
+    if (list[i].children) {
+      let node = getParentsById(list[i].children, id,key)
+      if (node !== undefined) {
+        node.unshift(list[i][key])
+        return node
+      }
+    }
+  }
+}

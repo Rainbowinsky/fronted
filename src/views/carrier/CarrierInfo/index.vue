@@ -120,7 +120,6 @@
             size="mini"
             type="text"
             @click="handleUpdate(scope.row,'view')"
-            v-hasPermi="['carrier:CarrierInfo:remove']"
           >详情</el-button>
         </template>
       </el-table-column>
@@ -134,7 +133,7 @@
     />
 
     <!-- 添加或修改载体信息对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="60%" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="60%" @close="closeDialog" append-to-body>
       <el-form class="class_form" ref="form" :model="form" :rules="rules" label-width="110px" :inline="true">
         <el-form-item label="载体名称" prop="name">
           <el-input v-model="form.name" :disabled="disabled" placeholder="请输入载体名称" />
@@ -513,7 +512,6 @@ export default {
       })
       this.form.cabinetGroupIdList = [];
       delete this.form.id;
-      console.log(this.form,'this.formthis.form')
       this.resetForm("form");
     },
     /** 搜索按钮操作 */

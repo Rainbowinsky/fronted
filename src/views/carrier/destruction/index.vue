@@ -7,10 +7,16 @@
           v-model="queryParams.destructionNumber"
           placeholder="请输入申请单号"
           clearable
-          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="标题" prop="destructionTitle">
+      <el-form-item label="申请类型" prop="destructionNumber">
+        <el-input
+          v-model="queryParams.destructionNumber"
+          placeholder="请输入申请类型"
+          clearable
+        />
+      </el-form-item>
+      <!-- <el-form-item label="标题" prop="destructionTitle">
         <el-input
           v-model="queryParams.destructionTitle"
           placeholder="请输入标题"
@@ -50,7 +56,7 @@
           clearable
           @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
