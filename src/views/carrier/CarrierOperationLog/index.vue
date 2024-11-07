@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" class="class_form" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px">
       <el-form-item label="载体名称" prop="mediumName">
         <el-input
           v-model="queryParams.mediumName"
@@ -30,7 +30,7 @@
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="密级" prop="securityLevel">
+      <el-form-item label="载体密级" prop="securityLevel">
         <el-select
         placeholder="请选择密级"
         v-model="queryParams.securityLevel"
@@ -42,6 +42,39 @@
           :value="item.dictValue">
           </el-option>
         </el-select>
+      </el-form-item>
+      <el-form-item label="状态" prop="status">
+        <el-select
+        placeholder="请选择状态"
+        v-model="queryParams.status"
+        clearable>
+        <el-option
+          v-for="item in carrierStatus"
+          :key="item.dictValue"
+          :label="item.dictLabel"
+          :value="item.dictValue">
+          </el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="责任人" prop="responsiblePersonId">
+        <el-select
+          filterable
+          placeholder="请选择负责人"
+          v-model="queryParams.responsiblePersonId"
+          clearable>
+            <el-option 
+            v-for="item in seletUser"
+            :key="item.userId"
+            :label="item.userName"
+            :value="item.userId">
+            </el-option>
+          </el-select>
+      </el-form-item>
+      <el-form-item label="所属柜组" prop="cabinetName">
+        <el-input v-model="queryParams.cabinetName" placeholder="请输入所属柜组"></el-input>
+      </el-form-item>
+      <el-form-item label="所属柜格" prop="cabinetItemCode">
+        <el-input v-model="queryParams.cabinetItemCode" placeholder="请输入所属柜格"></el-input>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -95,14 +128,25 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="CarrierOperationLogList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="载体名称" align="center" prop="mediumName" />
-      <el-table-column label="rfid" align="center" prop="rfid" />
-      <el-table-column label="密级名称" align="center" prop="securityLevelName" />
-      <el-table-column label="载体类型" align="center" prop="mediumTypeName" />
-      <el-table-column label="载体编号" align="center" prop="mediumNumber" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+    <el-table v-loading="loading" :data="CarrierOperationLogList">
+      <el-table-column label="单位名称" align="center" width="100" prop="companyName" />
+      <el-table-column label="部门名称" align="center" width="100" prop="departmentName" />
+      <el-table-column label="责任人" align="center" width="100" prop="responsiblePerson" />
+      <el-table-column label="载体名称" align="center" width="100" prop="mediumName" />
+      <el-table-column label="载体类型" align="center" width="100" prop="mediumTypeName" />
+      <el-table-column label="载体序列号" align="center" width="100" prop="deviceSerialNumber" />
+      <el-table-column label="载体密级" align="center" width="100" prop="securityLevelName" />
+      <el-table-column label="户籍化编码" align="center" width="100" prop="encryptedRegistrationCode" />
+      <el-table-column label="状态" align="center" width="100" prop="statusName" />
+      <el-table-column label="所属柜组" align="center" width="100" prop="cabinetName" />
+      <el-table-column label="所属柜体" align="center" width="100" prop="cabinetItemCode" />
+      <el-table-column label="载体编号" align="center" width="100" prop="mediumNumber" />
+      <el-table-column label="标签次数" align="center" width="100" prop="rfidCount" />
+      <el-table-column label="备注" align="center" width="100"  prop="remark" />
+      <el-table-column label="授权开始时间" align="center" width="110" prop="authorizationStartTime" />
+      <el-table-column label="授权结束时间" align="center" width="110" prop="authorizationEndTime" />
+      <el-table-column label="持有人" align="center" prop="holderName" />
+      <el-table-column label="操作" align="center" fixed="right" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -122,76 +166,40 @@
     />
 
     <!-- 添加或修改载体操作对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="单位名称" prop="companyName">
-          <el-input v-model="form.companyName" placeholder="请输入单位名称" />
-        </el-form-item>
-        <el-form-item label="部门名称" prop="departmentName">
-          <el-input v-model="form.departmentName" placeholder="请输入部门名称" />
-        </el-form-item>
-        <el-form-item label="rfid展示" prop="rfidShow">
-          <el-input v-model="form.rfidShow" placeholder="请输入rfid展示" />
-        </el-form-item>
-        <el-form-item label="记录时间" prop="recodeTime">
-          <el-date-picker clearable
-            v-model="form.recodeTime"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择记录时间">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="记录位置" prop="recodeLocation">
-          <el-input v-model="form.recodeLocation" placeholder="请输入记录位置" />
-        </el-form-item>
-        <el-form-item label="载体名称" prop="mediumName">
-          <el-input v-model="form.mediumName" placeholder="请输入载体名称" />
-        </el-form-item>
-        <el-form-item label="载体id" prop="mediumId">
-          <el-input v-model="form.mediumId" placeholder="请输入载体id" />
-        </el-form-item>
-        <el-form-item label="密级" prop="securityLevel">
-          <el-input v-model="form.securityLevel" placeholder="请输入密级" />
-        </el-form-item>
-        <el-form-item label="密级名称" prop="securityLevelName">
-          <el-input v-model="form.securityLevelName" placeholder="请输入密级名称" />
-        </el-form-item>
-        <el-form-item label="载体类型名称" prop="mediumTypeName">
-          <el-input v-model="form.mediumTypeName" placeholder="请输入载体类型名称" />
-        </el-form-item>
-        <el-form-item label="责任人" prop="responsiblePerson">
-          <el-input v-model="form.responsiblePerson" placeholder="请输入责任人" />
-        </el-form-item>
-        <el-form-item label="责任人id" prop="responsiblePersonId">
-          <el-input v-model="form.responsiblePersonId" placeholder="请输入责任人id" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注" />
-        </el-form-item>
-       
-        <el-form-item label="在位柜名称" prop="cabinetName">
-          <el-input v-model="form.cabinetName" placeholder="请输入在位柜名称" />
-        </el-form-item>
-        <el-form-item label="授权开始时间" prop="authorizationStartTime">
-          <el-date-picker clearable
-            v-model="form.authorizationStartTime"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择授权开始时间">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="授权结束时间" prop="authorizationEndTime">
-          <el-date-picker clearable
-            v-model="form.authorizationEndTime"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择$授权结束时间">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="载体编号" prop="mediumNumber">
-          <el-input v-model="form.mediumNumber" placeholder="请输入载体编号" />
-        </el-form-item>
-      </el-form>
+    <el-dialog :title="title" :visible.sync="open" width="60%" append-to-body>
+      <el-divider content-position="left">载体信息</el-divider>
+      <el-descriptions class="margin-top" :column="4" border>
+        <el-descriptions-item label="载体类型">{{ form.mediumTypeName }}</el-descriptions-item>
+        <el-descriptions-item label="载体编码">{{ form.mediumNumber }}</el-descriptions-item>
+        <el-descriptions-item label="载体名称">{{ form.mediumName }}</el-descriptions-item>
+        <el-descriptions-item label="密级">{{ form.securityLevelName }}</el-descriptions-item>
+        <el-descriptions-item label="备注">{{ form.remark }}</el-descriptions-item>
+        <el-descriptions-item label="所属部门">{{ form.departmentName }}</el-descriptions-item>
+        <el-descriptions-item label="责任人">{{ form.responsiblePerson }}</el-descriptions-item>
+        <el-descriptions-item label="RFID">{{ form.rfid }}</el-descriptions-item>
+      </el-descriptions>
+      <el-divider content-position="left">操作信息</el-divider>
+      <el-table v-loading="loading" :data="dialogColumn.list">
+        <el-table-column label="序号" align="center" type="index" />
+        <el-table-column label="载体名称" align="center" width="100" prop="mediumName" />
+        <el-table-column label="载体密级" align="center" width="100" prop="securityLevelName" />
+        <el-table-column label="载体类型" align="center" width="100" prop="mediumTypeName" />
+        <el-table-column label="持有人" align="center" width="100" prop="holderName" />
+        <el-table-column label="单位" align="center" width="100" prop="companyName" />
+        <el-table-column label="部门" align="center" width="100" prop="departmentName" />
+        <el-table-column label="户籍化编码" align="center" width="100" prop="encryptedRegistrationCode" />
+        <el-table-column label="载体序列号" align="center" width="100" prop="deviceSerialNumber" />
+        <el-table-column label="记录时间" align="center" width="100" prop="" />
+        <el-table-column label="记录类型" align="center" width="100" prop="" />
+        <el-table-column label="记录位置" align="center" width="100" prop="" />
+      </el-table>
+      <pagination
+        v-show="dialogColumn.total>0"
+        :total="dialogColumn.total"
+        :page.sync="dialogColumn.pageNum"
+        :limit.sync="dialogColumn.pageSize"
+        @pagination="getdialoglistCarrier"
+      />
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
@@ -203,6 +211,8 @@
 <script>
 import { listData } from "@/api/system/dict/data";
 import { listCarrierOperationLog, getCarrierOperationLog, delCarrierOperationLog, addCarrierOperationLog, updateCarrierOperationLog } from "@/api/carrier/CarrierOperationLog";
+import { listUser } from "@/api/system/user";
+
 
 export default {
   name: "CarrierOperationLog",
@@ -230,14 +240,25 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        queryParams: '',
         securityLevel: '',
         mediumType: '',
+        cabinetItemCode: '',
+        cabinetName: '',
+        responsiblePersonId: '',
+        status: '',
+        mediumNumber: '',
         mediumName: '',
-        
+      },
+      dialogColumn: {
+        pageNum: 1,
+        pageSize: 10,
+        total: 0,
+        list:[],
       },
       carrierOptions: [],
-      secrecyLevel:[],
+      secrecyLevel: [],
+      carrierStatus:[],
+      seletUser:[],
       // 表单参数
       form: {},
       // 表单校验
@@ -248,14 +269,22 @@ export default {
   created() {
     this.getList();
     this.getDictData()
+    this.getlistUser()
   },
   methods: {
+    async getlistUser() {
+      let req = await listUser()
+      this.seletUser = req.rows
+    },
+    
     // 获取类型 密级
     async getDictData(type) {
       let res = await listData({ dictType: 'secrecy_level' })
       this.secrecyLevel = res.rows || []
       let req = await listData({ dictType: 'carrier_type' })
       this.carrierOptions = req.rows || []
+      let response = await listData({ dictType: 'carrier_status' })
+      this.carrierStatus = response.rows || []
     },
     /** 查询载体操作列表 */
     getList() {
@@ -286,12 +315,6 @@ export default {
       this.resetForm("queryForm");
       this.handleQuery();
     },
-    // 多选框选中数据
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
-      this.multiple = !selection.length
-    },
     /** 新增按钮操作 */
     handleAdd() {
       this.reset();
@@ -308,6 +331,16 @@ export default {
         this.open = true;
         //this.title = "修改载体操作";
       });
+      this.getdialoglistCarrier();
+    },
+    async getdialoglistCarrier() {
+      let { pageNum, pageSize } = this.dialogColumn
+      let res = await listCarrierOperationLog({ id:this.form.id, pageNum, pageSize })
+      if (res.code == 200) {
+        this.dialogColumn.list = res.rows
+        this.dialogColumn.total = res.total
+      }
+
     },
     /** 提交按钮 */
     submitForm() {
