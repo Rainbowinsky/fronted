@@ -260,7 +260,7 @@
                 <el-button icon="el-icon-refresh" size="mini" @click="carrierReset">重置</el-button>
               </el-form-item>
             </el-form> -->
-        <el-table v-loading="loading" :data="carrier.list">
+        <el-table v-loading="loading" :data="carrierColumn">
           <el-table-column type="index" label="唯一标识"  width="85" align="center" />
           <el-table-column label="载体名称" align="center" prop="name" />
           <el-table-column label="frid" align="center" prop="rfid" />
@@ -270,7 +270,7 @@
           <el-table-column label="状态" align="center" prop="statusName" >
             <template slot-scope="{row}">
               <div v-if="viewType=='edit'">
-                <el-select v-model="row.status">
+                <el-select v-model="row.status" @change="changeStatus(row)">
                   <el-option
                   v-for="item in carrierStatus"
                   :key="item.dictValue"
@@ -289,12 +289,12 @@
           :total="carrier.total"
           :page.sync="carrier.pageNum"
           :limit.sync="carrier.pageSize"
-          @pagination="getList"
+          @pagination="pagination"
         />
       </el-row>
       </div>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm" v-if="!disabled">确 定</el-button>
+        <el-button type="primary" @click="submitForm" v-if="viewType!=='view'">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
@@ -303,7 +303,7 @@
 
 <script>
 import { listData } from "@/api/system/dict/data";
-import { listInventory, getInventory, delInventory, addInventory, updateInventory } from "@/api/carrier/inventory";
+import { listInventory, getInventory, delInventory, addInventory, updateInventory,postCarrierStatus } from "@/api/carrier/inventory";
 import { getSelectAreaCarrCabinetList } from "@/api/carrier/CarrierInfo";
 import { listUser,deptTreeSelect } from "@/api/system/user";
 import { listLocation } from "@/api/carrier/location";
@@ -407,9 +407,9 @@ export default {
   },
   computed: {
     carrierColumn() {
-      if (this.carrierForm.list.length > 0) {
-        let total = this.carrierForm.list.length
-        return this.carrierForm.list.slice(this.carrier.pageNum - 1, this.carrier.pageNum * this.carrier.pageSize)
+      if (this.carrier.list.length > 0) {
+        this.carrier.total = this.carrier.list.length
+        return this.carrier.list.slice((this.carrier.pageNum - 1) * this.carrier.pageSize , this.carrier.pageNum * this.carrier.pageSize)
       }
     }
   },
@@ -418,6 +418,8 @@ export default {
     this.getDictData();
   },
   methods: {
+    pagination(e) { 
+    },
     // 获取类型
     async getDictData(type) {
       // let res = await listData({ dictType: 'secrecy_level' })
@@ -436,6 +438,7 @@ export default {
     },
     // 取消按钮
     cancel() {
+      this.disabled = false
       this.open = false;
       this.reset();
     },
@@ -476,13 +479,6 @@ export default {
       let res = await getSelectAreaCarrCabinetList({regionCode,pageNum:1, pageSize:999})
       if (res.code == 200) {
         this.carrier.list = res.rows
-        // 写一个前端分页
-        // this.inventoryDetailList = res.rows.map(e => {
-        //   return {
-        //     carrierCode: e.number,
-        //     confirmStaff:e.createBy
-        //   }
-        // })
       }
     },
     /** 新增按钮操作 */
@@ -502,11 +498,10 @@ export default {
       this.form.responsiblePerson = this.seletUser.find(e=> e.userId == value).userName
     },
     /** 修改按钮操作 */
-    async handleUpdate(row, type, tenantId) {
+    async handleUpdate(row, type) {
       this.reset();
-      this.disabled = type == 'view'
+      this.disabled = true
       this.viewType = type
-      this.form.tenantId = tenantId
       const id = row.id || this.ids
       let req = await listUser()
       this.seletUser = req.rows
@@ -550,16 +545,25 @@ export default {
       this.userParams.deptId = data.id;
       this.deptQuery();
     },
+    changeStatus(item) {
+      let statusName = this.carrierStatus.find(e => e.dictValue == item.status).dictLabel
+      this.$set(item, 'statusName', statusName)
+    },
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.id != null) {
             let params = {
-              ...this.form,
-              inventoryDetailList:this.inventoryDetailList,
+              editParamList:this.carrier.list.map(e => {
+                return {
+                  id: e.id,
+                  statusName: e.statusName,
+                  status: e.status
+                }
+              })
             }
-            updateInventory(params).then(response => {
+            postCarrierStatus(params).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();

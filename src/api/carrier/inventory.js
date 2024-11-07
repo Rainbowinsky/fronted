@@ -42,3 +42,12 @@ export function delInventory(id) {
     method: 'delete'
   })
 }
+
+// 盘点修改载体状态
+export function postCarrierStatus(data) {
+  return request({
+    url: '/carrier/CarrierInfo/inventoryEditCarrierStatus',
+    method: 'post',
+    data
+  })
+}
