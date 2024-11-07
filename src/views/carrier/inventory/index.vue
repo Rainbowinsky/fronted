@@ -158,7 +158,10 @@
 
     <!-- 添加或修改盘点任务对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="60%" @close="cancel" append-to-body>
-      <el-form ref="form" class="class_form" :model="form" :rules="rules" label-width="110px" :inline="true">
+      <div class="pint-btn">
+        <el-button type="primary" v-print="printObj" size="mini">打印</el-button>
+      </div>
+      <el-form id="printForm" ref="form" class="class_form" :model="form" :rules="rules" label-width="110px" :inline="true">
         <el-form-item label="盘点标题" prop="title">
           <el-input v-model="form.title" :disabled="disabled" placeholder="请输入盘点任务标题" />
         </el-form-item>
@@ -232,34 +235,6 @@
       <h2>盘点载体</h2>
       <div>
       <el-row :gutter="20">
-        <!--用户数据-->
-            <!-- <el-form :model="userParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-              <el-form-item label="载体编码" prop="userName">
-                <el-input
-                  v-model="carrierForm.number"
-                  placeholder="请输入载体编码"
-                  clearable
-                  style="width: 240px"
-                />
-              </el-form-item>
-              <el-form-item label="载体类型" prop="type">
-                <el-select
-                placeholder="请选择载体类型"
-                v-model="carrierForm.type"
-                clearable>
-                  <el-option 
-                  v-for="item in carrierOptions"
-                  :key="item.dictValue"
-                  :label="item.dictLabel"
-                  :value="item.dictValue">
-                  </el-option>
-                </el-select>
-              </el-form-item>
-              <el-form-item>
-                <el-button type="primary" icon="el-icon-search" size="mini" @click="carrierQuery">搜索</el-button>
-                <el-button icon="el-icon-refresh" size="mini" @click="carrierReset">重置</el-button>
-              </el-form-item>
-            </el-form> -->
         <el-table v-loading="loading" :data="carrierColumn">
           <el-table-column type="index" label="唯一标识"  width="85" align="center" />
           <el-table-column label="载体名称" align="center" prop="name" />
@@ -338,6 +313,10 @@ export default {
         title: '',
         inventoryStaff:'',
         status: '',
+      },
+      printObj: {
+        id: 'printForm',
+        popTitle: '盘点任务',
       },
       deptName:'',
       defaultProps: {
@@ -510,7 +489,7 @@ export default {
       this.carrierStatus = res.rows
       await this.getlistLocation();
       getInventory(id).then(response => {
-        this.title = "修改盘点任务";
+        this.title = type == 'view'? '查看盘点任务' : '修改盘点任务';
         this.form = response.data;
         this.open = true;
         this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId,'regionCode')
@@ -613,3 +592,10 @@ export default {
   }
 };
 </script>
+<style lang="scss" scoped>
+.pint-btn{
+  width:100%;
+  display: flex;
+  justify-content: flex-end;
+}
+</style>
