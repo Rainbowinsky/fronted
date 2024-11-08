@@ -42,3 +42,22 @@ export function delTemplate(id) {
     method: 'delete'
   })
 }
+
+// 获取适用载体
+export function getCarriers(params) {
+  return request({
+    url: '/flow/template/getCarriers',
+    method: 'get',
+    params
+  })
+}
+
+// 获取适用人员
+export function getDeptTree(params) {
+  return request({
+    url: '/flow/template/deptTree',
+    method: 'get',
+    params
+  })
+}
+
