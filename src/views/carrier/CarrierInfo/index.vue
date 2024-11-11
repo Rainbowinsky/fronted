@@ -169,7 +169,7 @@
             <el-option 
             v-for="item in seletUser"
             :key="item.userId"
-            :label="item.userName"
+            :label="item.copyUserName"
             :value="item.userId">
             </el-option>
           </el-select>
@@ -212,7 +212,7 @@
             <el-option 
             v-for="item in seletUser"
             :key="item.userId"
-            :label="item.userName"
+            :label="item.copyUserName"
             :value="item.userId">
             </el-option>
           </el-select>
@@ -222,7 +222,7 @@
         </el-form-item>
         <el-form-item label="生产单位" prop="companyName">
           <el-select
-          placeholder="请选择持有者"
+          placeholder="请选择生产单位"
           v-model="form.companyName"
           :disabled="disabled"
           @change="deptChange"
@@ -552,14 +552,22 @@ export default {
         this.deptOption = res.data || []
       }
     },
+    async getlistUser() {
+      let req = await listUser()
+      this.seletUser = req.rows.map(e=>{
+        return {
+          ...e,
+          copyUserName: `${e.nickName} (${e.userName})`
+        }
+      })
+    },
     /** 新增按钮操作 */
     async handleAdd() {
       this.disabled = false;
       this.reset();
       let res = await listData({ dictType: 'secrecy_level' })
       this.secrecyLevel = res.rows
-      let req = await listUser()
-      this.seletUser = req.rows
+      this.getlistUser()
       this.cabinetList = await this.getSelectCarrCabinet()
       this.getlistDept()
       this.getDeptTree()
@@ -576,8 +584,7 @@ export default {
       this.getuserList()
       let res = await listData({ dictType: 'secrecy_level' })
       this.secrecyLevel = res.rows
-      let req = await listUser()
-      this.seletUser = req.rows
+      this.getlistUser()
       this.getlistDept()
       this.cabinetList = await this.getSelectCarrCabinet()
       getCarrierInfo(id).then(response => {

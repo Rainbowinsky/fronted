@@ -49,7 +49,7 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['flow:template:add']"
-        >新增</el-button>
+        >新增模板</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -60,7 +60,7 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['flow:template:edit']"
-        >修改</el-button>
+        >修改模板</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -71,7 +71,7 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['flow:template:remove']"
-        >删除</el-button>
+        >删除模板</el-button>
       </el-col>
       <!-- <el-col :span="1.5">
         <el-button
@@ -111,7 +111,7 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row,'edit')"
             v-hasPermi="['flow:template:edit']"
-          >修改</el-button>
+          >编辑</el-button>
           <el-button
             size="mini"
             type="text"
@@ -425,6 +425,9 @@ export default {
   methods: {
     async changeStatus(row){
       let res = await updateTemplate(row)
+      if (res.code == 200) {
+        this.$modal.msgSuccess(res.msg);
+      }
       this.getList()
     },
     /** 查询流程模板列表 */
