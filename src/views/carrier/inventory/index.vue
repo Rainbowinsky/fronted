@@ -141,7 +141,7 @@
           <el-button
             size="mini"
             type="text"
-            @click="handleUpdate(scope.row,'edit',)"
+            @click="handleUpdate(scope.row,'auto',)"
             v-hasPermi="['carrier:inventory:edit']"
           >自动盘点</el-button>
         </template>
@@ -489,7 +489,7 @@ export default {
       this.carrierStatus = res.rows
       await this.getlistLocation();
       getInventory(id).then(response => {
-        this.title = type == 'view'? '查看盘点任务' : '修改盘点任务';
+        this.title = type == 'view'? '查看盘点任务' : type == 'edit'? '手动盘点' : '自动盘点';
         this.form = response.data;
         this.open = true;
         this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId,'regionCode')
