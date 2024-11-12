@@ -578,14 +578,14 @@ export default {
           process.push({
             content:`${numMap[index+1]}级审批`,
             status: e.length > 1 ? e[1] : '',
-            icon: 'el-icon-position',
+            icon: 'el-icon-user',
             userList:this.findUserData(arr,req.rows,'userName')
           })
         })
         process.push({
           content:'抄送人员',
           icon: 'el-icon-position',
-          userList: this.findUserData(form.copyTo.split(','),req.rows,'userId')
+          userList: this.findUserData(form.copyTo.split(','),req.rows,'userName')
         })
         this.processList = process
         form.scopeList = form.scopeList.map(e => {
@@ -603,7 +603,7 @@ export default {
         })
       });
     },
-    findUserData(data,rows,type){
+    findUserData(data, rows, type) {
       const commonData = rows.filter(item1 => 
         data.some(item2 => item1[type] === item2)
       );
@@ -624,16 +624,17 @@ export default {
           }
           let flowUser = []
           flowList.forEach((e, idx) => {
-            flowUser[idx] = e.userList.map(e=> e.userId).join(',') + `${ e.status? ':'+ e.status : ''}`
+            flowUser[idx] = e.userList.map(e=> e.userName).join(',') + `${ e.status? ':'+ e.status : ''}`
           })
           params.carriersList = this.form.carriersList.map(e => {
             return {
               carrierId: e,
             }
           })
-          params.copyTo = this.processList[this.processList.length - 1].userList.map(e => e.userId).join(',')
+          params.copyTo = this.processList[this.processList.length - 1].userList.map(e => e.userName).join(',')
           params.defineText = flowUser.join('@')
           delete params.secLevels
+          console.log(params,'params')
           if (this.form.id != null) {
             updateTemplate(params).then(response => {
               this.$modal.msgSuccess("修改成功");
