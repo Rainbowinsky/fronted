@@ -42,3 +42,20 @@ export function delInstance(id) {
     method: 'delete'
   })
 }
+
+// 根据流程实例ID查询流程信息
+export function getFlowInstanceId(id) {
+  return request({
+    url: `/flow/instance/selectFlowInstanceId?instanceId=${id}`,
+    method: 'get'
+  })
+}
+
+// 根据流程实例ID审批
+export function postCheckExamine(data) {
+  return request({
+    url: `/carrier/checkin/checkExamine`,
+    method: 'post',
+    data,
+  })
+}

@@ -654,6 +654,7 @@ export default {
     },
     /** 提交按钮 */
     submitForm() {
+      
       this.$refs["form"].validate(valid => {
         if (valid) {
           let cabinetInfo = {}
@@ -709,10 +710,14 @@ export default {
             }
             delete params.cabinetGroupIdList
             addCarrierInfo(params).then(response => {
-              this.$modal.msgSuccess("新增成功");
-              this.reset();
-              this.open = false;
-              this.getList();
+              if (response.code == 200) {
+                this.$modal.msgSuccess("新增成功");
+                this.reset();
+                this.open = false;
+                this.getList();
+                this.$router.push({ path: '/apply/checkin' })
+              }
+              
             });
           }
         }

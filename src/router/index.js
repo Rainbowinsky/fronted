@@ -135,6 +135,20 @@ export const dynamicRoutes = [
     ]
   },
   {
+    path: '/checkin/approve',
+    component: Layout,
+    hidden: true,
+    permissions: ['carrier:checkin:list'],
+    children: [
+      {
+        path: 'index',
+        component: () => import('@/views/carrier/checkin/approve'),
+        name: 'Approve',
+        meta: { title: '登记审批' }
+      }
+    ]
+  },
+  {
     path: '/monitor/job-log',
     component: Layout,
     hidden: true,
