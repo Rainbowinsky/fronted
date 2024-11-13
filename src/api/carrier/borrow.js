@@ -25,6 +25,14 @@ export function addBorrow(data) {
     data: data
   })
 }
+// 借阅保存
+export function postBorrowSave(data) {
+  return request({
+    url: '/carrier/borrow/save',
+    method: 'post',
+    data
+  })
+}
 
 // 修改借阅申请
 export function updateBorrow(data) {

@@ -234,7 +234,7 @@
                       <div class="approve_user" v-for="(users,idx) in item.userList" :key="users.userId">
                         <div >
                           {{ users.userName}} 
-                          <span class="el-icon-close" @click="handleDeleteUser(item.userList,idx)"></span>
+                          <i class="el-icon-close" @click="handleDeleteUser(item,idx)"></i>
                         </div>
                       </div>
                       <el-button type="primary" size="mini" icon="el-icon-plus" @click="handleSelectUser(index)"></el-button>
@@ -493,8 +493,10 @@ export default {
       this.seletUser = req.rows
       this.dialogUser = true
     },
-    handleDeleteUser(list, idx) {
-      list.splice(idx, 1)
+    handleDeleteUser(item, idx) {
+      item.userList.splice(idx, 1)
+      if(item.userList.length < 2) item.status = ''
+
     },
     handleBtnClick(type, idx) {
       if (type == 'add') {

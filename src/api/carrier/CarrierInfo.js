@@ -58,3 +58,20 @@ export function getSelectAreaCarrCabinetList(data) {
   })
 }
 
+// 知悉范围载体列表
+export function getScopeCarrier(params) {
+  return request({
+    url: '/carrier/CarrierInfo/scopeCarrier',
+    method: 'get',
+    params
+  })
+}
+
+// 获取通道门
+export function getOutDoors() {
+  return request({
+    url: '/carrier/InductionDoor/outDoors',
+    method: 'get',
+  })
+}
+

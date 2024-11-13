@@ -37,7 +37,7 @@
             type="text"
             @click="handleUpdate(scope.row,'edit')"
             v-hasPermi="['carrier:borrow:edit']"
-          >领用</el-button>
+          >归还</el-button>
           <el-button
             size="mini"
             type="text"
@@ -56,62 +56,56 @@
     />
 
     <!-- 添加或修改借阅申请对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="申请单号" prop="borrowNumber">
-          <el-input v-model="form.borrowNumber" />
-        </el-form-item>
-        <el-form-item label="申请标题" prop="borrowTitle">
-          <el-input v-model="form.borrowTitle" />
-        </el-form-item>
-        <el-form-item label="用途" prop="borrowTitle">
-          <el-input v-model="form.borrowTitle" />
-        </el-form-item>
-        <el-form-item label="预计申领时间" prop="borrowTitle">
-          <el-input v-model="form.borrowTitle" />
-        </el-form-item>
-        <el-form-item label="预计归还时间" prop="borrowTitle">
-          <el-input v-model="form.borrowTitle" />
-        </el-form-item>
-        <el-form-item label="备注" prop="borrowTitle">
-          <el-input type="textarea" v-model="form.borrowTitle"/>
-        </el-form-item>
-      </el-form>
+    <el-dialog :title="title" :visible.sync="open" width="60%" append-to-body>
+      <el-descriptions title="用户信息" :column="2" size="medium">
+        <el-descriptions-item label="申请单号">{{ form.borrowNumber }}</el-descriptions-item>
+        <el-descriptions-item label="申请标题">{{ form.borrowTitle }}</el-descriptions-item>
+        <el-descriptions-item label="用途">{{ form.purpose }}</el-descriptions-item>
+        <el-descriptions-item label="预计申领时间">{{ form.borrowDate }}</el-descriptions-item>
+        <el-descriptions-item label="预计归还时间">{{ form.returnDate }}</el-descriptions-item>
+        <el-descriptions-item label="备注">{{ form.remark }}</el-descriptions-item>
+      </el-descriptions>
       <div>
-        <h2>领用载体</h2>
-        <el-button type="primary">批量领用</el-button>
-        <el-row :gutter="20">
-          <el-col :span="20" :xs="24">
-            <el-table v-loading="loading" :data="[]">
-              <el-table-column type="selection" width="50" align="center" />
-              <el-table-column label="载体编码"  prop="name" width="85" align="center" />
-              <el-table-column label="载体名称" align="center" prop="name" />
-              <el-table-column label="责任人" align="center" prop="responsiblePerson" />
-              <el-table-column label="载体类型" align="center" prop="typeName" />
-              <el-table-column label="保密级别" align="center" prop="securityLevelName" />
-              <el-table-column label="状态" align="center" prop="statusName" />
-              <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-                <template slot-scope="scope">
-                  <el-button
-                    size="mini"
-                    type="text"
-                  >领用</el-button>
-                  <el-button
-                    size="mini"
-                    type="text"
-                  >已领用</el-button>
-                </template>
-              </el-table-column>
-            </el-table>
-            <!-- <pagination
-              v-show="total>0"
-              :total="total"
-              :page.sync="carrier.pageNum"
-              :limit.sync="carrier.pageSize"
-              @pagination="getList"
-            /> -->
-          </el-col>
-        </el-row>
+        <div class="dlog_title">
+          <h3>领用载体</h3>
+          <el-button type="primary" size="mini">批量归还</el-button>
+        </div>
+        <el-table v-loading="loading" :data="borrowColumn">
+          <el-table-column type="selection" width="50" align="center" />
+          <el-table-column label="载体编码"  prop="name" width="85" align="center" />
+          <el-table-column label="载体名称" align="center" prop="name" />
+          <el-table-column label="责任人" align="center" prop="responsiblePerson" />
+          <el-table-column label="载体类型" align="center" prop="typeName" />
+          <el-table-column label="保密级别" align="center" prop="securityLevelName" />
+          <el-table-column label="状态" align="center" prop="state">
+            <template slot-scope="{row}">
+              <div>
+                {{ carrierState.find(e=>e.value==row.state).label }}
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+            <template slot-scope="scope">
+              <el-button
+                size="mini"
+                type="text"
+                @click="handleUse(scope.row)"
+              >归还</el-button>
+              <span>已领用</span>
+              <el-button
+                size="mini"
+                type="text"
+              >催还</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+        <pagination
+          v-show="borrowPages.total>0"
+          :total="borrowPages.total"
+          :page.sync="borrowPages.pageNum"
+          :limit.sync="borrowPages.pageSize"
+          @pagination="getList"
+        />
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -150,36 +144,42 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        code: null,
-        borrowNumber: null,
-        borrowTitle: null,
-        purpose: null,
-        applicant: null,
-        level: null,
-        borrowDate: null,
-        returnDate: null,
-        actualReturnDate: null,
-        state: null,
-        processFlag: null,
-        applicantDeptName: null,
-        allowInout: null,
-        doorId: null,
       },
       // 表单参数
-      form: {},
-      // 表单校验
-      rules: {
-        code: [
-          { required: true, message: "唯一编号不能为空", trigger: "blur" }
-        ],
-        borrowNumber: [
-          { required: true, message: "申请单号不能为空", trigger: "blur" }
-        ],
-        borrowTitle: [
-          { required: true, message: "标题不能为空", trigger: "blur" }
-        ],
-      }
+      form: {
+        borrowNumber:'',
+        borrowTitle:'',
+        applicant: '',
+        applicantName:'',
+        allowInout: '',
+        borrowDate: '',
+        purpose:'',
+        returnDate: '',
+        doorId: '',
+        borrowDetails:[],
+      },
+      borrowPages: {
+        pageNum: 1,
+        pageSize: 10,
+        total: 0,
+      },
+      carrierState: [
+        {label:'待借阅',value:'0'},
+        {label:'借阅中',value:'1'},
+        {label:'已归还',value:'2'},
+        {label:'已取出',value:'3'},
+        {label:'借阅逾期',value:'4'},
+      ],
+      
     };
+  },
+  computed: {
+    borrowColumn() {
+      if (this.form.borrowDetails.length > 0) {
+        this.borrowPages.total = this.form.borrowDetails.length
+        return this.form.borrowDetails.slice((this.borrowPages.pageNum - 1) * this.borrowPages.pageSize , this.borrowPages.pageNum * this.borrowPages.pageSize)
+      }
+    }
   },
   created() {
     this.getList();
@@ -194,6 +194,9 @@ export default {
         this.loading = false;
       });
     },
+    handleUse() {
+      
+    },
     // 取消按钮
     cancel() {
       this.open = false;
@@ -202,28 +205,16 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        code: null,
-        borrowNumber: null,
-        borrowTitle: null,
-        purpose: null,
-        applicant: null,
-        level: null,
-        borrowDate: null,
-        returnDate: null,
-        actualReturnDate: null,
-        remark: null,
-        state: null,
-        processFlag: null,
-        createBy: null,
-        createTime: null,
-        applicantDeptName: null,
-        instanceId: null,
-        updateBy: null,
-        updateTime: null,
-        tenantId: null,
-        allowInout: null,
-        doorId: null,
-        delFlag: null
+        borrowNumber:'',
+        borrowTitle:'',
+        applicant: '',
+        applicantName:'',
+        allowInout: '',
+        borrowDate: '',
+        purpose:'',
+        returnDate: '',
+        doorId: '',
+        borrowDetails:[],
       };
       this.resetForm("form");
     },
@@ -243,20 +234,14 @@ export default {
       this.single = selection.length!==1
       this.multiple = !selection.length
     },
-    /** 新增按钮操作 */
-    handleAdd() {
-      this.reset();
-      this.open = true;
-      this.title = "添加借阅申请";
-    },
-    /** 修改按钮操作 */
+    /** 归还按钮操作 */
     handleUpdate(row) {
       this.reset();
       const id = row.id || this.ids
       getBorrow(id).then(response => {
         this.form = response.data;
         this.open = true;
-        this.title = "修改借阅申请";
+        this.title = "归还";
       });
     },
     /** 提交按钮 */
@@ -298,3 +283,12 @@ export default {
   }
 };
 </script>
+<style lang="scss" scoped>
+.dlog_title{
+  display: flex;
+  align-items: center;
+  h3{
+    margin-right: 12px;
+  }
+}
+</style>

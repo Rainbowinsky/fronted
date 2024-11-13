@@ -87,6 +87,20 @@ export const constantRoutes = [
         meta: { title: '个人中心', icon: 'user' }
       }
     ]
+  },
+  {
+    path: '/message',
+    component: Layout,
+    hidden: true,
+    redirect: 'noredirect',
+    children: [
+      {
+        path: 'message',
+        component: () => import('@/views/system/message'),
+        name: 'message',
+        meta: { title: '消息中心', icon: '' }
+      }
+    ]
   }
 ]
 

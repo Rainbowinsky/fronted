@@ -54,13 +54,7 @@
           <el-button
             size="mini"
             type="text"
-            @click="handleUpdate(scope.row,'edit')"
-            v-hasPermi="['carrier:borrow:edit']"
-          >领用</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            @click="handleDelete(scope.row,'view')"
+            @click="handleDetails(scope.row,'view')"
           >详情</el-button>
         </template>
       </el-table-column>
@@ -133,7 +127,6 @@
         </el-row>
       </div>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
@@ -220,30 +213,7 @@ export default {
     },
     // 表单重置
     reset() {
-      this.form = {
-        code: null,
-        borrowNumber: null,
-        borrowTitle: null,
-        purpose: null,
-        applicant: null,
-        level: null,
-        borrowDate: null,
-        returnDate: null,
-        actualReturnDate: null,
-        remark: null,
-        state: null,
-        processFlag: null,
-        createBy: null,
-        createTime: null,
-        applicantDeptName: null,
-        instanceId: null,
-        updateBy: null,
-        updateTime: null,
-        tenantId: null,
-        allowInout: null,
-        doorId: null,
-        delFlag: null
-      };
+      this.form = {};
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -262,52 +232,26 @@ export default {
       this.single = selection.length!==1
       this.multiple = !selection.length
     },
-    /** 新增按钮操作 */
-    handleAdd() {
-      this.reset();
-      this.open = true;
-      this.title = "添加借阅申请";
-    },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
+    handleDetails(row) {
       this.reset();
       const id = row.id || this.ids
       getBorrow(id).then(response => {
         this.form = response.data;
         this.open = true;
-        this.title = "修改借阅申请";
+        this.title = "借阅详情";
       });
     },
-    /** 提交按钮 */
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.id != null) {
-            updateBorrow(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功");
-              this.open = false;
-              this.getList();
-            });
-          } else {
-            addBorrow(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功");
-              this.open = false;
-              this.getList();
-            });
-          }
-        }
-      });
-    },
+    
     /** 删除按钮操作 */
-    handleDelete(row) {
-      const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除借阅申请编号为"' + ids + '"的数据项？').then(function() {
-        return delBorrow(ids);
-      }).then(() => {
-        this.getList();
-        this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
-    },
+    // handleDelete(row) {
+    //   const ids = row.id || this.ids;
+    //   this.$modal.confirm('是否确认删除借阅申请编号为"' + ids + '"的数据项？').then(function() {
+    //     return delBorrow(ids);
+    //   }).then(() => {
+    //     this.getList();
+    //     this.$modal.msgSuccess("删除成功");
+    //   }).catch(() => {});
+    // },
     /** 导出按钮操作 */
     handleExport() {
       this.download('carrier/borrow/export', {

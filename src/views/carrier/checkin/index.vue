@@ -166,6 +166,8 @@ export default {
     };
   },
   created() {
+    console.log(this.$route,'-=-=========123123')
+    console.log(123123,'-=-=========123123')
     this.getList();
     this.listData();
     this.getlistUser();

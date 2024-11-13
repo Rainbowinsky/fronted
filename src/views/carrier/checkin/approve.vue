@@ -110,18 +110,19 @@ export default {
     },
     async postCheckExamine(approvalStatus) {
       let nodeId = ''
-      for (let i = 0; i < this.flowList.length; i++) {
-        if (this.flowList[i].approvalType == 2 ) {
+      let list = this.flowList.slice(0, this.flowList.length - 1)
+      for (let i = 0; i < list.length; i++) {
+        if (list[i].approvalType == 2 ) {
           // 或签
-          let item = this.flowList[i].staffList.find(e => e.approvalStatus !== null)
+          let item = list[i].staffList.find(e => e.approvalStatus !== null)
           if (item) {
-            nodeId = i == this.flowList.length-1? '' : this.flowList[i+1].nodeCode
+            nodeId = i == list.length-1? '' : list[i+1].nodeCode
             break
           }
         } else {
-          let item = this.flowList[i].staffList.find(e => e.approvalStatus == null)
+          let item = list[i].staffList.find(e => e.approvalStatus == null)
           if (item) {
-            nodeId = this.flowList[i].nodeCode
+            nodeId = list[i].nodeCode
             break
           }
         }
@@ -137,6 +138,7 @@ export default {
       let res = await postCheckExamine(params)
       if (res.code == 200) {
         this.$router.push({ path: '/apply/checkin' })
+        console.log(res,'res======')
       }
     },
     getCheckin() {
