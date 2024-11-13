@@ -8,7 +8,27 @@
     <div class="right-menu">
       <template v-if="device!=='mobile'">
         <search id="header-search" class="right-menu-item" />
-
+        <el-dropdown class="right-menu-item" trigger="click" placement="bottom">
+          <span class="el-dropdown-link">
+            <i class="el-icon-message-solid"></i>
+          </span>
+          <el-dropdown-menu slot="dropdown">
+            <div class="message-container">
+              <ul class="message-list">
+                <div class="title">消息通知</div>
+                <li class="message-item">
+                  <div class="message-title">
+                    <span>标题</span>
+                    <span>时间</span>
+                  </div>
+                  <div>消息内容</div>
+                </li>
+              </ul>
+              <div class="message-footer">
+                <router-link to="/message/message">进入消息中心</router-link></div>
+            </div>
+          </el-dropdown-menu>
+        </el-dropdown>
         <el-tooltip content="源码地址" effect="dark" placement="bottom">
           <ruo-yi-git id="ruoyi-git" class="right-menu-item hover-effect" />
         </el-tooltip>
@@ -195,6 +215,39 @@ export default {
         }
       }
     }
+    
+  }
+}
+.message-container{
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  padding: 7px 7px 0 7px;
+  .message-list{
+    width: 100%;
+    height: 350px;
+    padding-left: 0 !important;
+    .title{
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .message-item{
+      display: flex;
+      justify-content: space-between;
+      .message-title{
+
+      }
+    }
+  }
+  li {
+    list-style-type: none;
+  }
+  .message-footer{
+    padding: 5px 0;
+    border-top: 1px solid #eee;
+    text-align: center;
+    color: #409eff;
+    cursor: pointer;
   }
 }
 </style>
