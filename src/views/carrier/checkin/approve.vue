@@ -46,7 +46,8 @@
       </el-form>
       <div class="btn-container">
         <el-button type="primary" @click="handleAgree">同 意</el-button>
-        <el-button @click="handleReject">驳 回</el-button>
+        <el-button type="danger" @click="handleReject">驳 回</el-button>
+        <el-button @click="handleBack">返 回</el-button>
       </div>
     </div>
     <div class="right-container">
@@ -138,8 +139,10 @@ export default {
       let res = await postCheckExamine(params)
       if (res.code == 200) {
         this.$router.push({ path: '/apply/checkin' })
-        console.log(res,'res======')
       }
+    },
+    handleBack() {
+      this.$router.push({ path: '/apply/checkin' })
     },
     getCheckin() {
       this.loading = true;
