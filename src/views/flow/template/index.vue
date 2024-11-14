@@ -275,7 +275,7 @@
                 <el-option 
                 v-for="item in seletUser"
                 :key="item.userId"
-                :label="item.userName"
+                :label="item.nickName + '('+ item.userName +')'"
                 :value="item.userId">
                 </el-option>
               </el-select>
@@ -489,7 +489,7 @@ export default {
     },
     async handleSelectUser(idx) {
       this.recordIdx = idx
-      let req = await listUser()
+      let req = await listUser({pageNum:1,pageSize:9999})
       this.seletUser = req.rows
       this.dialogUser = true
     },
