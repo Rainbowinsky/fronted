@@ -101,9 +101,16 @@
           <el-button
             size="mini"
             type="text"
-            @click="handleApprove(scope.row)"
+            @click="handleApprove(scope.row,'edit')"
+            v-if="userId !== scope.row.userId && flowApprove"
             v-hasPermi="['carrier:checkin:edit']"
           >审批</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            @click="handleApprove(scope.row,'view')"
+            v-else
+          >详情</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -122,11 +129,12 @@
 import { listCheckin, getCheckin, delCheckin, addCheckin, updateCheckin } from "@/api/carrier/checkin";
 import { listData } from "@/api/system/dict/data";
 import { listUser } from "@/api/system/user";
-
+import { mapGetters } from "vuex";
 export default {
   name: "Checkin",
   data() {
     return {
+      flowApprove: false, // 默认记录页面
       // 选中数组
       ids: [],
       // 非单个禁用
@@ -170,8 +178,13 @@ export default {
     this.listData();
     this.getlistUser();
   },
+  computed: {
+    ...mapGetters(['userId']) 
+  },
   activated(){
     this.getList();
+    let { path } = this.$route
+    this.flowApprove = path === '/apply/checkin'
   },
   methods: {
     async getlistUser() {
@@ -217,13 +230,13 @@ export default {
       this.multiple = !selection.length
     },
     /** 修改按钮操作 */
-    handleApprove(row) {
+    handleApprove(row,type) {
       // this.$router.push(`/carrier/approvalPage/index/${row.id}`)
-      let id = row.id
       this.$router.push({
         path: '/checkin/approve/index',
         query: {
-          id: row.id
+          id: row.id,
+          viewType: type
         }
       })
       // this.$router.push("/carrier/approvalPage/index/" + id);

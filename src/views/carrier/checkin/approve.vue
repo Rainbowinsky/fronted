@@ -39,14 +39,16 @@
         :page.sync="carrier.pageNum"
         :limit.sync="carrier.pageSize"
       />
-      <el-form ref="form" style="margin-top: 20px;" :model="remkerForm" label-width="80px">
+      <el-form ref="form" style="margin-top: 20px;" :model="remkerForm" label-width="80px" v-if="displayBtn">
         <el-form-item label="审批意见">
           <el-input v-model="remkerForm.approvalOpinion" type="textarea" placeholder="请输入审批意见" />
         </el-form-item>
       </el-form>
       <div class="btn-container">
-        <el-button type="primary" @click="handleAgree">同 意</el-button>
-        <el-button type="danger" @click="handleReject">驳 回</el-button>
+        <template v-if="displayBtn">
+          <el-button type="primary" @click="handleAgree">同 意</el-button>
+          <el-button type="danger" @click="handleReject">驳 回</el-button>
+        </template>
         <el-button @click="handleBack">返 回</el-button>
       </div>
     </div>
@@ -70,6 +72,7 @@ export default {
       form: {},
       userList: [],
       userListLoading: false,
+      displayBtn:false, // 是否显示审批按钮
       userListOptions: [],
       userListSelections: [],
       userListSelection: {
@@ -98,8 +101,10 @@ export default {
     }
   },
   mounted() {
+    let { id, viewType } = this.$route.query
+    this.displayBtn = viewType == 'edit'
     this.getlistUser().then(() => {
-      this.getCheckin()
+      this.getCheckin(id)
     })
   },
   methods: {
@@ -135,18 +140,17 @@ export default {
         carrierId: this.form.carrierId,
         approvalOpinion: this.remkerForm.approvalOpinion
       }
-      console.log(params, 'params')
       let res = await postCheckExamine(params)
       if (res.code == 200) {
-        this.$router.push({ path: '/apply/checkin' })
+        this.handleBack()
       }
     },
     handleBack() {
       this.$router.push({ path: '/apply/checkin' })
     },
-    getCheckin() {
+    getCheckin(id) {
       this.loading = true;
-      getCheckin(this.$route.query.id).then(response => {
+      getCheckin(id).then(response => {
         this.getFlowInstanceId(response.data.instanceId)
         this.form = response.data;
         this.carrier.list = this.userList.filter(item1 => 
