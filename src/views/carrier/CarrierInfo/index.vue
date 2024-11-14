@@ -6,7 +6,6 @@
           v-model="queryParams.rfid"
           placeholder="请输rfid信息"
           clearable
-          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="载体编码" prop="number">
@@ -14,7 +13,6 @@
           v-model="queryParams.number"
           placeholder="请输入载体编码信息"
           clearable
-          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       
@@ -70,16 +68,16 @@
           v-hasPermi="['carrier:CarrierInfo:remove']"
         >批量删除</el-button>
       </el-col>
-      <!-- <el-col :span="1.5">
+      <el-col :span="1.5">
         <el-button
           type="warning"
           plain
-          icon="el-icon-download"
+          icon="el-icon-upload2"
           size="mini"
-          v-hasPermi="['carrier:CarrierInfo:export']"
+          v-hasPermi="['carrier:CarrierInfo:import']"
+          @click="handleImport"
           >导入</el-button>
-          @click="handleExport"
-      </el-col> -->
+      </el-col>
       <el-col :span="1.5">
         <el-button
           type="warning"
@@ -159,11 +157,12 @@
             </el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="负责人" prop="responsiblePerson">
+        <el-form-item label="负责人" prop="responsiblePersonId">
           <el-select
           filterable
           placeholder="请选择负责人"
-          v-model="form.responsiblePerson"
+          v-model="form.responsiblePersonId"
+          @change="selectUserChange"
           :disabled="disabled"
           clearable>
             <el-option 
@@ -340,10 +339,35 @@
         <el-button @click="closeDialog">取消</el-button>
       </div>
     </el-dialog>
+
+    <el-dialog :title="upload.title" :visible.sync="upload.open" width="400px" append-to-body>
+      <el-upload
+        ref="upload"
+        :limit="1"
+        accept=".xlsx, .xls"
+        :headers="upload.headers"
+        :action="upload.url + '?updateSupport=' + upload.updateSupport"
+        :disabled="upload.isUploading"
+        :on-progress="handleFileUploadProgress"
+        :on-success="handleFileSuccess"
+        :auto-upload="false"
+      >
+        <el-button size="small" type="primary">点击上传</el-button>
+        <div class="el-upload__tip text-center" slot="tip">
+          <span>仅允许导入xls、xlsx格式文件。</span>
+          <el-link type="primary" :underline="false" style="font-size:12px;vertical-align: baseline;" @click="importTemplate">下载模板</el-link>
+        </div>
+      </el-upload>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitFileForm">确 定</el-button>
+        <el-button @click="upload.open = false">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
+import { getToken } from "@/utils/auth";
 import { listData } from "@/api/system/dict/data";
 import { listUser, deptTreeSelect } from "@/api/system/user";
 import { listCarrierInfo, getCarrierInfo, delCarrierInfo, addCarrierInfo, updateCarrierInfo,getSelectCarrCabinet } from "@/api/carrier/CarrierInfo";
@@ -392,6 +416,7 @@ export default {
         number:'',
         rfid: '',
         responsiblePerson:'',
+        responsiblePersonId:'',
         secrecyPeriod: '',
         securityLevel:'',
         securityLevelName:'',
@@ -451,7 +476,7 @@ export default {
         rfid: [
           { required: true, message: "rfid编码不能为空", trigger: "blur" }
         ],
-        responsiblePerson:[
+        responsiblePersonId:[
           { required: true, message: "责任人不能为空", trigger: "change" }
         ],
         cabinetGroupIdList:[
@@ -472,7 +497,21 @@ export default {
         companyName:[
           { required: true, message: "生产单位不能为空", trigger: "chang" }
         ],
-      }
+      },
+      upload: {
+        // 是否显示弹出层（用户导入）
+        open: false,
+        // 弹出层标题（用户导入）
+        title: "",
+        // 是否禁用上传
+        isUploading: false,
+        // 是否更新已经存在的用户数据
+        updateSupport: 0,
+        // 设置上传的请求头部
+        headers: { Authorization: "Bearer " + getToken() },
+        // 上传的地址
+        url: process.env.VUE_APP_BASE_API + "/system/user/importData"
+      },
     };
   },
   watch: {
@@ -529,6 +568,9 @@ export default {
       this.ids = selection.map(item => item.id)
       this.single = selection.length!==1
       this.multiple = !selection.length
+    },
+    selectUserChange(value) {
+      this.form.responsiblePerson = this.seletUser.find(e=>e.userId == value).nickName
     },
     selectionUserChange(row) {
       this.scopeUserList = row
@@ -732,6 +774,32 @@ export default {
         this.getList();
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {});
+    },
+    /** 导入按钮操作 */
+    handleImport() {
+      this.upload.title = "导入";
+      this.upload.open = true;
+    },
+    /** 下载模板操作 */
+    importTemplate() {
+      // this.download('system/user/importTemplate', {
+      // }, `user_template_${new Date().getTime()}.xlsx`)
+    },
+    // 文件上传中处理
+    handleFileUploadProgress(event, file, fileList) {
+      this.upload.isUploading = true;
+    },
+    // 文件上传成功处理
+    handleFileSuccess(response, file, fileList) {
+      // this.upload.open = false;
+      // this.upload.isUploading = false;
+      // this.$refs.upload.clearFiles();
+      // this.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
+      this.getList();
+    },
+    // 提交上传文件
+    submitFileForm() {
+      // this.$refs.upload.submit();
     },
     /** 导出按钮操作 */
     handleExport() {

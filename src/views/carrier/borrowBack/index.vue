@@ -15,8 +15,8 @@
     </el-form>
 
     <el-table v-loading="loading" :data="borrowList">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="编号" align="center" prop="code" />
+      <!-- <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="编号" align="center" prop="code" /> -->
       <el-table-column label="申请单号" align="center" prop="borrowNumber" />
       <el-table-column label="申请标题" align="center" prop="borrowTitle" />
       <el-table-column label="申请用途" align="center" prop="purpose" />
@@ -275,18 +275,20 @@ export default {
     },
     // 单个领用
     async handleReturn(row) {
-      let params = {
-        ...row,
-        state: '2', // 已归还
-      }
-      let res = await postSubmitOneReturn(params)
-      if (res.code == 200) {
-        this.$modal.msgSuccess("归还成功");
-        this.postBorrowLogLogs([row])
-        getBorrow(this.form.id).then(response => {
-          this.form = response.data;
-        });
-      }
+      this.$modal.confirm('是否确认归还').then(async () => {
+        let params = {
+          ...row,
+          state: '2', // 已归还
+        }
+        let res = await postSubmitOneReturn(params)
+        if (res.code == 200) {
+          this.$modal.msgSuccess("归还成功");
+          getBorrow(this.form.id).then(response => {
+            this.form = response.data;
+          });
+        }
+      }).catch(() => {});
+      
     },
     
     async postBorrowLogLogs(borrowList) {
@@ -302,7 +304,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除借阅申请编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除').then(function() {
         return delBorrow(ids);
       }).then(() => {
         this.getList();

@@ -125,3 +125,13 @@ export function getLogReturnList(query) {
     params: query
   })
 }
+
+// 借阅记录列表
+export function getBorrowLogList(query) {
+  return request({
+    url: '/carrier/borrowLog/list',
+    method: 'get',
+    params: query
+  })
+}
+

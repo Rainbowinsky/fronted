@@ -9,7 +9,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="申请类型" prop="type">
+      <!-- <el-form-item label="申请类型" prop="type">
         <el-select v-model="queryParams.type" placeholder="请选择申请类型">
           <el-option 
           v-for="item in []" 
@@ -18,7 +18,7 @@
           :value="item.value">
           </el-option>
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -73,34 +73,33 @@
 
     <el-table v-loading="loading" :data="distributeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="编号" align="center" prop="code" />
-      <el-table-column label="申请单号" align="center" prop="applyTitle" />
+      <!-- <el-table-column label="编号" align="center" prop="code" /> -->
+      <!-- <el-table-column label="申请单号" align="center" prop="applyNumber" /> -->
       <el-table-column label="申请标题" align="center" prop="applyTitle" />
       <el-table-column label="申请用途" align="center" prop="purpose" />
-      <el-table-column label="申请类型" align="center" prop="applyNumber" />
-      <el-table-column label="申请人" align="center" prop="applicant" />
-      <el-table-column label="预计申请时间" align="center" prop="level" />
-      <el-table-column label="状态" align="center" prop="processFlag" />
+      <!-- <el-table-column label="申请类型" align="center" prop="applyNumber" /> -->
+      <el-table-column label="申请人" align="center" prop="applicantName" />
+      <el-table-column label="经办人" align="center" prop="operatorsName" />
+      <el-table-column label="预计申请时间" align="center" prop="distributeDate" />
+      <el-table-column label="状态" align="center" prop="stateName" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
+          <!-- <el-button
             size="mini"
             type="text"
             icon="el-icon-edit"
             @click="handleUpdate(scope.row,'edit')"
             v-hasPermi="['carrier:distribute:edit']"
-          >修改</el-button>
+          >修改</el-button> -->
           <el-button
             size="mini"
             type="text"
-            icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['carrier:distribute:remove']"
           >删除</el-button>
           <el-button
             size="mini"
             type="text"
-            icon="el-icon-delete"
             @click="handleUpdate(scope.row,'view')"
             v-hasPermi="['carrier:distribute:remove']"
           >详情</el-button>
@@ -119,23 +118,23 @@
     <!-- 添加或修改载体分发申请对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="60%" @close="cancel" append-to-body>
       <el-form id="printForm" ref="form" class="class_form" :model="form" :rules="rules" label-width="110px" :inline="true">
-        <el-form-item label="申请单号" prop="borrowNumber">
-          <el-input v-model="form.borrowNumber" :disabled="disabled" placeholder="请输入申请单号" />
+        <el-form-item label="申请单号" prop="applyNumber">
+          <el-input v-model="form.applyNumber" :disabled="disabled" placeholder="请输入申请单号" />
         </el-form-item>
-        <el-form-item label="申请标题" prop="borrowTitle">
-          <el-input v-model="form.borrowTitle" :disabled="disabled" placeholder="请输入任务标题" />
+        <el-form-item label="申请标题" prop="applyTitle">
+          <el-input v-model="form.applyTitle" :disabled="disabled" placeholder="请输入任务标题" />
         </el-form-item>
         <el-form-item label="用途" prop="purpose">
           <el-input v-model="form.purpose" :disabled="disabled" placeholder="请输申请用途" />
         </el-form-item>
-        <el-form-item label="申请人" prop="applicant">
+        <!-- <el-form-item label="申请人" prop="applicant">
           <el-select
           filterable
           placeholder="请选择申请人"
           v-model="form.applicant"
           :disabled="disabled"
+          @change="applicantChange"
           clearable>
-          <!-- @change="applicantChange" -->
             <el-option 
             v-for="item in seletUser"
             :key="item.userId"
@@ -143,19 +142,19 @@
             :value="item.userId">
             </el-option>
           </el-select>
-        </el-form-item>
-        <el-form-item label="预计申领时间" prop="borrowDate">
+        </el-form-item> -->
+        <el-form-item label="预计申领时间" prop="distributeDate">
           <el-date-picker clearable
-            v-model="form.borrowDate"
+            v-model="form.distributeDate"
             type="date"
             value-format="yyyy-MM-dd"
             :disabled="disabled"
             placeholder="请选择">
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="预计归还时间" prop="returnDate">
+        <el-form-item label="预计归还时间" prop="actualDistributeDate">
           <el-date-picker clearable
-            v-model="form.returnDate"
+            v-model="form.actualDistributeDate"
             type="date"
             value-format="yyyy-MM-dd"
             :disabled="disabled"
@@ -215,6 +214,24 @@
             <el-table-column label="载体类型" align="center" prop="typeName" />
             <el-table-column label="保密级别" align="center" prop="securityLevelName" />
             <el-table-column label="状态" align="center" prop="statusName" ></el-table-column>
+            <el-table-column label="分发人(领用人)" align="center" prop="userName" >
+              <template slot-scope="{row}">
+                <el-select
+                  filterable
+                  placeholder="请选择"
+                  v-model="row.distributeTo"
+                  @change="selectUserChange($event, row)"
+                  :disabled="disabled"
+                  clearable>
+                    <el-option 
+                    v-for="item in seletUser"
+                    :key="item.userId"
+                    :label="item.copyUserName"
+                    :value="item.userId">
+                    </el-option>
+                  </el-select>
+              </template>
+            </el-table-column>
           </el-table>
           <pagination
             v-show="carrier.total>0"
@@ -248,12 +265,13 @@
       </div>
       <div v-else>
         <el-table v-loading="loading" :data="borrowColumn" >
-          <el-table-column label="载体编号" align="center" prop="number" />
+          <el-table-column label="载体编号" align="center" prop="numbcarrierSner" />
           <el-table-column label="载体名称" align="center" prop="name" />
           <el-table-column label="责任人" align="center" prop="responsiblePerson" />
           <el-table-column label="载体类型" align="center" prop="typeName" />
           <el-table-column label="保密级别" align="center" prop="securityLevelName" />
           <el-table-column label="状态" align="center" prop="statusName" ></el-table-column>
+          <el-table-column label="分发人(领用人)" align="center" prop="distributeToName" ></el-table-column>
         </el-table>
         <pagination
           v-show="borrowPages.total>0"
@@ -305,6 +323,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        applyNumber:'',
       },
       carrierOptions: [],
       secrecyLevel:[],
@@ -318,7 +337,13 @@ export default {
       },
       // 表单参数
       form: {
-        borrowDetails:[],
+        applyNumber: '',
+        applyTitle: '',
+        purpose: '',
+        distributeDate: '',
+        actualDistributeDate: '',
+        remark:'',    
+        distributeDetailList:[],
       },
       // 表单校验
       rules: {
@@ -347,9 +372,10 @@ export default {
   },
   computed: {
     borrowColumn() {
-      if (this.form.borrowDetails.length > 0) {
-        this.borrowPages.total = this.form.borrowDetails.length
-        return this.form.borrowDetails.slice((this.borrowPages.pageNum - 1) * this.borrowPages.pageSize , this.borrowPages.pageNum * this.borrowPages.pageSize)
+      if (this.form.distributeDetailList.length > 0) {
+        console.log(1313)
+        this.borrowPages.total = this.form.distributeDetailList.length
+        return this.form.distributeDetailList.slice((this.borrowPages.pageNum - 1) * this.borrowPages.pageSize , this.borrowPages.pageNum * this.borrowPages.pageSize)
       }
     }
   },
@@ -390,7 +416,15 @@ export default {
     // 表单重置
     reset() {
       this.form = {
+        applyNumber: '',
+        applyTitle: '',
+        purpose: '',
+        distributeDate: '',
+        actualDistributeDate: '',
+        remark:'',    
+        distributeDetailList:[],
       };
+      this.disabled = false;
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -423,11 +457,11 @@ export default {
     },
     async getScopeCarrier() {
       let { pageNum, pageSize } = this.carrier
-      let res = await getScopeCarrier({pageNum, pageSize,...this.dialogForm})
+      let res = await getScopeCarrier({pageNum, pageSize,...this.dialogForm,distributeStatus:'1,2'})
       if (res.code == 200) {
         this.carrier.list = res.rows
         this.carrier.total = res.total
-        if (this.form.borrowDetails.length) {
+        if (this.form.distributeDetailList.length) {
           this.$nextTick(() => {
             this.settoggleRowSelection()
           })
@@ -435,7 +469,7 @@ export default {
       }
     },
     settoggleRowSelection() {
-      this.form.borrowDetails.forEach(item => {
+      this.form.distributeDetailList.forEach(item => {
         let idx = this.carrier.list.findIndex(e => e.id == item.id || e.id == item.carrierId)
         if (idx > -1) {
           this.$refs.userTable.toggleRowSelection(this.carrier.list[idx], true)
@@ -449,42 +483,48 @@ export default {
       this.getScopeCarrier();
       this.reset();
       this.open = true;
-      this.title = "添加载体分发申请";
+      this.title = "添加分发申请";
     },
     /** 修改按钮操作 */
-    async handleUpdate(row) {
+    async handleUpdate(row,type) {
+      this.disabled = type == 'view'
       this.getlistUser();
       this.getOutDoors();
       if (type !== 'view') {
         await this.getScopeCarrier();
       }
-      this.reset();
       const id = row.id || this.ids
       getDistribute(id).then(response => {
         this.form = response.data;
         this.open = true;
-        this.title = "修改载体分发申请";
+        this.title = type == 'view'? "查看" : "修改";
       });
     },
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          if (this.form.id != null) {
-            updateDistribute(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功");
-              this.open = false;
-              this.getList();
-            });
-          } else {
-            addDistribute(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功");
-              this.open = false;
-              this.getList();
-            });
+          let params = {
+            ...this.form,
+            distributeDetailList: this.carrier.list.filter(e => e.distributeTo).map(key => {
+              return {
+                ...key,
+                carrierSn:key.number,
+                id:'',
+              }
+            })
           }
+          addDistribute(params).then(response => {
+            this.$modal.msgSuccess("新增成功");
+            this.open = false;
+            this.getList();
+          });
         }
       });
+    },
+    selectUserChange(value,row) {
+      let distributeToName = this.seletUser.find(e=> e.userId == value).nickName
+      this.$set(row,'distributeToName',distributeToName)
     },
     applicantChange(value) {
       this.form.applicantName = this.seletUser.find(e=> e.userId == value).userName
@@ -495,7 +535,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除载体分发申请编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除').then(function() {
         return delDistribute(ids);
       }).then(() => {
         this.getList();

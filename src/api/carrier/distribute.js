@@ -1,11 +1,11 @@
 import request from '@/utils/request'
 
 // 查询载体分发申请列表
-export function listDistribute(query) {
+export function listDistribute(data) {
   return request({
     url: '/carrier/distribute/list',
-    method: 'get',
-    params: query
+    method: 'post',
+    data
   })
 }
 

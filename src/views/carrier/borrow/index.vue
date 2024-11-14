@@ -82,7 +82,7 @@
 
     <el-table v-loading="loading" :data="borrowList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="编号" align="center" prop="number" />
+      <!-- <el-table-column label="编号" align="center" prop="number" /> -->
       <el-table-column label="申请单号" align="center" prop="borrowNumber" />
       <el-table-column label="申请标题" align="center" prop="borrowTitle" />
       <el-table-column label="申请用途" align="center" prop="purpose" />
@@ -102,12 +102,12 @@
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
+          <!-- <el-button
             size="mini"
             type="text"
             @click="handleUpdate(scope.row,'edit')"
             v-hasPermi="['carrier:borrow:edit']"
-          >修改</el-button>
+          >修改</el-button> -->
           <el-button
             size="mini"
             type="text"
@@ -589,7 +589,6 @@ export default {
               }
             })
           }
-          console.log(this.form,'this.form')
           if (this.form.id != null) {
             updateBorrow(this.form).then(response => {
               this.$modal.msgSuccess("修改成功");

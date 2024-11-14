@@ -35,8 +35,8 @@
     </el-form>
 
     <el-table v-loading="loading" :data="borrowList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="编号" align="center" prop="code" />
+      <!-- <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="编号" align="center" prop="code" /> -->
       <el-table-column label="申请单号" align="center" prop="borrowNumber" />
       <el-table-column label="申请标题" align="center" prop="borrowTitle" />
       <el-table-column label="申请用途" align="center" prop="purpose" />
@@ -70,7 +70,7 @@
       v-show="total>0"
       :total="total"
       :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
+      :limit.sync="queryParams.pagesize"
       @pagination="getList"
     />
 
@@ -88,26 +88,23 @@
         <!-- <div class="dlog_title">
           <h3>领用载体</h3>
         </div> -->
-        <el-table v-loading="loading" ref="multipleTable" :data="borrowColumn" >
+        <el-table v-loading="loading" ref="multipleTable" :data="form.borrowDetails" >
           <el-table-column label="载体编码"  prop="name" width="85" align="center" />
           <el-table-column label="载体名称" align="center" prop="name" />
           <el-table-column label="责任人" align="center" prop="responsiblePerson" />
           <el-table-column label="载体类型" align="center" prop="typeName" />
           <el-table-column label="保密级别" align="center" prop="securityLevelName" />
-          <el-table-column label="状态" align="center" prop="state">
-            <template slot-scope="{row}">
-              <div style="color: #07c854;" v-if="borrowCarrierStatus.length">
-                {{ borrowCarrierStatus.find(e=>e.dictValue==row.state).dictLabel }}
-              </div>
-            </template>
+          <el-table-column label="操作" align="center" prop="operName">
+          </el-table-column>
+          <el-table-column label="操作时间" align="center" prop="createTime">
           </el-table-column>
         </el-table>
         <pagination
-          v-show="borrowPages.total>0"
-          :total="borrowPages.total"
-          :page.sync="borrowPages.pageNum"
-          :limit.sync="borrowPages.pageSize"
-          @pagination="getList"
+          v-show="pages.total>0"
+          :total="pages.total"
+          :page.sync="pages.pageNum"
+          :limit.sync="pages.pagesize"
+          @pagination="getBorrowLogList"
         />
       </div>
       <div slot="footer" class="dialog-footer">
@@ -119,7 +116,7 @@
 </template>
 
 <script>
-import { getLogReturnList, getBorrow } from "@/api/carrier/borrow";
+import { getLogReturnList, getBorrow, getBorrowLogList } from "@/api/carrier/borrow";
 import { listData } from "@/api/system/dict/data";
 export default {
   name: "Borrow",
@@ -146,7 +143,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pagesize: 10,
         borrowId: '',
         state:'',
       },
@@ -155,22 +152,14 @@ export default {
         borrowDetails:[],
       },
       // 表单校验
-      borrowPages: {
+      pages: {
         pageNum: 1,
-        pageSize: 10,
+        pagesize: 10,
         total: 0
       },
       statusOption:[],
       borrowCarrierStatus: [],
     };
-  },
-  computed: {
-    borrowColumn() {
-      if (this.form.borrowDetails.length > 0) {
-        this.borrowPages.total = this.form.borrowDetails.length
-        return this.form.borrowDetails.slice((this.borrowPages.pageNum - 1) * this.borrowPages.pageSize , this.borrowPages.pageNum * this.borrowPages.pageSize)
-      }
-    }
   },
   async created() {
     this.getList();
@@ -226,11 +215,18 @@ export default {
       const id = row.id || this.ids
       getBorrow(id).then(response => {
         this.form = response.data;
+        this.getBorrowLogList()
         this.open = true;
         this.title = "借阅记录";
       });
     },
-    
+    async getBorrowLogList() {
+      let res = await getBorrowLogList({borrowId:this.form.id})
+      if (res.code == 200) {
+        this.form.borrowDetails = res.rows || []
+        this.pages.total = res.total
+      }
+    },
     /** 删除按钮操作 */
     // handleDelete(row) {
     //   const ids = row.id || this.ids;
