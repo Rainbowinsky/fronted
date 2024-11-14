@@ -1,12 +1,11 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="申请单号" prop="borrowTitle">
+      <el-form-item label="申请单号" prop="borrowNumber">
         <el-input
-          v-model="queryParams.borrowTitle"
+          v-model="queryParams.borrowNumber"
           placeholder="请输入申请单号"
           clearable
-          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item>
@@ -22,17 +21,14 @@
       <el-table-column label="申请标题" align="center" prop="borrowTitle" />
       <el-table-column label="申请用途" align="center" prop="purpose" />
       <!-- <el-table-column label="申请类型" align="center" prop="level" /> -->
-      <el-table-column label="申请人" align="center" prop="applicantName" />
+      <!-- <el-table-column label="申请人" align="center" prop="applicantName" /> -->
       <el-table-column label="预计申领日期" align="center" prop="borrowDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ scope.row.borrowDate }}</span>
-        </template>
       </el-table-column>
       <!-- <el-table-column label="单据状态" align="center" prop="state" /> -->
       <el-table-column label="状态" align="center" prop="processFlag" >
         <template slot-scope="{row}">
-          <div>
-            {{ stateDict.find(e=>e.value==row.state).label }}
+          <div style="color: #07c854;" v-if="statusOption.length">
+            {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }}
           </div>
         </template>
       </el-table-column>
@@ -47,7 +43,7 @@
           <el-button
             size="mini"
             type="text"
-            @click="handleDelete(scope.row,'view')"
+            @click="handleUpdate(scope.row,'view')"
           >详情</el-button>
         </template>
       </el-table-column>
@@ -63,7 +59,7 @@
 
     <!-- 添加或修改借阅申请对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="60%" append-to-body>
-      <el-descriptions title="用户信息" :column="2" size="medium">
+      <el-descriptions title="" :column="2" size="medium">
         <el-descriptions-item label="申请单号">{{ form.borrowNumber }}</el-descriptions-item>
         <el-descriptions-item label="申请标题">{{ form.borrowTitle }}</el-descriptions-item>
         <el-descriptions-item label="用途">{{ form.purpose }}</el-descriptions-item>
@@ -74,33 +70,33 @@
       <div>
         <div class="dlog_title">
           <h3>领用载体</h3>
-          <el-button type="primary" size="mini">批量领用</el-button>
+          <el-button type="primary" size="mini" @click="submitForm" v-if="!disabled" :disabled="!borrowDetails.length">批量领用</el-button>
         </div>
-        <el-table v-loading="loading" :data="borrowColumn">
-              <el-table-column type="selection" width="50" align="center" />
-              <el-table-column label="载体编码"  prop="name" width="85" align="center" />
-              <el-table-column label="载体名称" align="center" prop="name" />
-              <el-table-column label="责任人" align="center" prop="responsiblePerson" />
-              <el-table-column label="载体类型" align="center" prop="typeName" />
-              <el-table-column label="保密级别" align="center" prop="securityLevelName" />
-              <el-table-column label="状态" align="center" prop="state">
-                <template slot-scope="{row}">
-                  <div>
-                    {{ carrierState.find(e=>e.value==row.state).label }}
-                  </div>
-                </template>
-              </el-table-column>
-              <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-                <template slot-scope="scope">
-
-                  <el-button
-                    size="mini"
-                    type="text"
-                    @click="handleUse(scope.row)"
-                  >领用</el-button>
-                  <span>已领用</span>
-                </template>
-              </el-table-column>
+        <el-table v-loading="loading" ref="multipleTable" :data="borrowColumn" @selection-change="handleSelectionChange">
+          <el-table-column type="selection" :selectable="selectable" width="50" align="center" />
+          <el-table-column label="载体编码"  prop="name" width="85" align="center" />
+          <el-table-column label="载体名称" align="center" prop="name" />
+          <el-table-column label="责任人" align="center" prop="responsiblePerson" />
+          <el-table-column label="载体类型" align="center" prop="typeName" />
+          <el-table-column label="保密级别" align="center" prop="securityLevelName" />
+          <el-table-column label="状态" align="center" prop="state">
+            <template slot-scope="{row}">
+              <div style="color: #07c854;" v-if="borrowCarrierStatus.length">
+                {{ borrowCarrierStatus.find(e=>e.dictValue==row.state).dictLabel }}
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" align="center" class-name="small-padding fixed-width" v-if="!disabled">
+            <template slot-scope="scope">
+              <el-button
+                size="mini"
+                type="text"
+                v-if="scope.row.state=='0'"
+                @click="handleUse(scope.row)"
+              >领用</el-button>
+              <span v-else style="font-size: 12px;">已领用</span>
+            </template>
+          </el-table-column>
         </el-table>
         <!-- <pagination
           v-show="total>0"
@@ -111,15 +107,15 @@
         /> -->
       </div>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <!-- <el-button type="primary" @click="submitForm" v-if="!disabled">提 交</el-button> -->
+        <el-button @click="cancel" >取 消</el-button>
       </div>
     </el-dialog>
   </div>
 </template>
 
 <script>
-import { listBorrow, getBorrow, delBorrow, addBorrow, updateBorrow } from "@/api/carrier/borrow";
+import { getBorrowingList, getBorrow, delBorrow, postSubmitBorrowing, postBorrowLogLogs, postSubmitOneBorrowing} from "@/api/carrier/borrow";
 import { listData } from "@/api/system/dict/data";
 
 
@@ -145,26 +141,15 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
-      stateDict: [
-        {label:'未提交',value:'0'},
-        {label:'审批中',value:'1'},
-        {label:'借阅中',value:'2'},
-        // {label:'已归还',value:'3'},
-        // {label:'已归还',value:'4'},
-      ],
-      carrierState: [
-        {label:'待借阅',value:'0'},
-        {label:'借阅中',value:'1'},
-        {label:'已归还',value:'2'},
-        {label:'已取出',value:'3'},
-        {label:'借阅逾期',value:'4'},
-      ],
+      disabled:false,
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        borrowNumber:'',
       },
-      statusOption:[],
+      statusOption: [],
+      borrowCarrierStatus:[],
       // 表单参数
       form: {
         borrowNumber:'',
@@ -178,6 +163,7 @@ export default {
         doorId: '',
         borrowDetails:[],
       },
+      borrowDetails:[],
       borrowPages: {
         pageNum: 1,
         pageSize: 10,
@@ -195,7 +181,10 @@ export default {
   },
   async created() {
     this.getList();
+    // 借阅状态
     this.statusOption = await this.getlistData('borrow_status')
+    // 借阅载体状态
+    this.borrowCarrierStatus = await this.getlistData('borrow_carrier_status')
   },
   methods: {
     async getlistData(dictType) {
@@ -205,7 +194,7 @@ export default {
     /** 查询借阅申请列表 */
     getList() {
       this.loading = true;
-      listBorrow(this.queryParams).then(response => {
+      getBorrowingList(this.queryParams).then(response => {
         this.borrowList = response.rows;
         this.total = response.total;
         this.loading = false;
@@ -213,7 +202,11 @@ export default {
     },
     // 取消按钮
     cancel() {
+      this.borrowDetails = []
       this.open = false;
+      if (!this.disabled && this.form.borrowDetails.some(e=> e.state == '1')) {
+        this.getList()
+      }
       this.reset();
     },
     // 表单重置
@@ -230,6 +223,7 @@ export default {
         doorId: '',
         borrowDetails:[],
       };
+      this.disabled = false;
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -255,38 +249,62 @@ export default {
       this.title = "添加借阅申请";
     },
     /** 修改按钮操作 */
-    handleUpdate(row,type) {
-      this.reset();
+    handleUpdate(row, type) {
+      this.disabled = type == 'view'
       const id = row.id || this.ids
       getBorrow(id).then(response => {
         this.form = response.data;
-        console.log(this.form,'====')
         this.open = true;
-        this.title = "领用";
+        this.title = type == 'view' ? "详情" : '领用';
       });
     },
-    handleUse(row) {
-      
+    selectable(row, index) {
+      return row.state == '0'
+    },
+    selectAll() {
+      this.$refs.multipleTable.toggleAllSelection();
+    }, 
+    handleSelectionChange(rows) {
+      this.borrowDetails = rows
+    },
+    async handleUse(row) {
+      let params = {
+        ...row,
+        state:'1', // 借阅中
+      }
+      let res = await postSubmitOneBorrowing(params)
+      if (res.code == 200) {
+        this.$modal.msgSuccess("领用成功");
+        this.postBorrowLogLogs([row])
+        getBorrow(this.form.id).then(response => {
+          this.form = response.data;
+        });
+      }
     },
     /** 提交按钮 */
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.id != null) {
-            updateBorrow(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功");
-              this.open = false;
-              this.getList();
-            });
-          } else {
-            addBorrow(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功");
-              this.open = false;
-              this.getList();
-            });
-          }
+    async submitForm() {
+      this.$modal.confirm('是否确认批量领用').then(async () => {
+        let params = {
+          ...this.form,
+          borrowDetails: this.borrowDetails
         }
-      });
+        let res = await postSubmitBorrowing(params)
+        if (res.code == 200) {
+          this.cancel()
+          this.getList()
+          this.postBorrowLogLogs(params.borrowDetails)
+        }
+      }).catch(() => {});
+    },
+    async postBorrowLogLogs(borrowList) {
+      let list = borrowList.map(item => {
+        return {
+          ...item,
+          operName: '领用',
+          id:'',
+        }
+      })
+      await postBorrowLogLogs(list)
     },
     /** 删除按钮操作 */
     handleDelete(row) {

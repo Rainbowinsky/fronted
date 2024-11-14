@@ -117,60 +117,154 @@
     />
 
     <!-- 添加或修改载体分发申请对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="唯一编号" prop="code">
-          <el-input v-model="form.code" placeholder="请输入唯一编号" />
+    <el-dialog :title="title" :visible.sync="open" width="60%" @close="cancel" append-to-body>
+      <el-form id="printForm" ref="form" class="class_form" :model="form" :rules="rules" label-width="110px" :inline="true">
+        <el-form-item label="申请单号" prop="borrowNumber">
+          <el-input v-model="form.borrowNumber" :disabled="disabled" placeholder="请输入申请单号" />
         </el-form-item>
-        <el-form-item label="申请单号" prop="applyNumber">
-          <el-input v-model="form.applyNumber" placeholder="请输入申请单号" />
-        </el-form-item>
-        <el-form-item label="标题" prop="applyTitle">
-          <el-input v-model="form.applyTitle" placeholder="请输入标题" />
+        <el-form-item label="申请标题" prop="borrowTitle">
+          <el-input v-model="form.borrowTitle" :disabled="disabled" placeholder="请输入任务标题" />
         </el-form-item>
         <el-form-item label="用途" prop="purpose">
-          <el-input v-model="form.purpose" placeholder="请输入用途" />
+          <el-input v-model="form.purpose" :disabled="disabled" placeholder="请输申请用途" />
         </el-form-item>
         <el-form-item label="申请人" prop="applicant">
-          <el-input v-model="form.applicant" placeholder="请输入申请人" />
+          <el-select
+          filterable
+          placeholder="请选择申请人"
+          v-model="form.applicant"
+          :disabled="disabled"
+          clearable>
+          <!-- @change="applicantChange" -->
+            <el-option 
+            v-for="item in seletUser"
+            :key="item.userId"
+            :label="item.copyUserName"
+            :value="item.userId">
+            </el-option>
+          </el-select>
         </el-form-item>
-        <el-form-item label="申请级别" prop="level">
-          <el-input v-model="form.level" placeholder="请输入申请级别" />
-        </el-form-item>
-        <el-form-item label="预计分发日期" prop="distributeDate">
+        <el-form-item label="预计申领时间" prop="borrowDate">
           <el-date-picker clearable
-            v-model="form.distributeDate"
+            v-model="form.borrowDate"
             type="date"
             value-format="yyyy-MM-dd"
-            placeholder="请选择预计分发日期">
+            :disabled="disabled"
+            placeholder="请选择">
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="实际分发日期" prop="actualDistributeDate">
+        <el-form-item label="预计归还时间" prop="returnDate">
           <el-date-picker clearable
-            v-model="form.actualDistributeDate"
+            v-model="form.returnDate"
             type="date"
             value-format="yyyy-MM-dd"
-            placeholder="请选择实际分发日期">
+            :disabled="disabled"
+            placeholder="请选择">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注" />
-        </el-form-item>
-        <el-form-item label="单据状态" prop="state">
-          <el-input v-model="form.state" placeholder="请输入单据状态" />
-        </el-form-item>
-        <el-form-item label="流程状态" prop="processFlag">
-          <el-input v-model="form.processFlag" placeholder="请输入流程状态" />
-        </el-form-item>
-        <el-form-item label="申请部门" prop="applicantDeptName">
-          <el-input v-model="form.applicantDeptName" placeholder="请输入申请部门" />
-        </el-form-item>
-        <el-form-item label="是否运行外出" prop="allowInout">
-          <el-input v-model="form.allowInout" placeholder="请输入是否运行外出" />
+          <el-input style="width: 550px;" type="textarea" :rows="3" v-model="form.remark" :disabled="disabled" placeholder="请输入备注" />
         </el-form-item>
       </el-form>
+      <h2>借阅载体</h2>
+      <div v-if="!disabled">
+        <el-form class="class_form" :model="dialogForm" ref="queryForm" size="small" :inline="true" label-width="68px">
+          <el-form-item label="载体编号" prop="number">
+            <el-input v-model="dialogForm.number" placeholder="请输入载体编号"></el-input>
+          </el-form-item>
+          <el-form-item label="载体名称" prop="name">
+            <el-input v-model="dialogForm.name" placeholder="请输入载体名称"></el-input>
+          </el-form-item>
+          <el-form-item label="载体类型" prop="type">
+            <el-select
+            placeholder="请选择载体类型"
+            v-model="dialogForm.type"
+            clearable>
+              <el-option 
+              v-for="item in carrierOptions"
+              :key="item.dictValue"
+              :label="item.dictLabel"
+              :value="item.dictValue">
+              </el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="密级" prop="securityLevel">
+            <el-select
+            placeholder="请选择密级"
+            v-model="dialogForm.securityLevel"
+            @change="selectChange"
+            clearable>
+              <el-option 
+              v-for="item in secrecyLevel"
+              :key="item.dictValue"
+              :label="item.dictLabel"
+              :value="item.dictValue">
+              </el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleCarrierQuery">搜索</el-button>
+            <el-button icon="el-icon-refresh" size="mini" @click="resetCarrierQuery">重置</el-button>
+          </el-form-item>
+        </el-form>
+        <el-row :gutter="20">
+          <el-table v-loading="loading" :data="carrier.list" ref="userTable" >
+            <el-table-column label="载体编号" align="center" prop="number" />
+            <el-table-column label="载体名称" align="center" prop="name" />
+            <el-table-column label="责任人" align="center" prop="responsiblePerson" />
+            <el-table-column label="载体类型" align="center" prop="typeName" />
+            <el-table-column label="保密级别" align="center" prop="securityLevelName" />
+            <el-table-column label="状态" align="center" prop="statusName" ></el-table-column>
+          </el-table>
+          <pagination
+            v-show="carrier.total>0"
+            :total="carrier.total"
+            :page.sync="carrier.pageNum"
+            :limit.sync="carrier.pageSize"
+            @pagination="getScopeCarrier"
+          />
+          <el-form ref="form" style="margin-top: 55px;" :model="form" :rules="rules" label-width="110px" :inline="true">
+            <el-form-item label="是否允许外出" prop="allowInout">
+              <el-switch
+                :disabled="disabled"
+                v-model="form.allowInout"
+                active-color="#13ce66"
+                :active-value="1"
+                :inactive-value="0">
+              </el-switch>
+            </el-form-item>
+            <el-form-item label="外出通道门" v-if="form.allowInout == '1'">
+              <el-select v-model="form.doorId" :disabled="disabled" placeholder="请选择">
+                  <el-option
+                  v-for="item in outDoorsOption"
+                  :key="item.id"
+                  :label="item.name"
+                  :value="item.id">
+                  </el-option>
+              </el-select>
+            </el-form-item>
+          </el-form>
+        </el-row>
+      </div>
+      <div v-else>
+        <el-table v-loading="loading" :data="borrowColumn" >
+          <el-table-column label="载体编号" align="center" prop="number" />
+          <el-table-column label="载体名称" align="center" prop="name" />
+          <el-table-column label="责任人" align="center" prop="responsiblePerson" />
+          <el-table-column label="载体类型" align="center" prop="typeName" />
+          <el-table-column label="保密级别" align="center" prop="securityLevelName" />
+          <el-table-column label="状态" align="center" prop="statusName" ></el-table-column>
+        </el-table>
+        <pagination
+          v-show="borrowPages.total>0"
+          :total="borrowPages.total"
+          :page.sync="borrowPages.pageNum"
+          :limit.sync="borrowPages.pageSize"
+          />
+          <!-- @pagination="getScopeCarrier" -->
+      </div>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
+        <el-button type="primary" @click="submitForm" v-if="!disabled">提 交</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
@@ -179,6 +273,10 @@
 
 <script>
 import { listDistribute, getDistribute, delDistribute, addDistribute, updateDistribute } from "@/api/carrier/distribute";
+import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
+import { listData } from "@/api/system/dict/data";
+import { listUser } from "@/api/system/user";
+
 
 export default {
   name: "Distribute",
@@ -202,43 +300,79 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+      disabled:false,
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        code: null,
-        applyNumber: null,
-        applyTitle: null,
-        purpose: null,
-        applicant: null,
-        level: null,
-        distributeDate: null,
-        actualDistributeDate: null,
-        state: null,
-        processFlag: null,
-        applicantDeptName: null,
-        allowInout: null,
+      },
+      carrierOptions: [],
+      secrecyLevel:[],
+      statusOption: [],
+      seletUser:[],
+      dialogForm: {
+        number: '',
+        name: '',
+        type: '',
+        securityLevel:'',
       },
       // 表单参数
-      form: {},
+      form: {
+        borrowDetails:[],
+      },
       // 表单校验
       rules: {
-        code: [
-          { required: true, message: "唯一编号不能为空", trigger: "blur" }
-        ],
-        applyNumber: [
-          { required: true, message: "申请单号不能为空", trigger: "blur" }
-        ],
-        applyTitle: [
-          { required: true, message: "标题不能为空", trigger: "blur" }
-        ],
+        // code: [
+        //   { required: true, message: "唯一编号不能为空", trigger: "blur" }
+        // ],
+        // applyNumber: [
+        //   { required: true, message: "申请单号不能为空", trigger: "blur" }
+        // ],
+        // applyTitle: [
+        //   { required: true, message: "标题不能为空", trigger: "blur" }
+        // ],
+      },
+      borrowPages: {
+        pageNum: 1,
+        pageSize: 10,
+        total:0
+      },
+      carrier: {
+        list: [],
+        pageNum: 1,
+        pageSize: 10,
+        total:0
       }
     };
   },
-  created() {
+  computed: {
+    borrowColumn() {
+      if (this.form.borrowDetails.length > 0) {
+        this.borrowPages.total = this.form.borrowDetails.length
+        return this.form.borrowDetails.slice((this.borrowPages.pageNum - 1) * this.borrowPages.pageSize , this.borrowPages.pageNum * this.borrowPages.pageSize)
+      }
+    }
+  },
+  async created() {
     this.getList();
+    this.carrierOptions = await this.getlistData('carrier_type')
+    this.secrecyLevel = await this.getlistData('secrecy_level')
+    this.statusOption = await this.getlistData('borrow_status')
   },
   methods: {
+    async getlistData(dictType) {
+      let res = await listData({ dictType })
+      return res.rows
+    },
+    async getlistUser() {
+      let req = await listUser()
+      this.seletUser = req.rows.map(e=>{
+        return {
+          ...e,
+          copyUserName: `${e.nickName} (${e.userName})`
+        }
+      })
+    },
     /** 查询载体分发申请列表 */
     getList() {
       this.loading = true;
@@ -256,26 +390,6 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        code: null,
-        applyNumber: null,
-        applyTitle: null,
-        purpose: null,
-        applicant: null,
-        level: null,
-        distributeDate: null,
-        actualDistributeDate: null,
-        remark: null,
-        state: null,
-        processFlag: null,
-        createBy: null,
-        createTime: null,
-        applicantDeptName: null,
-        instanceId: null,
-        updateBy: null,
-        updateTime: null,
-        tenantId: null,
-        allowInout: null,
-        doorId: null
       };
       this.resetForm("form");
     },
@@ -295,14 +409,55 @@ export default {
       this.single = selection.length!==1
       this.multiple = !selection.length
     },
+    handleCarrierQuery() {
+      this.getScopeCarrier()
+    },
+    resetCarrierQuery() {
+      Object.keys(this.dialogForm).forEach(key => {
+        this.dialogForm[key] = ''
+      })
+    },
+    async getOutDoors() {
+      let res = await getOutDoors()
+      this.outDoorsOption = res.rows || []
+    },
+    async getScopeCarrier() {
+      let { pageNum, pageSize } = this.carrier
+      let res = await getScopeCarrier({pageNum, pageSize,...this.dialogForm})
+      if (res.code == 200) {
+        this.carrier.list = res.rows
+        this.carrier.total = res.total
+        if (this.form.borrowDetails.length) {
+          this.$nextTick(() => {
+            this.settoggleRowSelection()
+          })
+        }
+      }
+    },
+    settoggleRowSelection() {
+      this.form.borrowDetails.forEach(item => {
+        let idx = this.carrier.list.findIndex(e => e.id == item.id || e.id == item.carrierId)
+        if (idx > -1) {
+          this.$refs.userTable.toggleRowSelection(this.carrier.list[idx], true)
+        }
+      })
+    },
     /** 新增按钮操作 */
     handleAdd() {
+      this.getlistUser();
+      this.getOutDoors();
+      this.getScopeCarrier();
       this.reset();
       this.open = true;
       this.title = "添加载体分发申请";
     },
     /** 修改按钮操作 */
-    handleUpdate(row) {
+    async handleUpdate(row) {
+      this.getlistUser();
+      this.getOutDoors();
+      if (type !== 'view') {
+        await this.getScopeCarrier();
+      }
       this.reset();
       const id = row.id || this.ids
       getDistribute(id).then(response => {
@@ -330,6 +485,12 @@ export default {
           }
         }
       });
+    },
+    applicantChange(value) {
+      this.form.applicantName = this.seletUser.find(e=> e.userId == value).userName
+    },
+    selectChange(value) {
+      this.dialogForm.securityLevelName = this.secrecyLevel.find(item => item.dictValue == value).dictLabel
     },
     /** 删除按钮操作 */
     handleDelete(row) {

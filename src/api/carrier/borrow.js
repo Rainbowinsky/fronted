@@ -50,3 +50,78 @@ export function delBorrow(id) {
     method: 'delete'
   })
 }
+
+// 领用列表
+export function getBorrowingList(query) {
+  return request({
+    url: '/carrier/borrow/borrowingList',
+    method: 'get',
+    params: query
+  })
+}
+
+
+// 借阅领用
+export function postSubmitBorrowing(data) {
+  return request({
+    url: '/carrier/borrow/submitBorrowing',
+    method: 'post',
+    data,
+  })
+}
+
+// 单个领用
+export function postSubmitOneBorrowing(data) {
+  return request({
+    url: '/carrier/borrow/submitOneBorrowing',
+    method: 'post',
+    data,
+  })
+}
+
+
+// 借阅归还领用日志
+export function postBorrowLogLogs(data) {
+  return request({
+    url: '/carrier/borrowLog/logs',
+    method: 'post',
+    data,
+  })
+}
+
+// 归还列表
+export function getReturnList(query) {
+  return request({
+    url: '/carrier/borrow/returnList',
+    method: 'get',
+    params: query
+  })
+}
+
+// 归还提交
+export function postSubmitReturn(data) {
+  return request({
+    url: '/carrier/borrow/submitReturn',
+    method: 'post',
+    data,
+  })
+}
+
+// 单个归还
+export function postSubmitOneReturn(data) {
+  return request({
+    url: '/carrier/borrow/submitOneReturn',
+    method: 'post',
+    data,
+  })
+}
+
+
+// 借阅记录列表
+export function getLogReturnList(query) {
+  return request({
+    url: '/carrier/borrow/getReturnList',
+    method: 'get',
+    params: query
+  })
+}

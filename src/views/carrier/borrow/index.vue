@@ -12,7 +12,7 @@
         </el-select>
       </el-form-item> -->
       <el-form-item label="借阅状态" prop="borrowStatus">
-        <el-select v-model="queryParams.borrowStatus" placeholder="请选择借阅标题">
+        <el-select v-model="queryParams.borrowStatus" clearable placeholder="请选择借阅标题">
           <el-option 
           v-for="item in statusOption" 
           :key="item.dictValue" 
@@ -86,7 +86,7 @@
       <el-table-column label="申请单号" align="center" prop="borrowNumber" />
       <el-table-column label="申请标题" align="center" prop="borrowTitle" />
       <el-table-column label="申请用途" align="center" prop="purpose" />
-      <el-table-column label="申请人" align="center" prop="applicant" />
+      <!-- <el-table-column label="申请人" align="center" prop="applicant" /> -->
       <el-table-column label="预计申领日期" align="center" prop="borrowDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.borrowDate, '{y}-{m}-{d}') }}</span>
@@ -95,7 +95,7 @@
       <!-- <el-table-column label="单据状态" align="center" prop="state" /> -->
       <el-table-column label="状态" align="center" prop="state">
         <template slot-scope="{row}">
-          <div v-if="statusOption.length">
+          <div style="color: #07c854;" v-if="statusOption.length">
             {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }}
           </div>
         </template>
@@ -143,7 +143,7 @@
         <el-form-item label="用途" prop="purpose">
           <el-input v-model="form.purpose" :disabled="disabled" placeholder="请输申请用途" />
         </el-form-item>
-        <el-form-item label="申请人" prop="applicant">
+        <!-- <el-form-item label="申请人" prop="applicant">
           <el-select
           filterable
           placeholder="请选择申请人"
@@ -158,7 +158,7 @@
             :value="item.userId">
             </el-option>
           </el-select>
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="预计申领时间" prop="borrowDate">
           <el-date-picker clearable
             v-model="form.borrowDate"
@@ -281,7 +281,7 @@
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm" v-if="!disabled">提 交</el-button>
-        <el-button type="primary" @click="handleSave" v-if="!disabled">{{ draft=='0'? '修改草稿' : '保存草稿' }}</el-button>
+        <!-- <el-button type="primary" @click="handleSave" v-if="!disabled">{{ draft=='0'? '修改草稿' : '保存草稿' }}</el-button> -->
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
@@ -329,7 +329,7 @@ export default {
       form: {
         borrowNumber:'',
         borrowTitle:'',
-        applicant:'',
+        // applicant:'',
         allowInout: '',
         borrowDate: '',
         purpose:'',
@@ -346,9 +346,9 @@ export default {
         borrowTitle: [
           { required: true, message: "标题不能为空", trigger: "blur" }
         ],
-        applicant: [
-          { required: true, message: "申请人不能为空", trigger: "blur" }
-        ],
+        // applicant: [
+        //   { required: true, message: "申请人不能为空", trigger: "blur" }
+        // ],
         allowInout: [
           { required: true, message: "是否允许进出不能为空", trigger: "blur" }
         ],
@@ -433,7 +433,7 @@ export default {
       this.form = {
         borrowNumber:'',
         borrowTitle:'',
-        applicant: '',
+        // applicant: '',
         applicantName:'',
         allowInout: '',
         borrowDate: '',
@@ -476,7 +476,7 @@ export default {
     
     /** 新增按钮操作 */
     handleAdd() {
-      this.getlistUser();
+      // this.getlistUser();
       // this.listCarrierInfo();
       this.getOutDoors();
       this.getScopeCarrier();
@@ -488,7 +488,7 @@ export default {
     async handleUpdate(row, type) {
       this.disabled = type == 'view'
       this.draft = row.state
-      this.getlistUser();
+      // this.getlistUser();
       this.getOutDoors();
       if (type !== 'view') {
         await this.getScopeCarrier();

@@ -86,8 +86,8 @@
       <!-- <el-table-column type="selection" width="55" align="center" /> -->
       <el-table-column type="index" label="序号" width="50" align="center" />
       <el-table-column label="载体名称" align="center" prop="name" />
-      <el-table-column label="申请人" align="center" prop="applicant" />
-      <el-table-column label="审批人" align="center" prop="responsiblePerson" />
+      <el-table-column label="申请人" align="center" prop="applicantName" />
+      <!-- <el-table-column label="审批人" align="center" prop="responsiblePerson" /> -->
       <el-table-column label="载体类型" align="center" prop="typeName" />
       <el-table-column label="保密级别" align="center" prop="securityLevelName" />
       <el-table-column label="状态" align="center" prop="processFlag">
@@ -95,7 +95,7 @@
           <div> {{ row.applyStatus==0? '审批中' : '审批完成' }}</div>
         </template>
       </el-table-column>
-      <el-table-column label="创建时间" align="center" prop="applicant" />
+      <el-table-column label="创建时间" align="center" prop="createTime" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -166,11 +166,12 @@ export default {
     };
   },
   created() {
-    console.log(this.$route,'-=-=========123123')
-    console.log(123123,'-=-=========123123')
     this.getList();
     this.listData();
     this.getlistUser();
+  },
+  activated(){
+    this.getList();
   },
   methods: {
     async getlistUser() {
