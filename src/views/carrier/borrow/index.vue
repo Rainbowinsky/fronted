@@ -264,8 +264,8 @@
       </div>
       <div v-else>
         <el-table v-loading="loading" :data="borrowColumn" >
-          <el-table-column label="载体编号" align="center" prop="number" />
-          <el-table-column label="载体名称" align="center" prop="name" />
+          <el-table-column label="载体编号" align="center" prop="carrierSn" />
+          <el-table-column label="载体名称" align="center" prop="carrierName" />
           <el-table-column label="责任人" align="center" prop="responsiblePerson" />
           <el-table-column label="载体类型" align="center" prop="typeName" />
           <el-table-column label="保密级别" align="center" prop="securityLevelName" />

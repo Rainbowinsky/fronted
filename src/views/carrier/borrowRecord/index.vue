@@ -90,7 +90,7 @@
         </div> -->
         <el-table v-loading="loading" ref="multipleTable" :data="form.borrowDetails" >
           <el-table-column label="载体编码"  prop="name" width="85" align="center" />
-          <el-table-column label="载体名称" align="center" prop="name" />
+          <el-table-column label="载体名称" align="center" prop="carrierName" />
           <el-table-column label="责任人" align="center" prop="responsiblePerson" />
           <el-table-column label="载体类型" align="center" prop="typeName" />
           <el-table-column label="保密级别" align="center" prop="securityLevelName" />
