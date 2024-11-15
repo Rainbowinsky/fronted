@@ -13,24 +13,20 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
-
     <el-table v-loading="loading" :data="distributeList">
       <!-- <el-table-column label="编号" align="center" prop="code" /> -->
       <!-- <el-table-column label="申请单号" align="center" prop="borrowNumber" /> -->
       <el-table-column label="申请标题" align="center" prop="applyTitle" />
       <el-table-column label="申请用途" align="center" prop="purpose" />
-      <!-- <el-table-column label="申请类型" align="center" prop="level" /> -->
+      <el-table-column label="申请类型" align="center" prop="levelName" />
       <el-table-column label="申请人" align="center" prop="applicantName" />
       <el-table-column label="经办人" align="center" prop="operatorsName" />
-
       <el-table-column label="预计申领日期" align="center" prop="distributeDate" width="180">
       </el-table-column>
       <!-- <el-table-column label="单据状态" align="center" prop="state" /> -->
       <el-table-column label="状态" align="center" prop="stateName" >
         <template slot-scope="{row}">
-          <div style="color: #07c854;" v-if="statusOption.length">
-            {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }}
-          </div>
+          <div style="color: #07c854;">{{ row.stateName }}</div>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -40,7 +36,7 @@
             type="text"
             @click="handleUpdate(scope.row,'edit')"
             v-hasPermi="['carrier:borrow:edit']"
-          >领用</el-button>
+          >分发</el-button>
           <el-button
             size="mini"
             type="text"
@@ -70,20 +66,20 @@
       </el-descriptions>
       <div>
         <div class="dlog_title">
-          <h3>领用载体</h3>
+          <h3>分发载体</h3>
           <el-button type="primary" size="mini" @click="submitForm" v-if="!disabled" :disabled="!distributeDetailList.length">批量领用</el-button>
         </div>
         <el-table v-loading="loading" ref="multipleTable" :data="borrowColumn" @selection-change="handleSelectionChange">
           <el-table-column type="selection" :selectable="selectable" width="50" align="center" />
-          <el-table-column label="载体编码"  prop="name" width="85" align="center" />
-          <el-table-column label="载体名称" align="center" prop="name" />
+          <el-table-column label="载体编码"  align="center" prop="carrierSn" />
+          <el-table-column label="载体名称" align="center" prop="carrierName" />
           <el-table-column label="责任人" align="center" prop="responsiblePerson" />
           <el-table-column label="载体类型" align="center" prop="typeName" />
           <el-table-column label="保密级别" align="center" prop="securityLevelName" />
-          <el-table-column label="状态" align="center" prop="state">
+          <el-table-column label="状态" align="center" prop="stateName">
             <template slot-scope="{row}">
               <div style="color: #07c854;">
-                {{  row.state == 0? "待分发" : '已分发' }}
+                {{  row.stateName }}
               </div>
             </template>
           </el-table-column>
@@ -175,7 +171,7 @@ export default {
   async created() {
     this.getList();
     // 借阅状态
-    this.statusOption = await this.getlistData('borrow_status')
+    // this.statusOption = await this.getlistData('borrow_status')
     // 借阅载体状态
     // this.borrowCarrierStatus = await this.getlistData('borrow_carrier_status')
   },

@@ -177,6 +177,7 @@ export default {
     this.getList();
     this.listData();
     this.getlistUser();
+    console.log(this.$route,'this.$route')
   },
   computed: {
     ...mapGetters(['userId']) 
@@ -185,6 +186,7 @@ export default {
     this.getList();
     let { path } = this.$route
     this.flowApprove = path === '/apply/checkin'
+    console.log(this.$route,'this.$route')
   },
   methods: {
     async getlistUser() {

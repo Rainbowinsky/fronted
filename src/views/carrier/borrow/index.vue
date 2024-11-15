@@ -1,16 +1,20 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px">
-      <!-- <el-form-item label="申请类型" prop="borrowNumber">
-        <el-select v-model="queryParams.type" placeholder="请选择申请类型">
+      <el-form-item label="申请类型" prop="level">
+        <el-select
+        filterable
+        placeholder="请选择申请类型"
+        v-model="queryParams.level"
+        clearable>
           <el-option 
-          v-for="item in bizCodeOption" 
-          :key="item.dictValue" 
-          :label="item.dictLabel" 
+          v-for="item in levelOption"
+          :key="item.dictValue"
+          :label="item.dictLabel"
           :value="item.dictValue">
           </el-option>
         </el-select>
-      </el-form-item> -->
+      </el-form-item>
       <el-form-item label="借阅状态" prop="borrowStatus">
         <el-select v-model="queryParams.borrowStatus" clearable placeholder="请选择借阅标题">
           <el-option 
@@ -86,6 +90,11 @@
       <el-table-column label="申请单号" align="center" prop="borrowNumber" />
       <el-table-column label="申请标题" align="center" prop="borrowTitle" />
       <el-table-column label="申请用途" align="center" prop="purpose" />
+      <el-table-column label="申请类型" align="center" prop="level" >
+        <template slot-scope="{row}">
+          <div>{{ row.level == '0'? '内部借阅' : '外部借阅' }}</div>
+        </template>
+      </el-table-column>
       <!-- <el-table-column label="申请人" align="center" prop="applicant" /> -->
       <el-table-column label="预计申领日期" align="center" prop="borrowDate" width="180">
         <template slot-scope="scope">
@@ -143,22 +152,21 @@
         <el-form-item label="用途" prop="purpose">
           <el-input v-model="form.purpose" :disabled="disabled" placeholder="请输申请用途" />
         </el-form-item>
-        <!-- <el-form-item label="申请人" prop="applicant">
+        <el-form-item label="申请类型" prop="level">
           <el-select
           filterable
-          placeholder="请选择申请人"
-          v-model="form.applicant"
+          placeholder="请选择申请类型"
+          v-model="form.level"
           :disabled="disabled"
-          @change="applicantChange"
           clearable>
             <el-option 
-            v-for="item in seletUser"
-            :key="item.userId"
-            :label="item.copyUserName"
-            :value="item.userId">
+            v-for="item in levelOption"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue">
             </el-option>
           </el-select>
-        </el-form-item> -->
+        </el-form-item>
         <el-form-item label="预计申领时间" prop="borrowDate">
           <el-date-picker clearable
             v-model="form.borrowDate"
@@ -239,7 +247,7 @@
             :limit.sync="carrier.pageSize"
             @pagination="getScopeCarrier"
           />
-          <el-form ref="form" style="margin-top: 55px;" :model="form" :rules="rules" label-width="110px" :inline="true">
+          <el-form ref="form1" style="margin-top: 55px;" :model="form" :rules="rules" label-width="110px" :inline="true">
             <el-form-item label="是否允许外出" prop="allowInout">
               <el-switch
                 :disabled="disabled"
@@ -249,7 +257,7 @@
                 :inactive-value="0">
               </el-switch>
             </el-form-item>
-            <el-form-item label="外出通道门" v-if="form.allowInout == '1'">
+            <el-form-item label="外出通道门" v-if="form.allowInout == '1'" prop="doorId">
               <el-select v-model="form.doorId" :disabled="disabled" placeholder="请选择">
                   <el-option
                   v-for="item in outDoorsOption"
@@ -323,7 +331,8 @@ export default {
         pageNum: 1,
         pageSize: 10,
         borrowStatus: '',
-        borrowNumber:'',
+        borrowNumber: '',
+        level:'',
       },
       // 表单参数
       form: {
@@ -332,7 +341,8 @@ export default {
         // applicant:'',
         allowInout: '',
         borrowDate: '',
-        purpose:'',
+        purpose: '',
+        level:'',
         returnDate: '',
         doorId: '',
         applicantName:'',
@@ -349,9 +359,9 @@ export default {
         // applicant: [
         //   { required: true, message: "申请人不能为空", trigger: "blur" }
         // ],
-        allowInout: [
-          { required: true, message: "是否允许进出不能为空", trigger: "blur" }
-        ],
+        // allowInout: [
+        //   { required: true, message: "是否允许进出不能为空", trigger: "blur" }
+        // ],
         borrowDate: [
           { required: true, message: "申领日期不能为空", trigger: "blur" }
         ],
@@ -364,12 +374,16 @@ export default {
         purpose: [
           { required: true, message: "用途不能为空", trigger: "blur" }
         ],
+        level: [
+          { required: true, message: "申请类型不能为空", trigger: "change" }
+        ]
       },
       draft:null,
       seletUser: [],
       secrecyLevel:[],
       carrierOptions: [],
-      outDoorsOption:[],
+      outDoorsOption: [],
+      levelOption:[],
       disabled: false,
       dialogForm: {
         number: '',
@@ -405,7 +419,7 @@ export default {
     this.carrierOptions = await this.getlistData('carrier_type')
     this.secrecyLevel = await this.getlistData('secrecy_level')
     this.statusOption = await this.getlistData('borrow_status')
-    
+    this.levelOption = await this.getlistData('borrow_level')
   },
   methods: {
     async getlistData(dictType) {
@@ -440,6 +454,7 @@ export default {
         purpose:'',
         returnDate: '',
         doorId: '',
+        level:'',
         borrowDetails:[],
       };
       this.resetForm("form");
@@ -572,38 +587,39 @@ export default {
         }
       });
     },
+    validForm(formRef) {
+      return new Promise((resovle, reject) => {
+        this.$refs[formRef].validate(valid => {
+          if (valid) {
+            resovle()
+          } else {
+            reject()
+          }
+        })
+      })
+    },
     /** 提交按钮 */
     submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          let params = {
-            ...this.form,
-            borrowDetails: this.form.borrowDetails.map(item => {
-              return {
-                ...item,
-                carrierId: item.id,
-                carrierName: item.name,
-                carrierSn: item.number,
-                stateName:item.statusName,
-                id:'',
-              }
-            })
-          }
-          if (this.form.id != null) {
-            updateBorrow(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功");
-              this.open = false;
-              this.getList();
-            });
-          } else {
-            addBorrow(params).then(response => {
-              this.$modal.msgSuccess("新增成功");
-              this.open = false;
-              this.getList();
-            });
-          }
+      Promise.all(["form", "form1"].map(item => this.validForm(item))).then(() => {
+        let params = {
+          ...this.form,
+          borrowDetails: this.form.borrowDetails.map(item => {
+            return {
+              ...item,
+              carrierId: item.id,
+              carrierName: item.name,
+              carrierSn: item.number,
+              stateName:item.statusName,
+              id:'',
+            }
+          })
         }
-      });
+        addBorrow(params).then(response => {
+          this.$modal.msgSuccess("新增成功");
+          this.open = false;
+          this.getList();
+        });
+      }).catch(() => { })
     },
     /** 删除按钮操作 */
     handleDelete(row) {

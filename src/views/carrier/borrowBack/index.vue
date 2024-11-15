@@ -20,6 +20,11 @@
       <el-table-column label="申请单号" align="center" prop="borrowNumber" />
       <el-table-column label="申请标题" align="center" prop="borrowTitle" />
       <el-table-column label="申请用途" align="center" prop="purpose" />
+      <el-table-column label="申请类型" align="center" prop="level" >
+        <template slot-scope="{row}">
+          <div>{{ row.level == '0'? '内部借阅' : '外部借阅' }}</div>
+        </template>
+      </el-table-column>
       <!-- <el-table-column label="申请类型" align="center" prop="level" /> -->
       <!-- <el-table-column label="申请人" align="center" prop="applicantName" /> -->
       <el-table-column label="预计申领日期" align="center" prop="borrowDate" width="180">
