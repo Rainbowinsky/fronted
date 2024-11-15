@@ -139,7 +139,7 @@ export default {
       }
     },
     handleBack() {
-      this.$router.push({ path: '/approves/checkinApprove' })
+      this.$router.push({ path: '/approves/borrowApprove' })
     },
     getFlowdetails(id) {
       this.loading = true;
