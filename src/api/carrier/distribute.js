@@ -42,3 +42,12 @@ export function delDistribute(id) {
     method: 'delete'
   })
 }
+
+// 分发操作_领用
+export function postUseDistribute(data) {
+  return request({
+    url: '/carrier/distribute/useDistribute',
+    method: 'post',
+    data
+  })
+}

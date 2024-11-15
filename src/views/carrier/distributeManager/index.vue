@@ -92,10 +92,10 @@
               <el-button
                 size="mini"
                 type="text"
-                v-if="scope.row.state=='0'"
+                v-if="scope.row.state==0"
                 @click="handleUse(scope.row)"
-              >领用</el-button>
-              <span v-else style="font-size: 12px;">已领用</span>
+              >分发</el-button>
+              <span v-else style="font-size: 12px;">已分发</span>
             </template>
           </el-table-column>
         </el-table>
@@ -116,8 +116,8 @@
 </template>
 
 <script>
-import { getBorrowingList, getBorrow, delBorrow, postSubmitBorrowing, postBorrowLogLogs, postSubmitOneBorrowing} from "@/api/carrier/borrow";
-import { listDistribute,getDistribute } from "@/api/carrier/distribute";
+import { postSubmitBorrowing } from "@/api/carrier/borrow";
+import { listDistribute,getDistribute, postUseDistribute } from "@/api/carrier/distribute";
 import { listData } from "@/api/system/dict/data";
 
 export default {
@@ -229,20 +229,14 @@ export default {
       this.resetForm("queryForm");
       this.handleQuery();
     },
-    // 多选框选中数据
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
-      this.multiple = !selection.length
-    },
     /** 修改按钮操作 */
     handleUpdate(row, type) {
       this.disabled = type == 'view'
-      const id = row.id || this.ids
+      const id = row.id
       getDistribute(id).then(response => {
         this.form = response.data;
         this.open = true;
-        this.title = type == 'view' ? "详情" : '领用';
+        this.title = type == 'view' ? "详情" : '分发';
       });
     },
     selectable(row, index) {
@@ -255,15 +249,11 @@ export default {
       this.distributeDetailList = rows
     },
     async handleUse(row) {
-      this.$modal.confirm('是否确认领用').then(async () => {
-        let params = {
-          ...row,
-          state:'1', // 借阅中
-        }
-        let res = await postSubmitOneBorrowing(params)
+      this.$modal.confirm('是否确认分发').then(async () => {
+        let res = await postUseDistribute({carrDistributeDetaiList:[row]})
         if (res.code == 200) {
-          this.$modal.msgSuccess("领用成功");
-          getBorrow(this.form.id).then(response => {
+          this.$modal.msgSuccess("分发成功");
+          getDistribute(this.form.id).then(response => {
             this.form = response.data;
           });
         }
@@ -272,29 +262,25 @@ export default {
     },
     /** 提交按钮 */
     async submitForm() {
-      this.$modal.confirm('是否确认批量领用').then(async () => {
-        let params = {
-          ...this.form,
-          distributeDetailList: this.distributeDetailList
-        }
-        let res = await postSubmitBorrowing(params)
+      this.$modal.confirm('是否确认批量分发').then(async () => {
+        let res = await postSubmitBorrowing({carrDistributeDetaiList:this.distributeDetailList})
         if (res.code == 200) {
           this.cancel()
           this.getList()
-          this.postBorrowLogLogs(params.distributeDetailList)
+          // this.postBorrowLogLogs(params.distributeDetailList)
         }
       }).catch(() => {});
     },
-    async postBorrowLogLogs(borrowList) {
-      let list = borrowList.map(item => {
-        return {
-          ...item,
-          operName: '领用',
-          id:'',
-        }
-      })
-      await postBorrowLogLogs(list)
-    },
+    // async postBorrowLogLogs(borrowList) {
+    //   let list = borrowList.map(item => {
+    //     return {
+    //       ...item,
+    //       operName: '',
+    //       id:'',
+    //     }
+    //   })
+    //   await postBorrowLogLogs(list)
+    // },
   }
 };
 </script>
