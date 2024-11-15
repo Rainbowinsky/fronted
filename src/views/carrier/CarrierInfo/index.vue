@@ -113,6 +113,7 @@
             type="text"
             @click="handleDelete(scope.row)"
             v-hasPermi="['carrier:CarrierInfo:remove']"
+            v-if="scope.row.status ==1"
           >删除</el-button>
           <el-button
             size="mini"

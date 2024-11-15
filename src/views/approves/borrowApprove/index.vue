@@ -1,0 +1,297 @@
+<template>
+  <div class="app-container">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px">
+      <!-- <el-form-item label="申请类型" prop="level">
+        <el-select
+        filterable
+        placeholder="请选择申请类型"
+        v-model="queryParams.level"
+        clearable>
+          <el-option 
+          v-for="item in levelOption"
+          :key="item.dictValue"
+          :label="item.dictLabel"
+          :value="item.dictValue">
+          </el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="借阅状态" prop="borrowStatus">
+        <el-select v-model="queryParams.borrowStatus" clearable placeholder="请选择借阅标题">
+          <el-option 
+          v-for="item in statusOption" 
+          :key="item.dictValue" 
+          :label="item.dictLabel" 
+          :value="item.dictValue">
+          </el-option>
+        </el-select>
+      </el-form-item> -->
+      <el-form-item label="申请单号" prop="borrowNumber">
+        <el-input
+          v-model="queryParams.borrowNumber"
+          placeholder="请输入申请单号"
+          clearable
+        />
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+      </el-form-item>
+    </el-form>
+    <el-table v-loading="loading" :data="borrowList">
+      <!-- <el-table-column label="编号" align="center" prop="number" /> -->
+      <el-table-column label="申请单号" align="center" prop="borrowNumber" />
+      <el-table-column label="申请标题" align="center" prop="borrowTitle" />
+      <el-table-column label="申请用途" align="center" prop="purpose" />
+      <el-table-column label="申请类型" align="center" prop="level" >
+        <template slot-scope="{row}">
+          <div>{{ row.level == '0'? '内部借阅' : '外部借阅' }}</div>
+        </template>
+      </el-table-column>
+      <!-- <el-table-column label="申请人" align="center" prop="applicant" /> -->
+      <el-table-column label="预计申领日期" align="center" prop="borrowDate" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.borrowDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
+      <!-- <el-table-column label="单据状态" align="center" prop="state" /> -->
+      <el-table-column label="状态" align="center" prop="state">
+        <template slot-scope="{row}">
+          <div style="color: #07c854;" v-if="statusOption.length">
+            {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }}
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+        <template slot-scope="scope">
+          <el-button
+            size="mini"
+            type="text"
+            @click="handleApprove(scope.row,'edit')"
+            v-hasPermi="['approves:distributeApprove:edit']"
+          >审批</el-button>
+          <!-- <el-button
+            size="mini"
+            type="text"
+            @click="handleApprove(scope.row,'view')"
+            v-else
+          >详情</el-button> -->
+        </template>
+          <!-- @click="handleApprove(scope.row,'view')" -->
+      </el-table-column>
+    </el-table>
+    
+    <pagination
+      v-show="total>0"
+      :total="total"
+      :page.sync="queryParams.pageNum"
+      :limit.sync="queryParams.pageSize"
+      @pagination="getList"
+    />
+  </div>
+</template>
+
+<script>
+import { listBorrow, addBorrow, postBorrowSave } from "@/api/carrier/borrow";
+import { getExamineList } from "@/api/approve/index";
+import { listUser } from "@/api/system/user";
+import { listData } from "@/api/system/dict/data";
+
+export default {
+  name: "Borrow",
+  data() {
+    return {
+      // 遮罩层
+      loading: true,
+      // 选中数组
+      ids: [],
+      // 非单个禁用
+      single: true,
+      // 非多个禁用
+      multiple: true,
+      // 显示搜索条件
+      showSearch: true,
+      // 总条数
+      total: 0,
+      borrowList: [],
+      // 弹出层标题
+      title: "",
+      // 是否显示弹出层
+      open: false,
+      // 查询参数
+      bizCodeOption: [],
+      statusOption:[],
+      queryParams: {
+        pageNum: 1,
+        pageSize: 10,
+        borrowStatus: '',
+        borrowNumber: '',
+        level:'',
+      },
+      // 表单参数
+      form: {
+        borrowNumber:'',
+        borrowTitle:'',
+        // applicant:'',
+        allowInout: '',
+        borrowDate: '',
+        purpose: '',
+        level:'',
+        returnDate: '',
+        doorId: '',
+        applicantName:'',
+        borrowDetails:[],
+      },
+      // 表单校验
+      seletUser: [],
+      secrecyLevel:[],
+      carrierOptions: [],
+      carrierStatusOption:[],
+      outDoorsOption: [],
+      levelOption:[],
+      disabled: false,
+      dialogForm: {
+        number: '',
+        name: '',
+        type: '',
+        securityLevel:'',
+      },
+      carrier: {
+        regionCode:'',
+        list: [],
+        total: 0,
+        pageNum: 1,
+        pageSize: 10,
+      },
+    };
+  },
+  async created() {
+    this.getList();
+    // this.bizCodeOption = await this.getlistData('biz_code')
+    this.carrierOptions = await this.getlistData('carrier_type')
+    this.secrecyLevel = await this.getlistData('secrecy_level')
+    this.statusOption = await this.getlistData('borrow_status')
+    this.carrierStatusOption = await this.getlistData('borrow_carrier_status')
+    this.levelOption = await this.getlistData('borrow_level')
+  },
+  methods: {
+    async getlistData(dictType) {
+      let res = await listData({ dictType })
+      return res.rows
+    },
+    /** 查询借阅申请列表 */
+    getList() {
+      this.loading = true;
+      getExamineList(this.queryParams).then(response => {
+        this.borrowList = response.rows;
+        this.total = response.total;
+        this.loading = false;
+      });
+    },
+    // 表单重置
+    reset() {
+      this.form = {
+        borrowNumber:'',
+        borrowTitle:'',
+        // applicant: '',
+        applicantName:'',
+        allowInout: '',
+        borrowDate: '',
+        purpose:'',
+        returnDate: '',
+        doorId: '',
+        level:'',
+        borrowDetails:[],
+      };
+      this.disabled = false;
+      this.resetForm("form");
+    },
+    
+    /** 搜索按钮操作 */
+    handleQuery() {
+      this.queryParams.pageNum = 1;
+      this.getList();
+    },
+    /** 重置按钮操作 */
+    resetQuery() {
+      this.resetForm("queryForm");
+      this.handleQuery();
+    },
+    async getlistUser() {
+      let req = await listUser()
+      this.seletUser = req.rows.map(e=>{
+        return {
+          ...e,
+          copyUserName: `${e.nickName} (${e.userName})`
+        }
+      })
+    },
+  
+    // 保存草稿
+    handleSave() {
+      this.$refs["form"].validate(async(valid) => {
+        if (valid) {
+          let params = {
+            ...this.form,
+            borrowDetails: this.form.borrowDetails.map(item => {
+              return {
+                ...item,
+                carrierId: item.id,
+                id:'',
+              }
+            })
+          }
+          let res = await postBorrowSave(params)
+          console.log(res,'resres')
+          this.$modal.msgSuccess("保存成功成功");
+          this.open = false;
+          this.getList();
+        }
+      });
+    },
+    validForm(formRef) {
+      return new Promise((resovle, reject) => {
+        this.$refs[formRef].validate(valid => {
+          if (valid) {
+            resovle()
+          } else {
+            reject()
+          }
+        })
+      })
+    },
+    /** 提交按钮 */
+    submitForm() {
+      Promise.all(["form", "form1"].map(item => this.validForm(item))).then(() => {
+        let params = {
+          ...this.form,
+          borrowDetails: this.form.borrowDetails.map(item => {
+            return {
+              ...item,
+              carrierId: item.id,
+              carrierName: item.name,
+              carrierSn: item.number,
+              stateName:item.statusName,
+              id:'',
+            }
+          })
+        }
+        addBorrow(params).then(response => {
+          this.$modal.msgSuccess("新增成功");
+          this.open = false;
+          this.getList();
+        });
+      }).catch(() => { })
+    },
+  
+    handleApprove(row,type) {
+      this.$router.push({
+        path: '/borrowApprove/approve',
+        query: {
+          id: row.id,
+          viewType: type
+        }
+      })
+    },
+  }
+};
+</script>

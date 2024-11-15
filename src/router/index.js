@@ -149,16 +149,44 @@ export const dynamicRoutes = [
     ]
   },
   {
-    path: '/checkin/approve',
+    path: '/checkinApprove',
     component: Layout,
     hidden: true,
-    permissions: ['carrier:checkin:list'],
+    permissions: ['approves:checkinApprove:list'],
     children: [
       {
-        path: 'index',
-        component: () => import('@/views/carrier/checkin/approve'),
+        path: 'approve',
+        component: () => import('@/views/approves/checkinApprove/approve'),
         name: 'Approve',
-        meta: { title: '登记审批' }
+        meta: { title: '登记审批', activeMenu: '/approves/checkinApprove' }
+      }
+    ]
+  },
+  {
+    path: '/distributeApprove',
+    component: Layout,
+    hidden: true,
+    permissions: ['approves:distributeApprove:list'],
+    children: [
+      {
+        path: 'approve',
+        component: () => import('@/views/approves/distributeApprove/approve'),
+        name: 'Approve',
+        meta: { title: '分发审批', activeMenu: '/approves/distributeApprove' }
+      }
+    ]
+  },
+  {
+    path: '/borrowApprove',
+    component: Layout,
+    hidden: true,
+    permissions: ['approves:borrowApprove:list'],
+    children: [
+      {
+        path: 'approve',
+        component: () => import('@/views/approves/borrowApprove/approve'),
+        name: 'Approve',
+        meta: { title: '借阅审批', activeMenu: '/approves/borrowApprove' }
       }
     ]
   },

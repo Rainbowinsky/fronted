@@ -101,15 +101,7 @@
           <el-button
             size="mini"
             type="text"
-            @click="handleApprove(scope.row,'edit')"
-            v-if="userId !== scope.row.userId && flowApprove"
-            v-hasPermi="['carrier:checkin:edit']"
-          >审批</el-button>
-          <el-button
-            size="mini"
-            type="text"
             @click="handleApprove(scope.row,'view')"
-            v-else
           >详情</el-button>
         </template>
       </el-table-column>
@@ -134,7 +126,6 @@ export default {
   name: "Checkin",
   data() {
     return {
-      flowApprove: false, // 默认记录页面
       // 选中数组
       ids: [],
       // 非单个禁用
@@ -181,12 +172,6 @@ export default {
   },
   computed: {
     ...mapGetters(['userId']) 
-  },
-  activated(){
-    this.getList();
-    let { path } = this.$route
-    this.flowApprove = path === '/apply/checkin'
-    console.log(this.$route,'this.$route')
   },
   methods: {
     async getlistUser() {

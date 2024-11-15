@@ -129,6 +129,7 @@
             @click="handleUpdate(scope.row,'view')"
           >详情</el-button>
         </template>
+          <!-- @click="handleApprove(scope.row,'view')" -->
       </el-table-column>
     </el-table>
     
@@ -277,7 +278,13 @@
           <el-table-column label="责任人" align="center" prop="responsiblePerson" />
           <el-table-column label="载体类型" align="center" prop="typeName" />
           <el-table-column label="保密级别" align="center" prop="securityLevelName" />
-          <el-table-column label="状态" align="center" prop="statusName" ></el-table-column>
+          <el-table-column label="状态" align="center" prop="state">
+          <template slot-scope="{row}">
+            <div style="color: #07c854;" v-if="carrierStatusOption.length">
+              {{ carrierStatusOption.find(e=>e.dictValue==row.state).dictLabel }}
+            </div>
+          </template>
+        </el-table-column>
         </el-table>
         <pagination
           v-show="borrowPages.total>0"
@@ -297,7 +304,7 @@
 </template>
 
 <script>
-import { listBorrow, getBorrow, delBorrow, addBorrow, updateBorrow, postBorrowSave } from "@/api/carrier/borrow";
+import { listBorrow, getBorrow, delBorrow, addBorrow, postBorrowSave } from "@/api/carrier/borrow";
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listUser } from "@/api/system/user";
 import { listData } from "@/api/system/dict/data";
@@ -382,6 +389,7 @@ export default {
       seletUser: [],
       secrecyLevel:[],
       carrierOptions: [],
+      carrierStatusOption:[],
       outDoorsOption: [],
       levelOption:[],
       disabled: false,
@@ -419,6 +427,7 @@ export default {
     this.carrierOptions = await this.getlistData('carrier_type')
     this.secrecyLevel = await this.getlistData('secrecy_level')
     this.statusOption = await this.getlistData('borrow_status')
+    this.carrierStatusOption = await this.getlistData('borrow_carrier_status')
     this.levelOption = await this.getlistData('borrow_level')
   },
   methods: {
@@ -457,6 +466,7 @@ export default {
         level:'',
         borrowDetails:[],
       };
+      this.disabled = false;
       this.resetForm("form");
     },
     
@@ -505,11 +515,10 @@ export default {
       this.draft = row.state
       // this.getlistUser();
       this.getOutDoors();
-      if (type !== 'view') {
-        await this.getScopeCarrier();
-      }
-      this.reset();
-      const id = row.id || this.ids
+      // if (type !== 'view') {
+      //   await this.getScopeCarrier();
+      // }
+      const id = row.id
       getBorrow(id).then(response => {
         this.form = response.data;
         if (type !== 'view') {
@@ -517,6 +526,7 @@ export default {
             this.settoggleRowSelection()
           })
         }
+        console.log(this.form,'this.formthis.form')
         this.open = true;
         this.title = type == 'view' ? "查看借阅申请" : "修改借阅申请";
       });
@@ -630,6 +640,15 @@ export default {
         this.getList();
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {});
+    },
+    handleApprove() {
+      // this.$router.push({
+      //   path: '/distributeApprove/approve',
+      //   query: {
+      //     id: row.id,
+      //     viewType: type
+      //   }
+      // })
     },
     /** 导出按钮操作 */
     handleExport() {

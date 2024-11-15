@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px">
       <el-form-item label="申请单号" prop="applyNumber">
         <el-input
           v-model="queryParams.applyNumber"
@@ -24,8 +24,7 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
-
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-show="!flowApprove">
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -91,10 +90,16 @@
           <!-- <el-button
             size="mini"
             type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row,'edit')"
-            v-hasPermi="['carrier:distribute:edit']"
-          >修改</el-button> -->
+            @click="handleApprove(scope.row,'edit')"
+            v-if="userId !== scope.row.userId && flowApprove"
+            v-hasPermi="['carrier:checkin:edit']"
+          >审批</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            @click="handleApprove(scope.row,'view')"
+            v-else
+          >详情</el-button> -->
           <el-button
             size="mini"
             type="text"
@@ -304,6 +309,7 @@ export default {
   name: "Distribute",
   data() {
     return {
+      flowApprove:false, // true 审批页面
       // 遮罩层
       loading: true,
       // 选中数组
@@ -408,11 +414,10 @@ export default {
     this.secrecyLevel = await this.getlistData('secrecy_level')
     this.statusOption = await this.getlistData('borrow_status')
   },
-  activeed() {
+  activated(){
     this.getList();
     let { path } = this.$route
-    console.log(path,'pathpath')
-    // this.flowApprove = path === '/apply/checkin'
+    this.flowApprove = path === "/apply/distribute"
   },
   methods: {
     async getlistData(dictType) {

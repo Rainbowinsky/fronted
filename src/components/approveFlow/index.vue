@@ -87,6 +87,7 @@ export default {
   },
   methods: {
     handlerFlowList(list) {
+      if(!list.length) return
       list.forEach((item, index) => {
         if (index !== list.length - 1) {
           this.processList.push({

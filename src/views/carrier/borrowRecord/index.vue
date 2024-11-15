@@ -93,7 +93,7 @@
           <h3>领用载体</h3>
         </div> -->
         <el-table v-loading="loading" ref="multipleTable" :data="form.borrowDetails" >
-          <el-table-column label="载体编码"  prop="name" width="85" align="center" />
+          <el-table-column label="载体编码" align="center" prop="carrierSn" />
           <el-table-column label="载体名称" align="center" prop="carrierName" />
           <el-table-column label="责任人" align="center" prop="responsiblePerson" />
           <el-table-column label="载体类型" align="center" prop="typeName" />
@@ -215,7 +215,6 @@ export default {
       this.multiple = !selection.length
     },
     handleDetails(row) {
-      this.reset();
       const id = row.id || this.ids
       getBorrow(id).then(response => {
         this.form = response.data;
