@@ -55,7 +55,9 @@ import approveFlow from "@/components/approveFlow/index";
 import { getBorrow } from "@/api/carrier/borrow";
 import { listUser } from "@/api/system/user";
 import { listData } from "@/api/system/dict/data";
-import { getFlowInstanceId, postCheckExamine } from "@/api/flow/instance";
+import { getFlowInstanceId } from "@/api/flow/instance";
+import { postCarrierCheckExamine } from "@/api/approve";
+
 export default {
   name: "approve",
   data() {
@@ -102,38 +104,19 @@ export default {
   },
   methods: {
     handleAgree() {
-      this.postCheckExamine(1)
+      this.handleApprove(1)
     },
     handleReject() {
-      this.postCheckExamine(2)
+      this.handleApprove(2)
     },
-    async postCheckExamine(approvalStatus) {
-      let nodeId = ''
-      let list = this.flowList.slice(0, this.flowList.length - 1)
-      for (let i = 0; i < list.length; i++) {
-        if (list[i].approvalType == 2 ) {
-          // 或签
-          let item = list[i].staffList.find(e => e.approvalStatus !== null)
-          if (item) {
-            nodeId = i == list.length-1? '' : list[i+1].nodeCode
-            break
-          }
-        } else {
-          let item = list[i].staffList.find(e => e.approvalStatus == null)
-          if (item) {
-            nodeId = list[i].nodeCode
-            break
-          }
-        }
-      }
+    async handleApprove(approvalStatus) {
       let params = {
         instanceId: this.form.instanceId,
         approvalStatus,
-        nodeId,
         carrierId: this.form.carrierId,
         approvalOpinion: this.remkerForm.approvalOpinion
       }
-      let res = await postCheckExamine(params)
+      let res = await postCarrierCheckExamine(params)
       if (res.code == 200) {
         this.handleBack()
       }

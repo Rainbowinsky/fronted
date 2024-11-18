@@ -233,7 +233,7 @@
                     <div class="top_user_node">
                       <div class="approve_user" v-for="(users,idx) in item.userList" :key="users.userId">
                         <div >
-                          {{ users.userName}} 
+                          {{ users.nickName}} 
                           <i class="el-icon-close" @click="handleDeleteUser(item,idx)"></i>
                         </div>
                       </div>

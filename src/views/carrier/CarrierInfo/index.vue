@@ -347,14 +347,14 @@
         :limit="1"
         accept=".xlsx, .xls"
         :headers="upload.headers"
-        :action="upload.url + '?updateSupport=' + upload.updateSupport"
+        :action="upload.url"
         :disabled="upload.isUploading"
         :on-progress="handleFileUploadProgress"
         :on-success="handleFileSuccess"
         :auto-upload="false"
       >
         <el-button size="small" type="primary">点击上传</el-button>
-        <div class="el-upload__tip text-center" slot="tip">
+        <div class="el-upload__tip" slot="tip">
           <span>仅允许导入xls、xlsx格式文件。</span>
           <el-link type="primary" :underline="false" style="font-size:12px;vertical-align: baseline;" @click="importTemplate">下载模板</el-link>
         </div>
@@ -506,12 +506,10 @@ export default {
         title: "",
         // 是否禁用上传
         isUploading: false,
-        // 是否更新已经存在的用户数据
-        updateSupport: 0,
         // 设置上传的请求头部
         headers: { Authorization: "Bearer " + getToken() },
         // 上传的地址
-        url: process.env.VUE_APP_BASE_API + "/system/user/importData"
+        url: process.env.VUE_APP_BASE_API + "/carrier/CarrierInfo/importCarrierData"
       },
     };
   },
@@ -783,8 +781,8 @@ export default {
     },
     /** 下载模板操作 */
     importTemplate() {
-      // this.download('system/user/importTemplate', {
-      // }, `user_template_${new Date().getTime()}.xlsx`)
+      this.download('carrier/CarrierInfo/importCarrierTemplate', {
+      }, `载体信息_${new Date().getTime()}.xlsx`)
     },
     // 文件上传中处理
     handleFileUploadProgress(event, file, fileList) {
@@ -796,11 +794,10 @@ export default {
       // this.upload.isUploading = false;
       // this.$refs.upload.clearFiles();
       // this.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
-      this.getList();
     },
     // 提交上传文件
     submitFileForm() {
-      // this.$refs.upload.submit();
+      this.$refs.upload.submit();
     },
     /** 导出按钮操作 */
     handleExport() {

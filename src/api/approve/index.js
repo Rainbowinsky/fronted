@@ -19,3 +19,13 @@ export function postDistributeExamine(data) {
   })
 }
 
+// 载体申请审批
+export function postCarrierCheckExamine(data) {
+  return request({
+    url: '/carrier/borrow/checkExamine',
+    method: 'post',
+    data,
+  })
+}
+
+
