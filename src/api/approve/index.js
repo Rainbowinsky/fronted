@@ -9,3 +9,13 @@ export function getExamineList(query) {
   })
 }
 
+
+// 载体分发审批
+export function postDistributeExamine(data) {
+  return request({
+    url: '/carrier/distribute/distributeExamine',
+    method: 'post',
+    data,
+  })
+}
+
