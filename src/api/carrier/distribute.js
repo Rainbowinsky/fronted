@@ -9,6 +9,15 @@ export function listDistribute(data) {
   })
 }
 
+// 查询载体分发申请列表
+export function postDistributeFlowList(data) {
+  return request({
+    url: '/carrier/distribute/selectDistributeFlowList',
+    method: 'post',
+    data
+  })
+}
+
 // 查询载体分发申请详细
 export function getDistribute(id) {
   return request({
