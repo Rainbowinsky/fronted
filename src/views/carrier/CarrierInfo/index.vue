@@ -349,8 +349,11 @@
         :headers="upload.headers"
         :action="upload.url"
         :disabled="upload.isUploading"
+        :before-remove="beforeRemove"
         :on-progress="handleFileUploadProgress"
         :on-success="handleFileSuccess"
+        :on-error="handleOnError"
+        :file-list="upload.fileList"
         :auto-upload="false"
       >
         <el-button size="small" type="primary">点击上传</el-button>
@@ -506,6 +509,7 @@ export default {
         title: "",
         // 是否禁用上传
         isUploading: false,
+        fileList:[],
         // 设置上传的请求头部
         headers: { Authorization: "Bearer " + getToken() },
         // 上传的地址
@@ -788,15 +792,29 @@ export default {
     handleFileUploadProgress(event, file, fileList) {
       this.upload.isUploading = true;
     },
+    beforeRemove(file, fileList) {
+      console.log(file)
+      return this.$confirm(`确定移除 ${file.name}？`);
+    },
+    handleOnError(err, file, fileList) {
+      console.log(err,'err, file, fileListerr, file, fileList');
+    },
     // 文件上传成功处理
-    handleFileSuccess(response, file, fileList) {
-      // this.upload.open = false;
-      // this.upload.isUploading = false;
-      // this.$refs.upload.clearFiles();
-      // this.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
+    handleFileSuccess(res, file, fileList) {
+      console.log(res,file,fileList,'responseresponse')
+      if (res.code !== 200){
+        this.$modal.msgError(res.msg);
+        this.upload.fileList = [];
+      } else {
+        this.upload.open = false;
+        this.upload.fileList = [];
+        this.getList();
+      }
     },
     // 提交上传文件
     submitFileForm() {
+      const uploader = this.$refs.upload;
+      if (!uploader.uploadFiles.length) return this.$modal.msgError("请选择文件");
       this.$refs.upload.submit();
     },
     /** 导出按钮操作 */

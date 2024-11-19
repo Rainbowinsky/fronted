@@ -191,6 +191,20 @@ export const dynamicRoutes = [
     ]
   },
   {
+    path: '/inoutApprove',
+    component: Layout,
+    hidden: true,
+    permissions: ['approves:inoutApprove:list'],
+    children: [
+      {
+        path: 'approve',
+        component: () => import('@/views/approves/inoutApprove/approve'),
+        name: 'Approve',
+        meta: { title: '载体出入审批', activeMenu: '/approves/inoutApprove' }
+      }
+    ]
+  },
+  {
     path: '/monitor/job-log',
     component: Layout,
     hidden: true,

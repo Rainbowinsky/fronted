@@ -42,3 +42,12 @@ export function delInout(id) {
     method: 'delete'
   })
 }
+
+// 审批列表
+export function getExamineInoutList(params) {
+  return request({
+    url: '/carrier/inout/examineInoutList',
+    method: 'get',
+    params
+  })
+}

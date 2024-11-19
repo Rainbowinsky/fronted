@@ -28,4 +28,14 @@ export function postCarrierCheckExamine(data) {
   })
 }
 
+// 载体出入审批
+export function postInoutCheckExamine(data) {
+  return request({
+    url: '/carrier/inout/checkExamine',
+    method: 'post',
+    data,
+  })
+}
+
+
 

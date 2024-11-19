@@ -57,7 +57,7 @@
           v-hasPermi="['carrier:distribute:remove']"
         >删除</el-button>
       </el-col>
-      <el-col :span="1.5">
+      <!-- <el-col :span="1.5">
         <el-button
           type="warning"
           plain
@@ -66,7 +66,7 @@
           @click="handleExport"
           v-hasPermi="['carrier:distribute:export']"
         >导出</el-button>
-      </el-col>
+      </el-col> -->
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
     <el-table v-loading="loading" :data="distributeList" @selection-change="handleSelectionChange">
@@ -272,7 +272,7 @@
         </el-row>
       </div>
       <div v-else>
-        <el-table v-loading="loading" :data="borrowColumn" >
+        <el-table v-loading="loading" :data="columnList" >
           <el-table-column label="载体编号" align="center" prop="carrierSn" />
           <el-table-column label="载体名称" align="center" prop="carrierName" />
           <el-table-column label="责任人" align="center" prop="responsiblePerson" />
@@ -401,7 +401,7 @@ export default {
     };
   },
   computed: {
-    borrowColumn() {
+    columnList() {
       if (this.form.distributeDetailList.length > 0) {
         this.borrowPages.total = this.form.distributeDetailList.length
         return this.form.distributeDetailList.slice((this.borrowPages.pageNum - 1) * this.borrowPages.pageSize , this.borrowPages.pageNum * this.borrowPages.pageSize)
@@ -413,11 +413,6 @@ export default {
     this.carrierOptions = await this.getlistData('carrier_type')
     this.secrecyLevel = await this.getlistData('secrecy_level')
     this.statusOption = await this.getlistData('borrow_status')
-  },
-  activated(){
-    this.getList();
-    let { path } = this.$route
-    this.flowApprove = path === "/apply/distribute"
   },
   methods: {
     async getlistData(dictType) {

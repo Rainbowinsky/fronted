@@ -103,7 +103,7 @@
       <el-table-column label="盘点时间" align="center" prop="inventoryDate" width="180">
       </el-table-column>
       <el-table-column label="负责人" align="center" prop="inventoryStaff" />
-      <el-table-column label="盘点柜组" align="center" prop="cabinetId" />
+      <!-- <el-table-column label="盘点柜组" align="center" prop="cabinetId" /> -->
       <el-table-column label="开始日期" align="center" prop="planStartDate"></el-table-column>
       <!-- <el-table-column label="实际开始日期" align="center" prop="actualStartDate" width="180">
         <template slot-scope="scope">
@@ -132,6 +132,11 @@
             type="text"
             @click="handleUpdate(scope.row,'view')"
           >详情</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            @click="handlePint(scope.row)"
+          >打印</el-button>
           <el-button
             size="mini"
             type="text"
@@ -273,6 +278,7 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <pint-inventory ref="pintView"></pint-inventory>
   </div>
 </template>
 
@@ -283,7 +289,7 @@ import { getSelectAreaCarrCabinetList } from "@/api/carrier/CarrierInfo";
 import { listUser,deptTreeSelect } from "@/api/system/user";
 import { listLocation } from "@/api/carrier/location";
 import { getParentsById } from "@/utils/ruoyi.js";
-
+import pintInventory from "./pintInventory.vue";
 export default {
   name: "Inventory",
   data() {
@@ -355,6 +361,7 @@ export default {
         total: 0,
         list: []
       },
+      Pintform:{},
       // 表单校验
       rules: {
         title: [
@@ -377,6 +384,9 @@ export default {
         ],
       }
     };
+  },
+  components: {
+    pintInventory,
   },
   watch: {
     // 根据名称筛选部门树
@@ -507,6 +517,13 @@ export default {
         this.carrier.regionCode = value[value.length - 1]
         this.getSelectAreaCarrCabinetList()
       }
+    },
+    // 打印
+    handlePint(row) {
+      getInventory(row.id).then(response => {
+        this.Pintform = response.data;
+        this.$refs.pintView.dialogOpen(this.Pintform)
+      });
     },
     /** 查询部门下拉树结构 */
     getDeptTree() {
