@@ -240,7 +240,7 @@
 </template>
 
 <script>
-import { listDistribute, getDistribute, delDistribute, addDistribute, updateDistribute } from "@/api/carrier/distribute";
+import { postDistributeFlowList, getDistribute, delDistribute, addDistribute } from "@/api/carrier/distribute";
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listData } from "@/api/system/dict/data";
 import { listUser } from "@/api/system/user";
@@ -372,7 +372,7 @@ export default {
     /** 查询载体分发申请列表 */
     getList() {
       this.loading = true;
-      listDistribute({ ...this.queryParams,stateName:'1' }).then(response => {
+      postDistributeFlowList({ ...this.queryParams}).then(response => {
         this.distributeList = response.rows;
         this.total = response.total;
         this.loading = false;
