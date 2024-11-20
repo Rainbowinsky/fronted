@@ -284,7 +284,7 @@
 
 <script>
 import { listData } from "@/api/system/dict/data";
-import { listInventory, getInventory, delInventory, addInventory,updateInventory } from "@/api/carrier/inventory";
+import { listInventory, getInventory, delInventory, addInventory,updateInventory,getSelectResultPrint } from "@/api/carrier/inventory";
 import { getSelectAreaCarrCabinetList } from "@/api/carrier/CarrierInfo";
 import { listUser,deptTreeSelect } from "@/api/system/user";
 import { listLocation } from "@/api/carrier/location";
@@ -527,8 +527,9 @@ export default {
     },
     // 打印
     handlePint(row) {
-      getInventory(row.id).then(response => {
-        this.Pintform = response.data;
+      getSelectResultPrint(row.id).then(res => {
+        console.log(res.data,'res.data=======')
+        this.Pintform = res.data;
         this.$refs.pintView.dialogOpen(this.Pintform)
       });
     },

@@ -51,3 +51,11 @@ export function postCarrierStatus(data) {
     data
   })
 }
+
+// 手动盘点
+export function getSelectResultPrint(id) {
+  return request({
+    url: '/carrier/inventory/selectResultPrint/'+id,
+    method: 'get',
+  })
+}
