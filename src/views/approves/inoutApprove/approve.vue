@@ -10,7 +10,7 @@
         <el-descriptions-item label="备注">{{ form.remark }}</el-descriptions-item>
       </el-descriptions>
       <h4>出入载体</h4>
-      <el-table v-loading="loading" :data="form.inoutDetails" >
+      <el-table v-loading="loading" :data="columnList" >
         <el-table-column label="载体编号" align="center" prop="carrierSn" />
         <el-table-column label="载体名称" align="center" prop="carrierName" />
         <el-table-column label="责任人" align="center" prop="responsiblePersonName" />
@@ -23,13 +23,13 @@
         </el-table-column>
         <el-table-column label="外带人" align="center" prop="inoutToName"></el-table-column>
       </el-table>
-        <!-- <pagination
-          v-show="borrowPages.total>0"
-          :total="borrowPages.total"
-          :page.sync="borrowPages.pageNum"
-          :limit.sync="borrowPages.pageSize"
-          /> -->
-      <el-form ref="form" style="margin-top: 20px;" :model="remkerForm" label-width="80px" v-if="displayBtn">
+      <pagination
+        v-show="pages.total>0"
+        :total="pages.total"
+        :page.sync="pages.pageNum"
+        :limit.sync="pages.pageSize"
+        />
+      <el-form ref="form" style="margin-top: 40px;" :model="remkerForm" label-width="80px" v-if="displayBtn">
         <el-form-item label="审批意见">
           <el-input v-model="remkerForm.approvalOpinion" type="textarea" placeholder="请输入审批意见" />
         </el-form-item>
@@ -73,8 +73,7 @@ export default {
         approvalOpinion:'', //审批意见
       },
       flowList:[],
-      carrier: {
-        list: [],
+      pages: {
         pageNum: 1,
         pageSize: 10,
         total: 0
@@ -84,14 +83,14 @@ export default {
   components: {
     approveFlow
   },
-  // computed: {
-  //   borrowColumn() {
-  //     if (this.form.distributeDetailList.length > 0) {
-  //       this.borrowPages.total = this.form.distributeDetailList.length
-  //       return this.form.distributeDetailList.slice((this.borrowPages.pageNum - 1) * this.borrowPages.pageSize , this.borrowPages.pageNum * this.borrowPages.pageSize)
-  //     }
-  //   }
-  // },
+  computed: {
+    columnList() {
+      if (this.form.inoutDetails && this.form.inoutDetails.length > 0) {
+        this.pages.total = this.form.inoutDetails.length
+        return this.form.inoutDetails.slice((this.pages.pageNum - 1) * this.pages.pageSize , this.pages.pageNum * this.pages.pageSize)
+      }
+    }
+  },
   mounted() {
     let { id, viewType } = this.$route.query
     this.displayBtn = viewType == 'edit'

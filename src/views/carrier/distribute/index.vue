@@ -109,8 +109,7 @@
           <el-button
             size="mini"
             type="text"
-            @click="handleUpdate(scope.row,'view')"
-            v-hasPermi="['carrier:distribute:remove']"
+            @click="handleApproveView(scope.row)"
           >详情</el-button>
         </template>
       </el-table-column>
@@ -572,6 +571,14 @@ export default {
     },
     selectChange(value) {
       this.dialogForm.securityLevelName = this.secrecyLevel.find(item => item.dictValue == value).dictLabel
+    },
+    handleApproveView(row) {
+      this.$router.push({
+        path: '/distributeApprove/approve',
+        query: {
+          id: row.id,
+        }
+      })
     },
     /** 删除按钮操作 */
     handleDelete(row) {

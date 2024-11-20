@@ -11,7 +11,7 @@
         <el-descriptions-item label="备注">{{ form.remark }}</el-descriptions-item>
       </el-descriptions>
       <h4>借阅载体</h4>
-      <el-table v-loading="loading" :data="form.borrowDetails" >
+      <el-table v-loading="loading" :data="columnList" >
         <el-table-column label="载体编号" align="center" prop="carrierSn" />
         <el-table-column label="载体名称" align="center" prop="carrierName" />
         <el-table-column label="责任人" align="center" prop="responsiblePerson" />
@@ -25,13 +25,13 @@
         </template>
       </el-table-column>
       </el-table>
-      <!-- <pagination
-      v-show="borrowPages.total>0"
-      :total="borrowPages.total"
-      :page.sync="borrowPages.pageNum"
-      :limit.sync="borrowPages.pageSize"
-      /> -->
-      <el-form ref="form" style="margin-top: 20px;" :model="remkerForm" label-width="80px" v-if="displayBtn">
+      <pagination
+        v-show="pages.total>0"
+        :total="pages.total"
+        :page.sync="pages.pageNum"
+        :limit.sync="pages.pageSize"
+        />
+      <el-form ref="form" style="margin-top: 40px;" :model="remkerForm" label-width="80px" v-if="displayBtn">
         <el-form-item label="审批意见">
           <el-input v-model="remkerForm.approvalOpinion" type="textarea" placeholder="请输入审批意见" />
         </el-form-item>
@@ -65,30 +65,29 @@ export default {
       loading: true,
       form: {},
       userList: [],
-      displayBtn:false, // 是否显示审批按钮
-      carrierStatusOption:[],
+      displayBtn: false, // 是否显示审批按钮
+      carrierStatusOption: [],
       userListSelection: {
       },
       remkerForm: {
-        approvalOpinion:'', //审批意见
+        approvalOpinion: '', //审批意见
       },
-      flowList:[],
-      carrier: {
-        list: [],
+      flowList: [],
+      pages: {
         pageNum: 1,
         pageSize: 10,
         total: 0
-      }
+      },
     };
   },
   components: {
     approveFlow
   },
   computed: {
-    carrierColumn() {
-      if (this.carrier.list.length > 0) {
-        this.carrier.total = this.carrier.list.length
-        return this.carrier.list.slice((this.carrier.pageNum - 1) * this.carrier.pageSize , this.carrier.pageNum * this.carrier.pageSize)
+    columnList() {
+      if (this.form.borrowDetails && this.form.borrowDetails.length > 0) {
+        this.pages.total = this.form.borrowDetails.length
+        return this.form.borrowDetails.slice((this.pages.pageNum - 1) * this.pages.pageSize , this.pages.pageNum * this.pages.pageSize)
       }
     }
   },
@@ -128,13 +127,9 @@ export default {
       this.loading = true;
       getBorrow(id).then(response => {
         this.loading = false;
-
         this.getFlowInstanceId(response.data.instanceId)
         this.form = response.data;
-        this.carrier.list = this.userList.filter(item1 => 
-          response.data.scopeList.some(item2=> item1.userId == item2.userId)
-        )
-        this.carrier.total = this.carrier.list.length
+        console.log(this.form,'=====')
       });
     },
     // 获取流程
@@ -163,7 +158,7 @@ export default {
       width: 100%;
       display: flex;
       justify-content: center;
-      margin-bottom: 12px;
+      margin: 12px 0;
     }
   }
   .right-container{

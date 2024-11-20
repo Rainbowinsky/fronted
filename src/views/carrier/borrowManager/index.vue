@@ -291,7 +291,12 @@ export default {
       this.$modal.confirm('是否确认批量领用').then(async () => {
         let params = {
           ...this.form,
-          borrowDetails: this.borrowDetails
+          borrowDetails: this.borrowDetails.map(e => {
+            return {
+              ...e,
+              state: '1',
+            }
+          })
         }
         let res = await postSubmitBorrowing(params)
         if (res.code == 200) {

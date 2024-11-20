@@ -39,7 +39,7 @@
         :page.sync="carrier.pageNum"
         :limit.sync="carrier.pageSize"
       />
-      <el-form ref="form" style="margin-top: 20px;" :model="remkerForm" label-width="80px" v-if="displayBtn">
+      <el-form ref="form" style="margin-top: 40px;" :model="remkerForm" label-width="80px" v-if="displayBtn">
         <el-form-item label="审批意见">
           <el-input v-model="remkerForm.approvalOpinion" type="textarea" placeholder="请输入审批意见" />
         </el-form-item>
@@ -186,7 +186,7 @@ export default {
       width: 100%;
       display: flex;
       justify-content: center;
-      margin-bottom: 12px;
+      margin: 12px 0;
     }
   }
   .right-container{

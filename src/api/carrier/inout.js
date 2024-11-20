@@ -51,3 +51,32 @@ export function getExamineInoutList(params) {
     params
   })
 }
+
+
+// 分页查询领用列表
+export function getSelectUsingList(params) {
+  return request({
+    url: '/carrier/inout/selectUsingList',
+    method: 'get',
+    params
+  })
+}
+
+// 单个领用
+export function postSubmitOneUsing(data) {
+  return request({
+    url: '/carrier/inout/submitOneUsing',
+    method: 'post',
+    data
+  })
+}
+
+// 批量领用
+export function postSubmitUsing(data) {
+  return request({
+    url: '/carrier/inout/submitUsing',
+    method: 'post',
+    data
+  })
+}
+

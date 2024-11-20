@@ -126,7 +126,7 @@
           <el-button
             size="mini"
             type="text"
-            @click="handleUpdate(scope.row,'view')"
+            @click="handleApprove(scope.row)"
           >详情</el-button>
         </template>
           <!-- @click="handleApprove(scope.row,'view')" -->
@@ -641,14 +641,13 @@ export default {
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {});
     },
-    handleApprove() {
-      // this.$router.push({
-      //   path: '/distributeApprove/approve',
-      //   query: {
-      //     id: row.id,
-      //     viewType: type
-      //   }
-      // })
+    handleApprove(row) {
+      this.$router.push({
+        path: '/borrowApprove/approve',
+        query: {
+          id: row.id,
+        }
+      })
     },
     /** 导出按钮操作 */
     handleExport() {

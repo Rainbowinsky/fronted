@@ -448,6 +448,7 @@ export default {
                 ...key,
                 carrierSn: key.number,
                 carrierId: key.id,
+                carrierName: key.name,
                 id:'',
               }
             })
