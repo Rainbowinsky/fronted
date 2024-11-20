@@ -31,7 +31,7 @@ export function updateInventory(data) {
   return request({
     url: '/carrier/inventory',
     method: 'put',
-    data: data
+    data
   })
 }
 

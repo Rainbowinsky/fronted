@@ -181,7 +181,7 @@
             <el-option 
             v-for="item in seletUser"
             :key="item.userId"
-            :label="item.userName"
+            :label="`${item.nickName} (${item.userName})`"
             :value="item.userId">
             </el-option>
           </el-select>
@@ -197,7 +197,7 @@
             <el-option 
             v-for="item in seletUser"
             :key="item.userId"
-            :label="item.userName"
+            :label="`${item.nickName} (${item.userName})`"
             :value="item.userId">
             </el-option>
           </el-select>
@@ -242,7 +242,7 @@
       <el-row :gutter="20">
         <el-table v-loading="loading" :data="carrierColumn">
           <el-table-column type="index" label="唯一标识"  width="85" align="center" />
-          <el-table-column label="载体名称" align="center" prop="name" />
+          <el-table-column label="载体名称" align="center" prop="carrierName" />
           <el-table-column label="frid" align="center" prop="rfid" />
           <el-table-column label="责任人" align="center" prop="responsiblePerson" />
           <el-table-column label="载体类型" align="center" prop="typeName" />
@@ -252,7 +252,7 @@
               <div v-if="viewType=='edit'">
                 <el-select v-model="row.status" @change="changeStatus(row)">
                   <el-option
-                  v-for="item in carrierStatus"
+                  v-for="item in inventoryStatus"
                   :key="item.dictValue"
                   :label="item.dictLabel"
                   :value="item.dictValue">
@@ -284,7 +284,7 @@
 
 <script>
 import { listData } from "@/api/system/dict/data";
-import { listInventory, getInventory, delInventory, addInventory, updateInventory,postCarrierStatus } from "@/api/carrier/inventory";
+import { listInventory, getInventory, delInventory, addInventory,updateInventory } from "@/api/carrier/inventory";
 import { getSelectAreaCarrCabinetList } from "@/api/carrier/CarrierInfo";
 import { listUser,deptTreeSelect } from "@/api/system/user";
 import { listLocation } from "@/api/carrier/location";
@@ -348,7 +348,7 @@ export default {
       inventoryDetailList:[],
       seletUser: [],
       areaOptions:[],
-      carrierStatus: [],
+      inventoryStatus: [],
       viewType:"",
       carrierForm: {
         number: '',
@@ -444,6 +444,9 @@ export default {
         planEndDate:'',
         remark:'',
       };
+      this.carrier.list = []
+      this.viewType = null
+      this.disabled = false
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -481,22 +484,26 @@ export default {
       this.title = "添加盘点任务";
     },
     inventoryChange(value) {
-      this.form.inventoryStaff = this.seletUser.find(e=> e.userId == value).userName
+      this.form.inventoryStaff = this.seletUser.find(e=> e.userId == value).nickName
     },
     responsibleChange(value){
-      this.form.responsiblePerson = this.seletUser.find(e=> e.userId == value).userName
+      this.form.responsiblePerson = this.seletUser.find(e=> e.userId == value).nickName
     },
     /** 修改按钮操作 */
     async handleUpdate(row, type) {
-      this.reset();
       this.disabled = true
       this.viewType = type
       const id = row.id || this.ids
       let req = await listUser()
       this.seletUser = req.rows
       this.getDeptTree();
-      let res = await listData({ dictType: 'carrier_status' })
-      this.carrierStatus = res.rows
+      let res = await listData({ dictType: 'inventory_status' })
+      this.inventoryStatus = res.rows.map(e => {
+        return {
+          ...e,
+          dictValue:Number(e.dictValue)
+        }
+      })
       await this.getlistLocation();
       getInventory(id).then(response => {
         this.title = type == 'view'? '查看盘点任务' : type == 'edit'? '手动盘点' : '自动盘点';
@@ -504,7 +511,7 @@ export default {
         this.open = true;
         this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId,'regionCode')
         this.carrierCode = this.form.locationId
-        this.getSelectAreaCarrCabinetList();
+        // this.getSelectAreaCarrCabinetList();
         this.carrier.list = response.data.inventoryDetailList || []
       });
     },
@@ -542,7 +549,7 @@ export default {
       this.deptQuery();
     },
     changeStatus(item) {
-      let statusName = this.carrierStatus.find(e => e.dictValue == item.status).dictLabel
+      let statusName = this.inventoryStatus.find(e => e.dictValue == item.status).dictLabel
       this.$set(item, 'statusName', statusName)
     },
     /** 提交按钮 */
@@ -551,15 +558,10 @@ export default {
         if (valid) {
           if (this.form.id != null) {
             let params = {
-              editParamList:this.carrier.list.map(e => {
-                return {
-                  id: e.id,
-                  statusName: e.statusName,
-                  status: e.status
-                }
-              })
+              ...this.form,
+              inventoryDetailList:this.carrier.list
             }
-            postCarrierStatus(params).then(response => {
+            updateInventory(params).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
@@ -567,7 +569,13 @@ export default {
           } else {
             let params = {
               ...this.form,
-              inventoryDetailList: this.inventoryDetailList,
+              inventoryDetailList: this.carrier.list.map(e => {
+                return {
+                  ...e,
+                  carrierCode: e.id,
+                  id:'',
+                }
+              }),
               locationId: this.form.locationIds[this.form.locationIds.length - 1]
             }
             delete params.locationIds
