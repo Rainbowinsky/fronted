@@ -20,7 +20,7 @@
       <el-table-column label="申请用途" align="center" prop="purpose" />
       <el-table-column label="申请类型" align="center" prop="levelName" />
       <el-table-column label="申请人" align="center" prop="applicantName" />
-      <el-table-column label="经办人" align="center" prop="operatorsName" />
+      <el-table-column label="经办人" align="center" prop="operators" />
       <el-table-column label="预计申领日期" align="center" prop="distributeDate" width="180">
       </el-table-column>
       <!-- <el-table-column label="单据状态" align="center" prop="state" /> -->

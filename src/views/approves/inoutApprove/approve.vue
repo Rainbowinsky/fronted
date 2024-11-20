@@ -13,7 +13,7 @@
       <el-table v-loading="loading" :data="form.inoutDetails" >
         <el-table-column label="载体编号" align="center" prop="carrierSn" />
         <el-table-column label="载体名称" align="center" prop="carrierName" />
-        <el-table-column label="责任人" align="center" prop="responsiblePerson" />
+        <el-table-column label="责任人" align="center" prop="responsiblePersonName" />
         <el-table-column label="载体类型" align="center" prop="typeName" />
         <el-table-column label="保密级别" align="center" prop="securityLevelName" />
         <el-table-column label="状态" align="center" prop="state" >

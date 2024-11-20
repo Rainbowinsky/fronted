@@ -78,7 +78,7 @@
       <el-table-column label="申请类型" align="center" prop="levelName" />
       <!-- <el-table-column label="申请类型" align="center" prop="applyNumber" /> -->
       <el-table-column label="申请人" align="center" prop="applicantName" />
-      <el-table-column label="经办人" align="center" prop="operatorsName" />
+      <el-table-column label="经办人" align="center" prop="operators" />
       <el-table-column label="预计申请时间" align="center" prop="distributeDate" />
       <el-table-column label="状态" align="center" prop="stateName" >
         <template slot-scope="{row}">
