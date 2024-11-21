@@ -96,19 +96,13 @@
 
     <el-table v-loading="loading" :data="cameraList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="名称" align="center" prop="name" />
-      <el-table-column label="类型" align="center" prop="type" />
-      <el-table-column label="摄像头所在区域" align="center" prop="location" />
-      <el-table-column label="连接方式" align="center" prop="connectType" />
-      <el-table-column label="ip地址" align="center" prop="ip" />
-      <el-table-column label="端口" align="center" prop="port" />
-      <el-table-column label="用户名" align="center" prop="username" />
-      <el-table-column label="密码" align="center" prop="password" />
-      <el-table-column label="状态" align="center" prop="status" />
-      <el-table-column label="品牌" align="center" prop="brand" />
-      <el-table-column label="型号" align="center" prop="model" />
-      <el-table-column label="负责人" align="center" prop="staff" />
-      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column
+      v-for="item in column"
+      :key="item.prop"
+      :label="item.label"
+      :prop="item.prop"
+      :formatter="item.formatter">
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -138,13 +132,33 @@
     />
 
     <!-- 添加或修改摄像头信息对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+    <el-dialog :title="title" :visible.sync="open" width="60%" append-to-body>
+      <el-form class="class_form" ref="form" :model="form" :rules="rules" label-width="110px" :inline="true">
         <el-form-item label="名称" prop="name">
           <el-input v-model="form.name" placeholder="请输入名称" />
         </el-form-item>
+        <el-form-item label="类型" prop="type">
+          <el-select v-model="form.type" placeholder="请选择类型">
+            <el-option
+              v-for="dict in carrCameraType"
+              :key="dict.dictValue"
+              :label="dict.dictLabel"
+              :value="dict.dictValue"
+            ></el-option>
+          </el-select>
+        </el-form-item>
         <el-form-item label="摄像头所在区域" prop="location">
           <el-input v-model="form.location" placeholder="请输入摄像头所在区域" />
+        </el-form-item>
+        <el-form-item label="状态" prop="status">
+          <el-select v-model="form.status" placeholder="请选择状态">
+            <el-option
+              v-for="dict in carrCameraStatus"
+              :key="dict.dictValue"
+              :label="dict.dictLabel"
+              :value="dict.dictValue"
+            ></el-option>
+          </el-select>
         </el-form-item>
         <el-form-item label="ip地址" prop="ip">
           <el-input v-model="form.ip" placeholder="请输入ip地址" />
@@ -158,6 +172,16 @@
         <el-form-item label="密码" prop="password">
           <el-input v-model="form.password" placeholder="请输入密码" />
         </el-form-item>
+        <el-form-item label="连接方式" prop="connectType">
+          <el-select v-model="form.connectType" placeholder="请选择连接方式">
+            <el-option
+              v-for="dict in carrCameraConnectType"
+              :key="dict.dictValue"
+              :label="dict.dictLabel"
+              :value="dict.dictValue"
+            ></el-option>
+          </el-select>
+        </el-form-item>
         <el-form-item label="品牌" prop="brand">
           <el-input v-model="form.brand" placeholder="请输入品牌" />
         </el-form-item>
@@ -165,7 +189,20 @@
           <el-input v-model="form.model" placeholder="请输入型号" />
         </el-form-item>
         <el-form-item label="负责人" prop="staff">
-          <el-input v-model="form.staff" placeholder="请输入负责人" />
+          <el-select
+          filterable
+          placeholder="请选择负责人"
+          v-model="form.staffId"
+          @change="selectUserChange"
+          :disabled="disabled"
+          clearable>
+            <el-option 
+            v-for="item in seletUser"
+            :key="item.userId"
+            :label="`${item.nickName} (${item.userName})`"
+            :value="item.userId">
+            </el-option>
+          </el-select>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" placeholder="请输入备注" />
@@ -181,6 +218,8 @@
 
 <script>
 import { listCamera, getCamera, delCamera, addCamera, updateCamera } from "@/api/carrier/camera";
+import { listData } from "@/api/system/dict/data";
+import { listUser } from "@/api/system/user";
 
 export default {
   name: "Camera",
@@ -204,6 +243,35 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+      disabled: false,
+      carrCameraStatus: [],
+      carrCameraType: [],
+      carrCameraConnectType: [], 
+      seletUser:[],
+      column: [
+        { label: '名称', prop: 'name' },
+        {
+          label: '类型', prop: 'type', formatter: (row) => {
+            return this.carrCameraType.find(item => item.dictValue === row.type)?.dictLabel || ''
+          }
+        },
+        { label: '摄像头所在区域', prop: 'location' },
+        { label: '连接方式', prop: 'connectType',formatter: (row) => {
+            return this.carrCameraConnectType.find(item => item.dictValue === row.connectType)?.dictLabel || ''
+        }},
+        { label: 'ip地址', prop: 'ip' },
+        { label: '端口', prop: 'port' },
+        { label: '用户名', prop: 'username' },
+        { label: '密码', prop: 'password' },
+        { label: '状态', prop: 'status', formatter: (row) => {
+            return this.carrCameraStatus.find(item => item.dictValue === row.status)?.dictLabel || ''
+          }
+        },
+        { label: '品牌', prop: 'brand' },
+        { label: '型号', prop: 'model' },
+        { label: '负责人', prop: 'staff' },
+        { label: '备注', prop: 'remark' },
+      ],
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -228,10 +296,29 @@ export default {
       }
     };
   },
-  created() {
+  async created() {
+    // 监控摄像头类型
+    this.carrCameraType = await this.getlistData('carr_camera_type') 
+    // 监控摄像头连接方式
+    this.carrCameraConnectType = await this.getlistData('carr_camera_connect_type') 
+    // 监控摄像头状态
+    this.carrCameraStatus = await this.getlistData('carr_camera_status')
     this.getList();
+    this.getlistUser();
   },
   methods: {
+    // 获取状态
+    async getlistData(dictType) {
+      let res = await listData({ dictType })
+      return res.rows
+    },
+    async getlistUser() {
+      let req = await listUser()
+      this.seletUser = req.rows
+    },
+    selectUserChange(value){
+      this.form.staff = this.seletUser.find(item => item.userId === value).nickName
+    },
     /** 查询摄像头信息列表 */
     getList() {
       this.loading = true;
@@ -326,7 +413,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除摄像头信息编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除').then(function() {
         return delCamera(ids);
       }).then(() => {
         this.getList();

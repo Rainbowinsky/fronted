@@ -92,7 +92,7 @@
       <el-table-column label="保密级别" align="center" prop="securityLevelName" />
       <el-table-column label="状态" align="center" prop="processFlag">
         <template slot-scope="{row}">
-          <div> {{ row.applyStatus==0? '审批中' : '审批完成' }}</div>
+          <div style="color: #07c854;"> {{ row.applyStatus==0? '审批中' : '审批完成' }}</div>
         </template>
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="createTime" />

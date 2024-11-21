@@ -36,7 +36,7 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-          v-hasPermi="['carrier:inout:add']"
+          v-hasPermi="['carrier:destruction:add']"
         >新增</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -47,7 +47,7 @@
           size="mini"
           :disabled="multiple"
           @click="handleDelete"
-          v-hasPermi="['carrier:inout:remove']"
+          v-hasPermi="['carrier:destruction:remove']"
         >删除</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
@@ -55,8 +55,8 @@
     <el-table v-loading="loading" :data="inoutList">
       <el-table-column type="selection" width="55" align="center" />
       <!-- <el-table-column label="编号" align="center" prop="number" /> -->
-      <el-table-column label="申请单号" align="center" prop="inoutNumber" />
-      <el-table-column label="申请标题" align="center" prop="inoutTitle" />
+      <el-table-column label="申请单号" align="center" prop="destructionNumber" />
+      <el-table-column label="申请标题" align="center" prop="destructionTitle" />
       <el-table-column label="申请用途" align="center" prop="purpose" />
       <!-- <el-table-column label="申请类型" align="center" prop="level" >
         <template slot-scope="{row}">
@@ -64,11 +64,11 @@
         </template>
       </el-table-column> -->
       <!-- <el-table-column label="申请人" align="center" prop="applicant" /> -->
-      <el-table-column label="预计申领日期" align="center" prop="inoutDate" width="180"></el-table-column>
-      <el-table-column label="状态" align="center" prop="state">
+      <el-table-column label="预计销毁时间" align="center" prop="destructionDate" width="180"></el-table-column>
+      <el-table-column label="状态" align="center" prop="stateName">
         <template slot-scope="{row}">
-          <div style="color: #07c854;" v-if="statusOption.length">
-            {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }}
+          <div style="color: #07c854;">
+            {{ row.stateName }}
           </div>
         </template>
       </el-table-column>
@@ -84,7 +84,7 @@
             size="mini"
             type="text"
             @click="handleDelete(scope.row)"
-            v-hasPermi="['carrier:inout:remove']"
+            v-hasPermi="['carrier:destruction:remove']"
           >删除</el-button>
           <el-button
             size="mini"
@@ -103,41 +103,43 @@
       @pagination="getList"
     />
 
-    <!-- 添加或修改载体出入申请对话框 -->
+    <!-- 添加或修改载体销毁申请对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="60%" @close="cancel" append-to-body>
       <el-form id="printForm" ref="form" class="class_form" :model="form" :rules="rules" label-width="110px" :inline="true">
-        <el-form-item label="申请单号" prop="inoutNumber">
-          <el-input v-model="form.inoutNumber" :disabled="disabled" placeholder="请输入申请单号" />
-        </el-form-item>
-        <el-form-item label="申请标题" prop="inoutTitle">
-          <el-input v-model="form.inoutTitle" :disabled="disabled" placeholder="请输入任务标题" />
+        <!-- <el-form-item label="申请单号" prop="destructionNumber">
+          <el-input v-model="form.destructionNumber" :disabled="disabled" placeholder="请输入申请单号" />
+        </el-form-item> -->
+        <el-form-item label="申请标题" prop="destructionTitle">
+          <el-input v-model="form.destructionTitle" :disabled="disabled" placeholder="请输入申请标题" />
         </el-form-item>
         <el-form-item label="用途" prop="purpose">
           <el-input v-model="form.purpose" :disabled="disabled" placeholder="请输申请用途" />
         </el-form-item>
-        <el-form-item label="预计带出时间" prop="inoutDate">
+        <el-form-item label="预计销毁时间" prop="destructionDate">
           <el-date-picker clearable
-            v-model="form.inoutDate"
+            v-model="form.destructionDate"
             type="date"
             value-format="yyyy-MM-dd"
             :disabled="disabled"
             placeholder="请选择">
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="预计归还时间" prop="actualInoutDate">
-          <el-date-picker clearable
-            v-model="form.actualInoutDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            :disabled="disabled"
-            placeholder="请选择">
-          </el-date-picker>
+        <el-form-item label="销毁方式" prop="destructionDate">
+          <el-select v-model="form.level" :disabled="disabled" placeholder="请选择销毁方式">
+              <el-option
+              v-for="item in destructionWay"
+              :key="item.dictValue"
+              :label="item.dictLabel"
+              :value="item.dictValue"
+              >
+              </el-option>
+          </el-select>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input style="width: 550px;" type="textarea" :rows="3" v-model="form.remark" :disabled="disabled" placeholder="请输入备注" />
         </el-form-item>
       </el-form>
-      <h2>外出载体</h2>
+      <h2>销毁载体</h2>
       <div v-if="!disabled">
         <el-form class="class_form" :model="dialogForm" ref="queryForm" size="small" :inline="true" label-width="68px">
           <el-form-item label="载体编号" prop="number">
@@ -186,15 +188,15 @@
             <el-table-column label="载体类型" align="center" prop="typeName" />
             <el-table-column label="保密级别" align="center" prop="securityLevelName" />
             <el-table-column label="状态" align="center" prop="statusName" ></el-table-column>
-            <el-table-column label="外带人" align="center" prop="userName" >
+            <el-table-column label="送销人" align="center" prop="userName" >
               <template slot-scope="{row}">
                 <el-select
                   filterable
                   placeholder="请选择"
-                  v-model="row.inoutTo"
-                  @change="selectUserChange($event, row)"
+                  v-model="row.destructionBy"
                   :disabled="disabled"
                   clearable>
+                  <!-- @change="selectUserChange($event, row)" -->
                     <el-option 
                     v-for="item in seletUser"
                     :key="item.userId"
@@ -243,7 +245,7 @@
           <el-table-column label="载体类型" align="center" prop="typeName" />
           <el-table-column label="保密级别" align="center" prop="securityLevelName" />
           <el-table-column label="状态" align="center" prop="stateName" ></el-table-column>
-          <el-table-column label="外带人" align="center" prop="inoutToName" ></el-table-column>
+          <el-table-column label="送销人" align="center" prop="inoutToName" ></el-table-column>
         </el-table>
         <pagination
           v-show="viewPage.total>0"
@@ -262,7 +264,7 @@
 </template>
 
 <script>
-import { listInout, getInout, delInout, addInout, updateInout } from "@/api/carrier/inout";
+import { listDestruction,getDestruction,addDestruction,delDestruction} from "@/api/carrier/destruction";
 import { listData } from "@/api/system/dict/data";
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listUser } from "@/api/system/user";
@@ -299,7 +301,7 @@ export default {
       carrierOptions: [],
       levelOption:[],
       secrecyLevel: [],
-      statusOption:[],
+      destructionWay:[],
       seletUser:[],
       dialogForm: {},
       viewPage: {
@@ -315,27 +317,25 @@ export default {
       },
       // 表单参数
       form: {
-        inoutNumber:'',
-        inoutTitle:'',
+        destructionTitle:'',
         purpose:'',
-        inoutDate:'',
-        actualInoutDate: '',
-        inoutDetails:[],
+        destructionDate: '',
+        level:'',
         remark:'',
       },
       // 表单校验
       rules: {
-        inoutNumber: [
-          { required: true, message: "申请单号不能为空", trigger: "blur" }
-        ],
-        inoutTitle: [
+        // inoutNumber: [
+        //   { required: true, message: "申请单号不能为空", trigger: "blur" }
+        // ],
+        destructionTitle: [
           { required: true, message: "标题不能为空", trigger: "blur" }
         ],
-        inoutDate: [
-          { required: true, message: "预计带出时间不能为空", trigger: "blur" }
+        destructionDate: [
+          { required: true, message: "预计销毁时间不能为空", trigger: "blur" }
         ],
-        actualInoutDate: [
-          { required: true, message: "预计归还时间不能为空", trigger: "blur" }
+        level: [
+          { required: true, message: "销毁方式不能为空", trigger: "blur" }
         ],
         doorId: [
           { required: true, message: "外出通道门不能为空", trigger: "change" }
@@ -348,7 +348,6 @@ export default {
   },
   computed: {
     columnList() {
-      console.log(this.form.inoutDetails,'inoutDetails')
       if (this.form.inoutDetails.length > 0) {
         this.viewPage.total = this.form.inoutDetails.length
         return this.form.inoutDetails.slice((this.viewPage.pageNum - 1) * this.viewPage.pageSize , this.viewPage.pageNum * this.viewPage.pageSize)
@@ -359,7 +358,7 @@ export default {
     this.getList();
     this.carrierOptions = await this.getlistData('carrier_type')
     this.secrecyLevel = await this.getlistData('secrecy_level')
-    this.statusOption = await this.getlistData('borrow_status')
+    this.destructionWay = await this.getlistData('destruction_way')
   },
   methods: {
     async getlistData(dictType) {
@@ -369,7 +368,7 @@ export default {
     /** 查询载体出入申请列表 */
     getList() {
       this.loading = true;
-      listInout(this.queryParams).then(response => {
+      listDestruction(this.queryParams).then(response => {
         this.inoutList = response.rows;
         this.total = response.total;
         this.loading = false;
@@ -383,12 +382,10 @@ export default {
     // 表单重置
     reset() {
       this.form = {
-        inoutNumber:'',
-        inoutTitle:'',
+        destructionTitle:'',
         purpose:'',
-        inoutDate:'',
-        actualInoutDate: '',
-        inoutDetails:[],
+        destructionDate: '',
+        level:'',
         remark:'',
       };
       this.resetForm("form");
@@ -425,43 +422,50 @@ export default {
       this.getScopeCarrier();
       this.reset();
       this.open = true;
-      this.title = "添加分发申请";
+      this.title = "添加销毁申请";
     },
     /** 修改按钮操作 */
     handleUpdate(row,type) {
       this.disabled = type=='view'
       const id = row.id || this.ids
-      getInout(id).then(response => {
+      getDestruction(id).then(response => {
         this.form = response.data;
         this.open = true;
-        this.title = "修改载体出入申请";
+        this.title = "修改销毁申请";
       });
+    },
+    validForm(formRef) {
+      return new Promise((resovle, reject) => {
+        this.$refs[formRef].validate(valid => {
+          if (valid) {
+            resovle()
+          } else {
+            reject()
+          }
+        })
+      })
     },
     /** 提交按钮 */
     submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          let params = {
-            ...this.form,
-            inoutDetails: this.carrier.list.filter(e => e.inoutTo).map(key => {
-              return {
-                ...key,
-                carrierSn: key.number,
-                carrierId: key.id,
-                carrierName: key.name,
-                id:'',
-              }
-            })
-          }
-          if(params.inoutDetails.length == 0) return this.$modal.msgError("请选择外带人")
-          addInout(params).then(response => {
-            this.$modal.msgSuccess("新增成功");
-            this.open = false;
-            this.cancel();
-            this.getList();
-          });
+      Promise.all(["form","form1"].map(item=> this.validForm(item))).then(() => {
+        let params = {
+          ...this.form,
+          destructionDetailList: this.carrier.list.filter(e => e.destructionBy).map(key => {
+            return {
+              ...key,
+              carrierSn: key.number,
+              carrierId: key.id,
+              id:'',
+            }
+          })
         }
-      });
+        if(params.destructionDetailList.length == 0) return this.$modal.msgError("请选择送销人")
+        addDestruction(params).then(response => {
+          this.$modal.msgSuccess("新增成功");
+          this.open = false;
+          this.getList();
+        });
+      })
     },
     
     async getScopeCarrier() {
@@ -493,7 +497,7 @@ export default {
     },
     handleApproveView(row) {
       this.$router.push({
-        path: '/inoutApprove/approve',
+        path: '/destructionApprove/approve',
         query: {
           id: row.id,
         }
@@ -503,7 +507,7 @@ export default {
     handleDelete(row) {
       const ids = row.id || this.ids;
       this.$modal.confirm('是否确认删除').then(function() {
-        return delInout(ids);
+        return delDestruction(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
@@ -511,7 +515,7 @@ export default {
     },
     /** 导出按钮操作 */
     handleExport() {
-      this.download('carrier/inout/export', {
+      this.download('carrier/destruction/export', {
         ...this.queryParams
       }, `inout_${new Date().getTime()}.xlsx`)
     }

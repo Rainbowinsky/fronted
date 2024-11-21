@@ -205,6 +205,20 @@ export const dynamicRoutes = [
     ]
   },
   {
+    path: '/destructionApprove',
+    component: Layout,
+    hidden: true,
+    permissions: ['approves:destructionApprove:list'],
+    children: [
+      {
+        path: 'approve',
+        component: () => import('@/views/approves/destructionApprove/approve'),
+        name: 'Approve',
+        meta: { title: '载体出入审批', activeMenu: '/approves/destructionApprove' }
+      }
+    ]
+  },
+  {
     path: '/monitor/job-log',
     component: Layout,
     hidden: true,

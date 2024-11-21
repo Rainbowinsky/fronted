@@ -37,5 +37,15 @@ export function postInoutCheckExamine(data) {
   })
 }
 
+// 销毁申请_根据流程实例ID审批
+export function postDestructionExamine(data) {
+  return request({
+    url: '/carrier/destruction/destructionExamine',
+    method: 'post',
+    data,
+  })
+}
+
+
 
 

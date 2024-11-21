@@ -244,8 +244,6 @@ import { postDistributeFlowList, getDistribute, delDistribute, addDistribute } f
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listData } from "@/api/system/dict/data";
 import { listUser } from "@/api/system/user";
-import { Promise } from 'q';
-
 
 export default {
   name: "Distribute",

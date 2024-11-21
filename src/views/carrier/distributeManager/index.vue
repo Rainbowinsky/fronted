@@ -112,7 +112,6 @@
 </template>
 
 <script>
-import { postSubmitBorrowing } from "@/api/carrier/borrow";
 import { listDistribute,getDistribute, postUseDistribute } from "@/api/carrier/distribute";
 import { listData } from "@/api/system/dict/data";
 
@@ -259,7 +258,7 @@ export default {
     /** 提交按钮 */
     async submitForm() {
       this.$modal.confirm('是否确认批量分发').then(async () => {
-        let res = await postSubmitBorrowing({carrDistributeDetaiList:this.distributeDetailList})
+        let res = await postUseDistribute({carrDistributeDetaiList:this.distributeDetailList})
         if (res.code == 200) {
           this.cancel()
           this.getList()

@@ -42,3 +42,31 @@ export function delDestruction(id) {
     method: 'delete'
   })
 }
+
+// 销毁操作
+export function postUseDestruction(data) {
+  return request({
+    url: '/carrier/destruction/useDestruction',
+    method: 'post',
+    data,
+  })
+}
+
+// 上传销毁凭证
+export function postEditFileUrl(data) {
+  return request({
+    url: '/carrier/destruction/editFileUrl',
+    method: 'post',
+    data,
+  })
+}
+
+// 载体销毁审批列表
+export function postSelectDestructionFlowList(data) {
+  return request({
+    url: '/carrier/destruction/selectDestructionFlowList',
+    method: 'post',
+    data,
+  })
+}
+
