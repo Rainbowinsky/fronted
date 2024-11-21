@@ -291,6 +291,9 @@ export default {
       },
       // 表单参数
       form: {},
+      seletUser: [],
+      areaOptions:[],
+      disabled:false,
       // 表单校验
       rules: {
       }
@@ -375,15 +378,22 @@ export default {
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
-    handleAdd() {
+    async handleAdd() {
       this.reset();
       this.open = true;
       this.title = "添加摄像头信息";
+      this.getlistLocation();
+      let req = await listUser()
+      this.seletUser = req.rows
     },
     /** 修改按钮操作 */
-    handleUpdate(row) {
+    async handleUpdate(row) {
       this.reset();
       const id = row.id || this.ids
+      let req = await listUser()
+      this.seletUser = req.rows
+      let res = await listData({ dictType: 'carrier_status' })
+      await this.getlistLocation();
       getCamera(id).then(response => {
         this.form = response.data;
         this.open = true;
@@ -425,6 +435,18 @@ export default {
       this.download('carrier/camera/export', {
         ...this.queryParams
       }, `camera_${new Date().getTime()}.xlsx`)
+    },
+    handleAreaChange(value){
+      if (value) {
+        this.form.location = value[value.length - 1]
+      }
+    },
+    async getlistLocation() {
+      let res = await listLocation()
+      this.areaOptions = this.handleTree(res.rows);
+    },
+    responsibleChange(value){
+      this.form.responsiblePerson = this.seletUser.find(e=> e.userId == value).userName
     }
   }
 };
