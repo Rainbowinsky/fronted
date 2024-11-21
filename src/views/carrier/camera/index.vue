@@ -98,7 +98,7 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="名称" align="center" prop="name" />
       <el-table-column label="类型" align="center" prop="type" />
-      <el-table-column label="摄像头所在区域" align="center" prop="location" />
+      <el-table-column label="所在区域" align="center" prop="location" />
       <el-table-column label="连接方式" align="center" prop="connectType" />
       <el-table-column label="ip地址" align="center" prop="ip" />
       <el-table-column label="端口" align="center" prop="port" />
@@ -143,8 +143,18 @@
         <el-form-item label="名称" prop="name">
           <el-input v-model="form.name" placeholder="请输入名称" />
         </el-form-item>
-        <el-form-item label="摄像头所在区域" prop="location">
-          <el-input v-model="form.location" placeholder="请输入摄像头所在区域" />
+        <el-form-item label="所在区域" prop="location">
+          <el-cascader
+          v-model="form.location"
+          :options="areaOptions"
+          @change="handleAreaChange"
+          :disabled="disabled"
+          :props="{
+            checkStrictly:true,
+            label:'regionName',
+            value:'regionCode',
+          }"
+          clearable></el-cascader>
         </el-form-item>
         <el-form-item label="ip地址" prop="ip">
           <el-input v-model="form.ip" placeholder="请输入ip地址" />
@@ -165,7 +175,20 @@
           <el-input v-model="form.model" placeholder="请输入型号" />
         </el-form-item>
         <el-form-item label="负责人" prop="staff">
-          <el-input v-model="form.staff" placeholder="请输入负责人" />
+          <el-select
+          filterable
+          placeholder="请选择负责人"
+          v-model="form.staff"
+          :disabled="disabled"
+          @change="responsibleChange"
+          clearable>
+            <el-option 
+            v-for="item in seletUser"
+            :key="item.userId"
+            :label="item.userName"
+            :value="item.userId">
+            </el-option>
+          </el-select>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" placeholder="请输入备注" />
@@ -181,6 +204,8 @@
 
 <script>
 import { listCamera, getCamera, delCamera, addCamera, updateCamera } from "@/api/carrier/camera";
+import { listUser,deptTreeSelect } from "@/api/system/user";
+import { listLocation } from "@/api/carrier/location";
 
 export default {
   name: "Camera",
@@ -223,6 +248,9 @@ export default {
       },
       // 表单参数
       form: {},
+      seletUser: [],
+      areaOptions:[],
+      disabled:false,
       // 表单校验
       rules: {
       }
@@ -288,10 +316,13 @@ export default {
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
-    handleAdd() {
+    async handleAdd() {
       this.reset();
       this.open = true;
       this.title = "添加摄像头信息";
+      this.getlistLocation();
+      let req = await listUser()
+      this.seletUser = req.rows
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -338,6 +369,18 @@ export default {
       this.download('carrier/camera/export', {
         ...this.queryParams
       }, `camera_${new Date().getTime()}.xlsx`)
+    },
+    handleAreaChange(value){
+      if (value) {
+        this.form.location = value[value.length - 1]
+      }
+    },
+    async getlistLocation() {
+      let res = await listLocation()
+      this.areaOptions = this.handleTree(res.rows);
+    },
+    responsibleChange(value){
+      this.form.responsiblePerson = this.seletUser.find(e=> e.userId == value).userName
     }
   }
 };
