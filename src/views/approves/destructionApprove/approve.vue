@@ -105,6 +105,7 @@ export default {
         instanceId: this.form.instanceId,
         approvalStatus,
         carrierId: this.form.carrierId,
+        businessId: this.form.id,
         approvalOpinion: this.remkerForm.approvalOpinion
       }
       let res = await postDestructionExamine(params)
