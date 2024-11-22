@@ -142,11 +142,20 @@ export default {
       }
       let res = await postCheckExamine(params)
       if (res.code == 200) {
-        this.handleBack()
+        this.handleBack(true)
       }
     },
-    handleBack() {
-      this.$router.push({ path: '/approves/checkinApprove' })
+    handleBack(boole) {
+      if (!this.displayBtn) {
+        // 申请列表页
+        this.$router.push({ path: '/carrier/CarrierInfo' })
+      } else {
+        // 审批页
+        this.$router.push({
+          name: 'CheckinApprove',
+          params:{refresh:boole}
+        })
+      }
     },
     getCheckin(id) {
       this.loading = true;

@@ -7,7 +7,6 @@
           v-model="queryParams.ipAddress"
           placeholder="请输入ip地址"
           clearable
-          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="柜组名称" prop="cabinetName">
@@ -15,8 +14,17 @@
           v-model="queryParams.cabinetName"
           placeholder="请输入柜组名称"
           clearable
-          @keyup.enter.native="handleQuery"
         />
+      </el-form-item>
+      <el-form-item label="连接状态" prop="connectStatus">
+        <el-select v-model="queryParams.connectStatus" placeholder="请选择状态">
+          <el-option
+          v-for="item in connectStatus"
+          :key="item.dictValue"
+          :label="item.dictLabel"
+          :value="item.dictValue">
+          </el-option>
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -150,7 +158,7 @@
           :props="{
             checkStrictly:true,
             label:'regionName',
-            value:'regionCode',
+            value:'id',
           }"
           clearable></el-cascader>
         </el-form-item>
@@ -166,13 +174,9 @@
         <el-form-item label="mac" prop="mac">
           <el-input v-model="form.mac" placeholder="请输入mac" />
         </el-form-item>
-        <el-row>
-          <el-col :span="24">
-            <el-form-item label="备注" prop="remark">
-              <el-input style="width: 450px;" type="textarea" v-model="form.remark" placeholder="请输入内容" />
-            </el-form-item>
-          </el-col>
-        </el-row>
+        <el-form-item label="备注" prop="remark">
+          <el-input style="width: 450px;" type="textarea" v-model="form.remark" placeholder="请输入内容" />
+        </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -215,6 +219,7 @@ export default {
         pageNum: 1,
         pageSize: 10,
         status: null,
+        connectStatus:null,
         statusName: null,
         ipAddress: null,
         cabinetName: null,
@@ -269,6 +274,8 @@ export default {
         ],
       },
       columns: [
+        { label: '柜组名称', prop: 'cabinetName' },
+        { label: 'ip地址', prop: 'ipAddress' },
         {label: '连接状态', prop: 'connectStatus', formatter: (row) => {
             return this.connectStatus.find(item => item.dictValue == row.connectStatus)?.dictLabel || ''
           }
@@ -277,18 +284,13 @@ export default {
             return this.deviceStatus.find(item => item.dictValue == row.status)?.dictLabel || ''
           }
         },
-        { label: 'ip地址', prop: 'ipAddress' },
-        { label: '柜组名称', prop: 'cabinetName' },
         { label: '放置地点', prop: 'placement' },
-        {
-          label: '区域', prop: 'locationName', formatter: (row) => {
-            return this.locationOptions.find(e=> e.regionCode == row.locationId)?.regionName || ''
-        }},
         { label: '柜格数', prop: 'cellCount' },
+        { label: '区域', prop: 'locationName'},
         { label: 'com口', prop: 'com' },
+        { label: 'mac', prop: 'mac' },
         { label: '开启超时时间', prop: 'openOutTime' },
         { label: '最长开门时间', prop: 'openMaxTime' },
-        { label: 'mac', prop: 'mac' },
         { label: '备注', prop: 'remark' },
       ]
     };
@@ -371,7 +373,7 @@ export default {
       getCabinet(id).then(response => {
         response.data.connectStatus = response.data.connectStatus.toString()
         this.form = response.data;
-        this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId,'regionCode')
+        this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId,'id')
         this.open = true;
         this.title = "修改在位柜";
       });

@@ -6,7 +6,6 @@
           v-model="queryParams.name"
           placeholder="请输入名称"
           clearable
-          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       
@@ -15,15 +14,23 @@
           v-model="queryParams.ip"
           placeholder="请输入ip地址"
           clearable
-          @keyup.enter.native="handleQuery"
         />
+      </el-form-item>
+      <el-form-item label="连接状态" prop="connectStatus">
+        <el-select v-model="queryParams.connectStatus" placeholder="请选择状态">
+          <el-option
+          v-for="item in connectStatus"
+          :key="item.dictValue"
+          :label="item.dictLabel"
+          :value="item.dictValue">
+          </el-option>
+        </el-select>
       </el-form-item>
       <el-form-item label="品牌" prop="brand">
         <el-input
           v-model="queryParams.brand"
           placeholder="请输入品牌"
           clearable
-          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="型号" prop="model">
@@ -31,16 +38,21 @@
           v-model="queryParams.model"
           placeholder="请输入型号"
           clearable
-          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="负责人" prop="staff">
-        <el-input
-          v-model="queryParams.staff"
-          placeholder="请输入负责人"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
+      <el-form-item label="负责人" prop="staffId">
+        <el-select
+          filterable
+          placeholder="请选择负责人"
+          v-model="queryParams.staffId"
+          clearable>
+            <el-option 
+            v-for="item in seletUser"
+            :key="item.userId"
+            :label="`${item.nickName} (${item.userName})`"
+            :value="item.userId">
+            </el-option>
+          </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -162,7 +174,7 @@
           :props="{
             checkStrictly:true,
             label:'regionName',
-            value:'regionCode',
+            value:'id',
           }"
           clearable></el-cascader>
         </el-form-item>
@@ -278,22 +290,7 @@ export default {
       seletUser:[],
       column: [
         { label: '名称', prop: 'name' },
-        {
-          label: '类型', prop: 'type', formatter: (row) => {
-            return this.carrCameraType.find(item => item.dictValue === row.type)?.dictLabel || ''
-          }
-        },
-        {
-          label: '区域', prop: 'locationId', formatter: (row) => {
-          return this.locationOptions.find(item => item.regionCode === row.locationId)?.regionName || ''
-        }},
-        { label: '连接方式', prop: 'connectType',formatter: (row) => {
-            return this.carrCameraConnectType.find(item => item.dictValue === row.connectType)?.dictLabel || ''
-        }},
         { label: 'ip地址', prop: 'ip' },
-        { label: '端口', prop: 'port' },
-        { label: '用户名', prop: 'username' },
-        { label: '密码', prop: 'password' },
         { label: '连接状态', prop: 'connectStatus', formatter: (row) => {
             return this.connectStatus.find(item => item.dictValue == row.connectStatus)?.dictLabel || ''
           }
@@ -302,6 +299,19 @@ export default {
             return this.deviceStatus.find(item => item.dictValue == row.status)?.dictLabel || ''
           }
         },
+        {
+          label: '类型', prop: 'type', formatter: (row) => {
+            return this.carrCameraType.find(item => item.dictValue === row.type)?.dictLabel || ''
+          }
+        },
+        {
+          label: '区域', prop: 'locationName'},
+        { label: '连接方式', prop: 'connectType',formatter: (row) => {
+            return this.carrCameraConnectType.find(item => item.dictValue === row.connectType)?.dictLabel || ''
+        }},
+        { label: '端口', prop: 'port' },
+        { label: '用户名', prop: 'username' },
+        { label: '密码', prop: 'password' },
         { label: '品牌', prop: 'brand' },
         { label: '型号', prop: 'model' },
         { label: '负责人', prop: 'staff' },
@@ -315,6 +325,7 @@ export default {
         type: null,
         location: null,
         connectType: null,
+        connectStatus: null,
         ip: null,
         port: null,
         username: null,
@@ -322,7 +333,7 @@ export default {
         status: null,
         brand: null,
         model: null,
-        staff: null,
+        staffId:null,
       },
       // 表单参数
       form: {},
@@ -485,7 +496,7 @@ export default {
       getCamera(id).then(response => {
         response.data.connectStatus = response.data.connectStatus.toString()
         this.form = response.data;
-        this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId,'regionCode')
+        this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId,'id')
         this.open = true;
         this.title = "修改摄像头信息";
       });

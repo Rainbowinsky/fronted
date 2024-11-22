@@ -67,14 +67,15 @@
             size="mini"
             type="text"
             @click="handleApprove(scope.row,'edit')"
-            v-hasPermi="['approves:distributeApprove:edit']"
+            v-if="userId !== scope.row.userId"
+            v-hasPermi="['approves:distributeApprove:flow']"
           >审批</el-button>
-          <!-- <el-button
+          <el-button
+            v-else
             size="mini"
             type="text"
             @click="handleApprove(scope.row,'view')"
-            v-else
-          >详情</el-button> -->
+          >详情</el-button>
         </template>
           <!-- @click="handleApprove(scope.row,'view')" -->
       </el-table-column>
@@ -95,9 +96,9 @@ import { listBorrow, addBorrow, postBorrowSave } from "@/api/carrier/borrow";
 import { getExamineList } from "@/api/approve/index";
 import { listUser } from "@/api/system/user";
 import { listData } from "@/api/system/dict/data";
-
+import { mapGetters } from "vuex";
 export default {
-  name: "Borrow",
+  name: "BorrowApprove",
   data() {
     return {
       // 遮罩层
@@ -163,6 +164,13 @@ export default {
         pageSize: 10,
       },
     };
+  },
+  computed: {
+    ...mapGetters(['userId']) 
+  },
+  activated() {
+    let { refresh } = this.$route.params
+    if (refresh) this.getList()
   },
   async created() {
     this.getList();

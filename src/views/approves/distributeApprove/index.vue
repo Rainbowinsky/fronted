@@ -46,14 +46,15 @@
             size="mini"
             type="text"
             @click="handleApprove(scope.row,'edit')"
-            v-hasPermi="['approves:distributeApprove:edit']"
+            v-if="userId !== scope.row.userId"
+            v-hasPermi="['approves:distributeApprove:flow']"
           >审批</el-button>
-          <!-- <el-button
+          <el-button
             size="mini"
             type="text"
             @click="handleApprove(scope.row,'view')"
             v-else
-          >详情</el-button> -->
+          >详情</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -244,9 +245,9 @@ import { postDistributeFlowList, getDistribute, delDistribute, addDistribute } f
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listData } from "@/api/system/dict/data";
 import { listUser } from "@/api/system/user";
-
+import { mapGetters } from "vuex";
 export default {
-  name: "Distribute",
+  name: "DistributeApprove",
   data() {
     return {
       // 遮罩层
@@ -340,12 +341,17 @@ export default {
     };
   },
   computed: {
+    ...mapGetters(['userId']),
     borrowColumn() {
       if (this.form.distributeDetailList.length > 0) {
         this.borrowPages.total = this.form.distributeDetailList.length
         return this.form.distributeDetailList.slice((this.borrowPages.pageNum - 1) * this.borrowPages.pageSize , this.borrowPages.pageNum * this.borrowPages.pageSize)
       }
     }
+  },
+  activated() {
+    let { refresh } = this.$route.params
+    if (refresh) this.getList()
   },
   async created() {
     this.getList();

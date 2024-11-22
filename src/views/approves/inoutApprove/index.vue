@@ -49,18 +49,19 @@
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <!-- <el-button
-            size="mini"
-            type="text"
-            @click="handleUpdate(scope.row,'edit')"
-            v-hasPermi="['carrier:borrow:edit']"
-          >修改</el-button> -->
           <el-button
             size="mini"
             type="text"
+            v-if="userId !== scope.row.userId"
             @click="handleApprove(scope.row,'edit')"
-            v-hasPermi="['approves:inoutApprove:edit']"
+            v-hasPermi="['approves:inoutApprove:flow']"
           >审批</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            @click="handleApprove(scope.row,'view')"
+            v-else
+          >详情</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -77,9 +78,9 @@
 <script>
 import { getExamineInoutList } from "@/api/carrier/inout";
 import { listData } from "@/api/system/dict/data";
-
+import { mapGetters } from "vuex";
 export default {
-  name: "Inout",
+  name: "InoutApprove",
   data() {
     return {
       // 遮罩层
@@ -152,6 +153,13 @@ export default {
         ],
       },
     };
+  },
+  computed: {
+    ...mapGetters(['userId']),
+  },
+  activated() {
+    let { refresh } = this.$route.params
+    if (refresh) this.getList()
   },
   async created() {
     this.getList();

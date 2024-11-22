@@ -168,7 +168,6 @@ export default {
     this.getList();
     this.listData();
     this.getlistUser();
-    console.log(this.$route,'this.$route')
   },
   computed: {
     ...mapGetters(['userId']) 

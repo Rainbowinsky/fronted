@@ -111,11 +111,20 @@ export default {
       }
       let res = await postDistributeExamine(params)
       if (res.code == 200) {
-        this.handleBack()
+        this.handleBack(true)
       }
     },
-    handleBack() {
-      this.$router.push({ path: '/approves/distributeApprove' })
+    handleBack(boole) {
+      if (!this.displayBtn) {
+        // 申请列表页
+        this.$router.push({ path: '/distribute/distribute' })
+      } else {
+        // 审批页
+        this.$router.push({
+          name: 'DistributeApprove',
+          params:{refresh:boole}
+        })
+      }
     },
     getDistribute(id) {
       this.loading = true;

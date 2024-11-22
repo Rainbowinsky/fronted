@@ -103,7 +103,7 @@
             type="text"
             @click="handleApprove(scope.row,'edit')"
             v-if="userId !== scope.row.userId"
-            v-hasPermi="['approves:checkinApprove:edit']"
+            v-hasPermi="['approves:checkinApprove:flow']"
           >审批</el-button>
           <el-button
             size="mini"
@@ -179,6 +179,10 @@ export default {
   },
   computed: {
     ...mapGetters(['userId']) 
+  },
+  activated() {
+    let { refresh } = this.$route.params
+    if (refresh) this.getList()
   },
   methods: {
     async getlistUser() {

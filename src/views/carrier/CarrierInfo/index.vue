@@ -113,7 +113,7 @@
             type="text"
             @click="handleDelete(scope.row)"
             v-hasPermi="['carrier:CarrierInfo:remove']"
-            v-if="scope.row.status ==1"
+            v-if="scope.row.status ==1 || scope.row.status ==0"
           >删除</el-button>
           <el-button
             size="mini"
@@ -760,7 +760,7 @@ export default {
                 this.reset();
                 this.open = false;
                 this.getList();
-                this.$router.push({ path: '/apply/checkin' })
+                this.$router.push({ path: '/approves/checkinApprove' })
               }
               
             });

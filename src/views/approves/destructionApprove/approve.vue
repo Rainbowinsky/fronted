@@ -109,11 +109,20 @@ export default {
       }
       let res = await postDestructionExamine(params)
       if (res.code == 200) {
-        this.handleBack()
+        this.handleBack(true)
       }
     },
-    handleBack() {
-      this.$router.push({ path: '/approves/destructionApprove' })
+    handleBack(boole) {
+      if (!this.displayBtn) {
+        // 申请列表页
+        this.$router.push({ path: '/destruction/destruction' })
+      } else {
+        // 审批页
+        this.$router.push({
+          name: 'DestructionApprove',
+          params:{refresh:boole}
+        })
+      }
     },
     getInfo(id) {
       this.loading = true;

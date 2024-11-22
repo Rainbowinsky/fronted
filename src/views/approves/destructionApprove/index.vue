@@ -47,9 +47,16 @@
           <el-button
             size="mini"
             type="text"
+            v-if="userId !== scope.row.userId"
             @click="handleApprove(scope.row,'edit')"
-            v-hasPermi="['approves:destructionApprove:edit']"
+            v-hasPermi="['approves:destructionApprove:flow']"
           >审批</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            @click="handleApprove(scope.row,'view')"
+            v-else
+          >详情</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -215,9 +222,9 @@ import { postSelectDestructionFlowList } from "@/api/destruction/destruction";
 import { listData } from "@/api/system/dict/data";
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listUser } from "@/api/system/user";
-
+import { mapGetters } from "vuex";
 export default {
-  name: "Inout",
+  name: "DestructionApprove",
   data() {
     return {
       // 遮罩层
@@ -291,12 +298,17 @@ export default {
     };
   },
   computed: {
+    ...mapGetters(['userId']),
     columnList() {
       if (this.form.inoutDetails.length > 0) {
         this.viewPage.total = this.form.inoutDetails.length
         return this.form.inoutDetails.slice((this.viewPage.pageNum - 1) * this.viewPage.pageSize , this.viewPage.pageNum * this.viewPage.pageSize)
       }
     }
+  },
+  activated() {
+    let { refresh } = this.$route.params
+    if (refresh) this.getList()
   },
   async created() {
     this.getList();

@@ -114,14 +114,25 @@ export default {
       }
       let res = await postInoutCheckExamine(params)
       if (res.code == 200) {
-        this.handleBack()
+        this.handleBack(true)
       }
     },
-    handleBack() {
+    handleBack(boole) {
+      this.$router.push({
+        name: 'DistributeApprove',
+        params:{refresh:boole}
+      })
+    },
+    handleBack(boole) {
       if (!this.displayBtn) {
+        // 申请列表页
         this.$router.push({ path: '/inout/inout' })
       } else {
-        this.$router.push({ path: '/approves/inoutApprove' })
+        // 审批页
+        this.$router.push({
+          name: 'InoutApprove',
+          params:{refresh:boole}
+        })
       }
     },
     getInfo(id) {

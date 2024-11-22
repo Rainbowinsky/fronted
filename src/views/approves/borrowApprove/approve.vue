@@ -117,11 +117,20 @@ export default {
       }
       let res = await postCarrierCheckExamine(params)
       if (res.code == 200) {
-        this.handleBack()
+        this.handleBack(true)
       }
     },
-    handleBack() {
-      this.$router.push({ path: '/approves/borrowApprove' })
+    handleBack(boole) {
+      if (!this.displayBtn) {
+        // 申请列表页
+        this.$router.push({ path: '/borrow/borrow' })
+      } else {
+        // 审批页
+        this.$router.push({
+          name: 'BorrowApprove',
+          params:{refresh:boole}
+        })
+      }
     },
     getFlowdetails(id) {
       this.loading = true;
@@ -129,7 +138,6 @@ export default {
         this.loading = false;
         this.getFlowInstanceId(response.data.instanceId)
         this.form = response.data;
-        console.log(this.form,'=====')
       });
     },
     // 获取流程
