@@ -109,6 +109,12 @@
             size="mini"
             type="text"
             icon="el-icon-edit"
+            @click="handlePlay(scope.row)"
+          >直播</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['carrier:camera:edit']"
           >修改</el-button>
@@ -385,6 +391,15 @@ export default {
       this.getlistLocation();
       let req = await listUser()
       this.seletUser = req.rows
+    },
+    /** 修改按钮操作 */
+    async handlePlay(row) {
+      this.reset();
+      const id = row.id || this.ids;
+      await this.getlistLocation();
+      getCamera(id).then(response => {
+        
+      });
     },
     /** 修改按钮操作 */
     async handleUpdate(row) {
