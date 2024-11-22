@@ -133,7 +133,7 @@
 
     <!-- 添加或修改摄像头信息对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="60%" append-to-body>
-      <el-form class="class_form" ref="form" :model="form" :rules="rules" label-width="110px" :inline="true">
+      <el-form class="class_form" ref="form" :model="form" :rules="rules" label-width="120px" :inline="true">
         <el-form-item label="名称" prop="name">
           <el-input v-model="form.name" placeholder="请输入名称" />
         </el-form-item>
@@ -147,17 +147,37 @@
             ></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="摄像头所在区域" prop="location">
-          <el-input v-model="form.location" placeholder="请输入摄像头所在区域" />
+        <el-form-item label="摄像头所在区域" prop="locationIds">
+          <el-cascader
+          v-model="form.locationIds"
+          :options="areaOptions"
+          @change="handleAreaChange"
+          :disabled="disabled"
+          :props="{
+            checkStrictly:true,
+            label:'regionName',
+            value:'regionCode',
+          }"
+          clearable></el-cascader>
         </el-form-item>
-        <el-form-item label="状态" prop="status">
+        <el-form-item label="连接状态" prop="connectStatus">
+          <el-select v-model="form.connectStatus" placeholder="请选择状态">
+            <el-option
+            v-for="item in connectStatus"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue">
+            </el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="设备启用状态" prop="status">
           <el-select v-model="form.status" placeholder="请选择状态">
             <el-option
-              v-for="dict in carrCameraStatus"
-              :key="dict.dictValue"
-              :label="dict.dictLabel"
-              :value="dict.dictValue"
-            ></el-option>
+            v-for="item in deviceStatus"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue">
+            </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="ip地址" prop="ip">
@@ -218,6 +238,8 @@
 
 <script>
 import { listCamera, getCamera, delCamera, addCamera, updateCamera } from "@/api/carrier/camera";
+import { listLocation } from "@/api/carrier/location";
+import { getParentsById } from "@/utils/ruoyi.js";
 import { listData } from "@/api/system/dict/data";
 import { listUser } from "@/api/system/user";
 
@@ -255,7 +277,10 @@ export default {
             return this.carrCameraType.find(item => item.dictValue === row.type)?.dictLabel || ''
           }
         },
-        { label: '摄像头所在区域', prop: 'location' },
+        {
+          label: '区域', prop: 'locationId', formatter: (row) => {
+          return this.locationOptions.find(item => item.regionCode === row.locationId)?.regionName || ''
+        }},
         { label: '连接方式', prop: 'connectType',formatter: (row) => {
             return this.carrCameraConnectType.find(item => item.dictValue === row.connectType)?.dictLabel || ''
         }},
@@ -263,8 +288,12 @@ export default {
         { label: '端口', prop: 'port' },
         { label: '用户名', prop: 'username' },
         { label: '密码', prop: 'password' },
-        { label: '状态', prop: 'status', formatter: (row) => {
-            return this.carrCameraStatus.find(item => item.dictValue === row.status)?.dictLabel || ''
+        { label: '连接状态', prop: 'connectStatus', formatter: (row) => {
+            return this.connectStatus.find(item => item.dictValue == row.connectStatus)?.dictLabel || ''
+          }
+        },
+        { label: '启用状态', prop: 'status', formatter: (row) => {
+            return this.deviceStatus.find(item => item.dictValue == row.status)?.dictLabel || ''
           }
         },
         { label: '品牌', prop: 'brand' },
@@ -292,20 +321,65 @@ export default {
       // 表单参数
       form: {},
       seletUser: [],
-      areaOptions:[],
+      areaOptions: [],
+      locationOptions:[],
+      deviceStatus:[],
+      connectStatus:[],
       disabled:false,
       // 表单校验
       rules: {
+        name: [
+          { required: true, message: "名称不能为空", trigger: "blur" }
+        ],
+        type: [
+          { required: true, message: "类型不能为空", trigger: "change" }
+        ],
+        locationIds: [
+          { required: true, message: "摄像头所在区域不能为空", trigger: "change" }
+        ],
+        connectType: [
+          { required: true, message: "连接方式不能为空", trigger: "change" }
+        ],
+        ip: [
+          { required: true, message: "ip地址不能为空", trigger: "blur" }
+        ],
+        port: [
+          { required: true, message: "端口不能为空", trigger: "blur" }
+        ],
+        connectStatus: [
+          { required: true, message: "连接状态不能为空", trigger: "change" }
+        ],
+        username: [
+          { required: true, message: "用户名不能为空", trigger: "blur" }
+        ],
+        password: [
+          { required: true, message: "密码不能为空", trigger: "blur" }
+        ],
+        status: [
+          { required: true, message: "状态不能为空", trigger: "change" }
+        ],
+        brand: [
+          { required: true, message: "品牌不能为空", trigger: "blur" }
+        ],
+        model: [
+          { required: true, message: "型号不能为空", trigger: "blur" }
+        ],
+        staff: [
+          { required: true, message: "负责人不能为空", trigger: "change" }
+        ],
       }
     };
   },
   async created() {
+    await this.getlistLocation()
     // 监控摄像头类型
     this.carrCameraType = await this.getlistData('carr_camera_type') 
     // 监控摄像头连接方式
     this.carrCameraConnectType = await this.getlistData('carr_camera_connect_type') 
     // 监控摄像头状态
-    this.carrCameraStatus = await this.getlistData('carr_camera_status')
+    // this.carrCameraStatus = await this.getlistData('carr_camera_status')
+    this.connectStatus = await this.getlistData('connect_status')
+    this.deviceStatus = await this.getlistData('device_status')
     this.getList();
     this.getlistUser();
   },
@@ -342,6 +416,7 @@ export default {
         name: null,
         type: null,
         location: null,
+        locationIds: null,
         locationId: null,
         connectType: null,
         ip: null,
@@ -349,6 +424,7 @@ export default {
         username: null,
         password: null,
         status: null,
+        connectStatus: null,
         brand: null,
         model: null,
         staff: null,
@@ -382,7 +458,6 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加摄像头信息";
-      this.getlistLocation();
       let req = await listUser()
       this.seletUser = req.rows
     },
@@ -392,10 +467,10 @@ export default {
       const id = row.id || this.ids
       let req = await listUser()
       this.seletUser = req.rows
-      let res = await listData({ dictType: 'carrier_status' })
-      await this.getlistLocation();
       getCamera(id).then(response => {
+        response.data.connectStatus = response.data.connectStatus.toString()
         this.form = response.data;
+        this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId,'regionCode')
         this.open = true;
         this.title = "修改摄像头信息";
       });
@@ -438,11 +513,12 @@ export default {
     },
     handleAreaChange(value){
       if (value) {
-        this.form.location = value[value.length - 1]
+        this.form.locationId = value[value.length - 1]
       }
     },
     async getlistLocation() {
       let res = await listLocation()
+      this.locationOptions = res.rows || []
       this.areaOptions = this.handleTree(res.rows);
     },
     responsibleChange(value){
