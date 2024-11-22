@@ -132,8 +132,8 @@
     />
 
     <!-- 添加或修改载体信息对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="60%" @close="closeDialog" append-to-body>
-      <el-form class="class_form" ref="form" :model="form" :rules="rules" label-width="110px" :inline="true">
+    <el-dialog :title="title" :visible.sync="open" width="65%" @close="closeDialog" append-to-body>
+      <el-form class="class_form" ref="form" :model="form" :rules="rules" label-width="140px" :inline="true">
         <el-form-item label="载体名称" prop="name">
           <el-input v-model="form.name" :disabled="disabled" placeholder="请输入载体名称" />
         </el-form-item>
@@ -235,11 +235,41 @@
             </el-option>
           </el-select>
         </el-form-item>
+        <el-form-item label="保密期限截止日期" prop="secrecyEndTime">
+          <el-date-picker clearable
+            v-model="form.secrecyEndTime"
+            @change="secrecyEndTimeChange"
+            type="date"
+            value-format="yyyy-MM-dd"
+            :disabled="disabled"
+            placeholder="请选择">
+          </el-date-picker>
+        </el-form-item>
         <el-form-item label="保密期限(天)" prop="secrecyPeriod">
-          <el-input v-model="form.secrecyPeriod" type="number" :disabled="disabled" placeholder="请输入保密期限(天)" />
+          <el-input v-model="form.secrecyPeriod" disabled placeholder="请输入保密期限(天)" />
+        </el-form-item>
+        <el-form-item label="载体产生时间" prop="produceTime">
+          <el-date-picker clearable
+            v-model="form.produceTime"
+            type="date"
+            value-format="yyyy-MM-dd"
+            @change="produceTimeChange"
+            :disabled="disabled"
+            placeholder="请选择">
+          </el-date-picker>
+        </el-form-item>
+        <el-form-item label="使用寿命截至时间" prop="produceEndTime">
+          <el-date-picker clearable
+            v-model="form.produceEndTime"
+            type="date"
+            value-format="yyyy-MM-dd"
+            @change="produceEndTimeChange"
+            :disabled="disabled"
+            placeholder="请选择">
+          </el-date-picker>
         </el-form-item>
         <el-form-item label="使用寿命" prop="usefulLife">
-          <el-input v-model="form.usefulLife" type="number" :disabled="disabled" placeholder="请输入使用寿命(天)" />
+          <el-input v-model="form.usefulLife" disabled placeholder="请输入使用寿命(天)" />
         </el-form-item>
       </el-form>
       <h2>知悉范围</h2>
@@ -376,6 +406,7 @@ import { listData } from "@/api/system/dict/data";
 import { listUser, deptTreeSelect } from "@/api/system/user";
 import { listCarrierInfo, getCarrierInfo, delCarrierInfo, addCarrierInfo, updateCarrierInfo,getSelectCarrCabinet } from "@/api/carrier/CarrierInfo";
 import { listDept } from "@/api/system/dept";
+import { getDays } from "@/utils/index";
 
 export default {
   name: "CarrierInfo",
@@ -429,6 +460,9 @@ export default {
         typeName:'',
         usefulLife: '',
         holderName: '',
+        produceEndTime: '',
+        produceTime: '',
+        secrecyEndTime:'',
         cabinetGroupIdList:[],
       },
       secrecyLevel:[],
@@ -488,6 +522,15 @@ export default {
         ],
         secrecyPeriod: [
           { required: true, message: "密保不能为空", trigger: "blur" }
+        ],
+        produceEndTime: [
+          { required: true, message: " 使用寿命截至时间", trigger: "change" }
+        ],
+        produceTime:[
+          { required: true, message: "载体产生时间", trigger: "change" }
+        ],
+        secrecyEndTime:[
+          { required: true, message: "保密期限截止日期", trigger: "change" }
         ],
         securityLevel:[
           { required: true, message: "密级不能为空", trigger: "change" }
@@ -697,9 +740,24 @@ export default {
         this.form.departmentName = form.deptName
       }
     },
+    secrecyEndTimeChange(value) {
+      let day = getDays(null, value)
+      this.form.secrecyPeriod = day
+    },
+    produceEndTimeChange(value) {
+      if (this.form.produceTime) {
+        let day = getDays(this.form.produceTime, value)
+        this.form.usefulLife = day
+      }
+    },
+    produceTimeChange(value) {
+      if (this.form.produceEndTime) {
+        let day = getDays(value, this.form.produceEndTime)
+        this.form.usefulLife = day
+      }
+    },
     /** 提交按钮 */
     submitForm() {
-      
       this.$refs["form"].validate(valid => {
         if (valid) {
           let cabinetInfo = {}
@@ -713,6 +771,9 @@ export default {
               cabinetInfo.cabinetCellStorageNumber = item.cabinetName
             }
           }
+          this.form.produceEndTime = this.form.produceEndTime + ' 00:00:00'
+          this.form.produceTime = this.form.produceTime + ' 00:00:00'
+          this.form.secrecyEndTime = this.form.secrecyEndTime + ' 00:00:00'
           if (this.form.id != null) {
             let params = {
               ...this.form,

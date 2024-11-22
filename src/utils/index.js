@@ -59,6 +59,39 @@ export function formatTime(time, option) {
 }
 
 /**
+ * 获取两个时间相差天数
+ */
+export function getDays(start, end,dateType) {
+  var startDate = start? Date.parse(start) : Date.parse(currentDay());
+  var endDate = Date.parse(end);
+  console.log(startDate, endDate)
+  var days = ''
+  if(dateType == 'm'){
+    // 分钟
+    days = (endDate - startDate) / (1000 * 60);
+  }else if(dateType == 's'){
+    // 小时
+    days = (endDate - startDate) / (60 * 60 * 1000);
+  }else{
+    days = (endDate - startDate) / (1 * 24 * 60 * 60 * 1000);
+  }
+  // alert(days);
+  return days;
+}
+
+// 获取当天日期
+export function currentDay() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0'); // 月份从0开始计数，所以需要+1
+  const day = String(today.getDate()).padStart(2, '0');
+  const formattedDate = `${year}-${month}-${day}`;
+  console.log(formattedDate,'formattedDate')
+  return formattedDate;
+}
+
+
+/**
  * @param {string} url
  * @returns {Object}
  */
