@@ -399,6 +399,8 @@ export default {
     this.deviceStatus = await this.getlistData('device_status')
     this.getList();
     this.getlistUser();
+    let aa = new WebRtcStreamer('', '');
+    console.log(aa,'webRtcServer.value = webRtcServer.value = ')
   },
   methods: {
     // 获取状态

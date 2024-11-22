@@ -47,15 +47,14 @@
           <el-button
             size="mini"
             type="text"
-            v-if="userId !== scope.row.userId"
             @click="handleApprove(scope.row,'edit')"
             v-hasPermi="['approves:destructionApprove:flow']"
           >审批</el-button>
           <el-button
+            v-if="userId == scope.row.applicant"
             size="mini"
             type="text"
             @click="handleApprove(scope.row,'view')"
-            v-else
           >详情</el-button>
         </template>
       </el-table-column>
