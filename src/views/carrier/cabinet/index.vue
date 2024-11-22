@@ -72,17 +72,12 @@
 
     <el-table v-loading="loading" :data="cabinetList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="状态" align="center" prop="status" />
-      <el-table-column label="状态名称" align="center" prop="statusName" />
-      <el-table-column label="ip地址" align="center" prop="ipAddress" />
-      <el-table-column label="柜组名称" align="center" prop="cabinetName" />
-      <el-table-column label="放置地点" align="center" prop="placement" />
-      <el-table-column label="柜格数" align="center" prop="cellCount" />
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="com口" align="center" prop="com" />
-      <el-table-column label="开启超时时间" align="center" prop="openOutTime" />
-      <el-table-column label="最长开门时间" align="center" prop="openMaxTime" />
-      <el-table-column label="mac" align="center" prop="mac" />
+      <el-table-column
+      v-for="item in columns"
+      :key="item.prop"
+      :prop="item.prop"
+      :label="item.label"
+      :formatter="item.formatter"></el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -112,10 +107,27 @@
     />
 
     <!-- 添加或修改在位柜对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="状态" prop="statusName">
-          <el-input v-model="form.statusName" placeholder="请输入状态：正常，连接故障，停用" />
+    <el-dialog :title="title" :visible.sync="open" width="60%" append-to-body>
+      <el-form class="class_form" ref="form" :model="form" :rules="rules" label-width="130px" :inline="true">
+        <el-form-item label="连接状态" prop="connectStatus">
+          <el-select v-model="form.connectStatus" placeholder="请选择状态">
+            <el-option
+            v-for="item in connectStatus"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue">
+            </el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="设备启用状态" prop="status">
+          <el-select v-model="form.status" placeholder="请选择状态">
+            <el-option
+            v-for="item in deviceStatus"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue">
+            </el-option>
+          </el-select>
         </el-form-item>
         <el-form-item label="ip地址" prop="ipAddress">
           <el-input v-model="form.ipAddress" placeholder="请输入ip地址" />
@@ -129,21 +141,38 @@
         <el-form-item label="柜格数" prop="cellCount">
           <el-input v-model="form.cellCount" placeholder="请输入柜格数" />
         </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
+        <el-form-item label="区域" prop="locationIds">
+          <el-cascader
+          v-model="form.locationIds"
+          :options="areaOptions"
+          @change="handleAreaChange"
+          :disabled="disabled"
+          :props="{
+            checkStrictly:true,
+            label:'regionName',
+            value:'regionCode',
+          }"
+          clearable></el-cascader>
         </el-form-item>
         <el-form-item label="com口" prop="com">
           <el-input v-model="form.com" placeholder="请输入com口" />
         </el-form-item>
-        <el-form-item label="开启超时时间" prop="openOutTime">
-          <el-input v-model="form.openOutTime" placeholder="请输入开启超时时间" />
+        <el-form-item label="开启超时时间(秒)" prop="openOutTime">
+          <el-input v-model="form.openOutTime" placeholder="请输入开启超时时间"></el-input>
         </el-form-item>
-        <el-form-item label="最长开门时间" prop="openMaxTime">
-          <el-input v-model="form.openMaxTime" placeholder="请输入最长开门时间" />
+        <el-form-item label="最长开门时间(秒)" prop="openMaxTime">
+          <el-input v-model="form.openMaxTime" placeholder="请输入最长开门时间"></el-input>
         </el-form-item>
         <el-form-item label="mac" prop="mac">
           <el-input v-model="form.mac" placeholder="请输入mac" />
         </el-form-item>
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input style="width: 450px;" type="textarea" v-model="form.remark" placeholder="请输入内容" />
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -155,6 +184,9 @@
 
 <script>
 import { listCabinet, getCabinet, delCabinet, addCabinet, updateCabinet } from "@/api/carrier/cabinet";
+import { listData } from "@/api/system/dict/data";
+import { listLocation } from "@/api/carrier/location";
+import { getParentsById } from "@/utils/ruoyi.js";
 
 export default {
   name: "Cabinet",
@@ -193,17 +225,85 @@ export default {
         openMaxTime: null,
         mac: null,
       },
+      disabled: false,
+      areaOptions: [],
+      locationOptions:[],
+      connectStatus: [],
+      deviceStatus:[],
       // 表单参数
       form: {},
       // 表单校验
       rules: {
-      }
+        connectStatus: [
+          { required: true, message: "连接状态不能为空", trigger: "change" }
+        ],
+        status: [
+          { required: true, message: "启用状态不能为空", trigger: "change" }
+        ],
+        ipAddress: [
+          { required: true, message: "ip地址不能为空", trigger: "blur" }
+        ],
+        cabinetName: [
+          { required: true, message: "柜组名称不能为空", trigger: "blur" }
+        ],
+        locationIds: [
+          { required: true, message: "区域不能为空", trigger: "change" }
+        ],
+        placement: [
+          { required: true, message: "放置地点不能为空", trigger: "blur" }
+        ],
+        cellCount: [
+          { required: true, message: "柜格数不能为空", trigger: "blur" }
+        ],
+        com: [
+          { required: true, message: "com口不能为空", trigger: "blur" }
+        ],
+        openOutTime: [
+          { required: true, message: "开启超时时间不能为空", trigger: "blur" }
+        ],
+        openMaxTime: [
+          { required: true, message: "最长开门时间不能为空", trigger: "blur" }
+        ],
+        mac: [
+          { required: true, message: "mac不能为空", trigger: "blur" }
+        ],
+      },
+      columns: [
+        {label: '连接状态', prop: 'connectStatus', formatter: (row) => {
+            return this.connectStatus.find(item => item.dictValue == row.connectStatus)?.dictLabel || ''
+          }
+        },
+        { label: '启用状态', prop: 'status', formatter: (row) => {
+            return this.deviceStatus.find(item => item.dictValue == row.status)?.dictLabel || ''
+          }
+        },
+        { label: 'ip地址', prop: 'ipAddress' },
+        { label: '柜组名称', prop: 'cabinetName' },
+        { label: '放置地点', prop: 'placement' },
+        {
+          label: '区域', prop: 'locationName', formatter: (row) => {
+            return this.locationOptions.find(e=> e.regionCode == row.locationId)?.regionName || ''
+        }},
+        { label: '柜格数', prop: 'cellCount' },
+        { label: 'com口', prop: 'com' },
+        { label: '开启超时时间', prop: 'openOutTime' },
+        { label: '最长开门时间', prop: 'openMaxTime' },
+        { label: 'mac', prop: 'mac' },
+        { label: '备注', prop: 'remark' },
+      ]
     };
   },
-  created() {
+  async created() {
+    await this.getlistLocation()
     this.getList();
+    this.connectStatus = await this.getlistData('connect_status')
+    this.deviceStatus = await this.getlistData('device_status')
   },
   methods: {
+    async getlistData(dictType) {
+      let res = await listData({ dictType })
+      return res.rows || []
+    },
     /** 查询在位柜列表 */
     getList() {
       this.loading = true;
@@ -222,7 +322,7 @@ export default {
     reset() {
       this.form = {
         status: null,
-        statusName: null,
+        connectStatus: null,
         ipAddress: null,
         cabinetName: null,
         placement: null,
@@ -230,6 +330,8 @@ export default {
         remark: null,
         createTime: null,
         createBy: null,
+        locationIds:null,
+        locationId:null,
         updateTime: null,
         updateBy: null,
         com: null,
@@ -267,10 +369,22 @@ export default {
       this.reset();
       const id = row.id || this.ids
       getCabinet(id).then(response => {
+        response.data.connectStatus = response.data.connectStatus.toString()
         this.form = response.data;
+        this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId,'regionCode')
         this.open = true;
         this.title = "修改在位柜";
       });
+    },
+    async getlistLocation() {
+      let res = await listLocation()
+      this.locationOptions = res.rows || []
+      this.areaOptions = this.handleTree(res.rows);
+    },
+    handleAreaChange(value){
+      if (value) {
+        this.form.locationId = value[value.length - 1]
+      }
     },
     /** 提交按钮 */
     submitForm() {
@@ -295,7 +409,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除在位柜编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除').then(function() {
         return delCabinet(ids);
       }).then(() => {
         this.getList();
