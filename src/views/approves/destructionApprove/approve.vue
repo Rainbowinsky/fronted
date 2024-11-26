@@ -6,10 +6,12 @@
         <el-descriptions-item label="申请标题">{{ form.destructionNumber }}</el-descriptions-item>
         <el-descriptions-item label="用途">{{ form.purpose }}</el-descriptions-item>
         <el-descriptions-item label="预计销毁时间">{{ form.destructionDate }}</el-descriptions-item>
+        <el-descriptions-item label="送销人">{{ form.destructionBy }}</el-descriptions-item>
         <el-descriptions-item label="销毁方式">{{ form.levelName }}</el-descriptions-item>
+        <el-descriptions-item label="通道门" v-if="form.level == '1'">{{ form.doorName }}</el-descriptions-item>
         <el-descriptions-item label="备注" :span="3">{{ form.remark }}</el-descriptions-item>
       </el-descriptions>
-      <h4>分发载体</h4>
+      <h4>销毁载体</h4>
       <el-table v-loading="loading" :data="columnList" >
         <el-table-column label="载体编号" align="center" prop="carrierSn" />
         <el-table-column label="载体名称" align="center" prop="carrierName" />

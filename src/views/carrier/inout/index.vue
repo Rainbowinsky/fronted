@@ -133,6 +133,16 @@
             placeholder="请选择">
           </el-date-picker>
         </el-form-item>
+        <el-form-item label="外出通道门" prop="doorId">
+          <el-select v-model="form.doorId" :disabled="disabled" placeholder="请选择">
+              <el-option
+              v-for="item in outDoorsOption"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id">
+              </el-option>
+          </el-select>
+        </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input style="width: 550px;" type="textarea" :rows="3" v-model="form.remark" :disabled="disabled" placeholder="请输入备注" />
         </el-form-item>
@@ -212,27 +222,6 @@
             :limit.sync="carrier.pageSize"
             @pagination="getScopeCarrier"
           />
-          <el-form ref="form1" style="margin-top: 55px;" :model="form" :rules="rules" label-width="110px" :inline="true">
-            <el-form-item label="是否允许外出" prop="allowInout">
-              <el-switch
-                :disabled="disabled"
-                v-model="form.allowInout"
-                active-color="#13ce66"
-                :active-value="1"
-                :inactive-value="0">
-              </el-switch>
-            </el-form-item>
-            <el-form-item label="外出通道门" v-if="form.allowInout == '1'" prop="doorId">
-              <el-select v-model="form.doorId" :disabled="disabled" placeholder="请选择">
-                  <el-option
-                  v-for="item in outDoorsOption"
-                  :key="item.id"
-                  :label="item.name"
-                  :value="item.id">
-                  </el-option>
-              </el-select>
-            </el-form-item>
-          </el-form>
         </el-row>
       </div>
       <div v-else>
@@ -300,7 +289,8 @@ export default {
       levelOption:[],
       secrecyLevel: [],
       statusOption:[],
-      seletUser:[],
+      seletUser: [],
+      outDoorsOption:[],
       dialogForm: {},
       viewPage: {
         pageNum: 1,
@@ -425,7 +415,7 @@ export default {
       this.getScopeCarrier();
       this.reset();
       this.open = true;
-      this.title = "添加分发申请";
+      this.title = "添加出入申请";
     },
     /** 修改按钮操作 */
     handleUpdate(row,type) {

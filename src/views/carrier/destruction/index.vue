@@ -124,6 +124,21 @@
             placeholder="请选择">
           </el-date-picker>
         </el-form-item>
+        <el-form-item label="送销人" prop="destructionById">
+          <el-select
+          placeholder="请选择送销人"
+          v-model="form.destructionById"
+          :disabled="disabled"
+          @change="changeDestructionBy"
+          clearable>
+            <el-option 
+            v-for="item in seletUser"
+            :key="item.userId"
+            :label="item.copyUserName"
+            :value="item.userId">
+            </el-option>
+          </el-select>
+        </el-form-item>
         <el-form-item label="销毁方式" prop="destructionDate">
           <el-select v-model="form.level" :disabled="disabled" placeholder="请选择销毁方式">
               <el-option
@@ -132,6 +147,16 @@
               :label="item.dictLabel"
               :value="item.dictValue"
               >
+              </el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="外出通道门" v-if="form.level == '1'" prop="doorId">
+          <el-select v-model="form.doorId" :disabled="disabled" placeholder="请选择">
+              <el-option
+              v-for="item in outDoorsOption"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id">
               </el-option>
           </el-select>
         </el-form-item>
@@ -188,24 +213,6 @@
             <el-table-column label="载体类型" align="center" prop="typeName" />
             <el-table-column label="保密级别" align="center" prop="securityLevelName" />
             <el-table-column label="状态" align="center" prop="statusName" ></el-table-column>
-            <el-table-column label="送销人" align="center" prop="userName" >
-              <template slot-scope="{row}">
-                <el-select
-                  filterable
-                  placeholder="请选择"
-                  v-model="row.destructionBy"
-                  :disabled="disabled"
-                  clearable>
-                  <!-- @change="selectUserChange($event, row)" -->
-                    <el-option 
-                    v-for="item in seletUser"
-                    :key="item.userId"
-                    :label="item.copyUserName"
-                    :value="item.userId">
-                    </el-option>
-                  </el-select>
-              </template>
-            </el-table-column>
           </el-table>
           <pagination
             v-show="carrier.total>0"
@@ -214,27 +221,6 @@
             :limit.sync="carrier.pageSize"
             @pagination="getScopeCarrier"
           />
-          <el-form ref="form1" style="margin-top: 55px;" :model="form" :rules="rules" label-width="110px" :inline="true">
-            <el-form-item label="是否允许外出" prop="allowInout">
-              <el-switch
-                :disabled="disabled"
-                v-model="form.allowInout"
-                active-color="#13ce66"
-                :active-value="1"
-                :inactive-value="0">
-              </el-switch>
-            </el-form-item>
-            <el-form-item label="外出通道门" v-if="form.allowInout == '1'" prop="doorId">
-              <el-select v-model="form.doorId" :disabled="disabled" placeholder="请选择">
-                  <el-option
-                  v-for="item in outDoorsOption"
-                  :key="item.id"
-                  :label="item.name"
-                  :value="item.id">
-                  </el-option>
-              </el-select>
-            </el-form-item>
-          </el-form>
         </el-row>
       </div>
       <div v-else>
@@ -320,7 +306,11 @@ export default {
         destructionTitle:'',
         purpose:'',
         destructionDate: '',
-        level:'',
+        level: '',
+        doorId:'',
+        allowInout:0,
+        destructionById: '',
+        destructionBy:'',
         remark:'',
       },
       // 表单校验
@@ -339,6 +329,9 @@ export default {
         ],
         doorId: [
           { required: true, message: "外出通道门不能为空", trigger: "change" }
+        ],
+        destructionById: [
+          { required: true, message: "送销人不能为空", trigger: "change" }
         ],
         purpose: [
           { required: true, message: "用途不能为空", trigger: "blur" }
@@ -385,7 +378,11 @@ export default {
         destructionTitle:'',
         purpose:'',
         destructionDate: '',
-        level:'',
+        destructionBy: '',
+        destructionById:'',
+        level: '',
+        doorId:'',
+        allowInout:0,
         remark:'',
       };
       this.resetForm("form");
@@ -405,6 +402,12 @@ export default {
       this.ids = selection.map(item => item.id)
       this.single = selection.length!==1
       this.multiple = !selection.length
+    },
+    changeDestructionBy(value) {
+      let item = this.seletUser.find(e => e.userId == value)
+      if (item) {
+        this.form.destructionBy = item.nickName
+      }
     },
     async getlistUser() {
       let req = await listUser()
@@ -434,37 +437,20 @@ export default {
         this.title = "修改销毁申请";
       });
     },
-    validForm(formRef) {
-      return new Promise((resovle, reject) => {
-        this.$refs[formRef].validate(valid => {
-          if (valid) {
-            resovle()
-          } else {
-            reject()
-          }
-        })
-      })
-    },
     /** 提交按钮 */
     submitForm() {
-      Promise.all(["form","form1"].map(item=> this.validForm(item))).then(() => {
-        let params = {
-          ...this.form,
-          destructionDetailList: this.carrier.list.filter(e => e.destructionBy).map(key => {
-            return {
-              ...key,
-              carrierSn: key.number,
-              carrierId: key.id,
-              id:'',
-            }
-          })
+      this.$refs.form.validate(valid => {
+        if (valid) {
+          let params = {
+            ...this.form,
+            allowInout: this.form.doorId? 1 : 0,
+          }
+          addDestruction(params).then(response => {
+            this.$modal.msgSuccess("新增成功");
+            this.open = false;
+            this.getList();
+          });
         }
-        if(params.destructionDetailList.length == 0) return this.$modal.msgError("请选择送销人")
-        addDestruction(params).then(response => {
-          this.$modal.msgSuccess("新增成功");
-          this.open = false;
-          this.getList();
-        });
       })
     },
     
