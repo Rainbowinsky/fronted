@@ -41,14 +41,14 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="位置描述" prop="desc">
+      <!-- <el-form-item label="位置描述" prop="desc">
         <el-input
           v-model="queryParams.desc"
           placeholder="请输入位置描述"
           clearable
           @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -68,6 +68,15 @@
         >新增</el-button>
       </el-col>
       <el-col :span="1.5">
+        <el-button
+          type="info"
+          plain
+          icon="el-icon-sort"
+          size="mini"
+          @click="toggleExpandAll"
+        >展开/折叠</el-button>
+      </el-col>
+      <!-- <el-col :span="1.5">
         <el-button
           type="success"
           plain
@@ -98,12 +107,20 @@
           @click="handleExport"
           v-hasPermi="['carrier:location:export']"
         >导出</el-button>
-      </el-col>
+      </el-col> -->
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="locationList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
+    <!-- @selection-change="handleSelectionChange" -->
+    <el-table
+    v-if="refreshTable"
+    v-loading="loading"
+    :data="locationList"
+    row-key="id"
+    :default-expand-all="isExpandAll"
+    :tree-props="{children: 'children', hasChildren: 'hasChildren'}"
+    >
+      <!-- <el-table-column type="selection" width="55" align="center" /> -->
       <el-table-column label="区域编码" align="center" prop="regionCode" />
       <el-table-column label="区域名称" align="center" prop="regionName" />
       <el-table-column label="地理位置" align="center" prop="location" />
@@ -112,6 +129,13 @@
       <el-table-column label="位置描述" align="center" prop="desc" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="handleAdd(scope.row,'add')"
+            v-hasPermi="['carrier:location:edit']"
+          >新增</el-button>
           <el-button
             size="mini"
             type="text"
@@ -130,17 +154,28 @@
       </el-table-column>
     </el-table>
     
-    <pagination
+    <!-- <pagination
       v-show="total>0"
       :total="total"
       :page.sync="queryParams.pageNum"
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
-    />
+    /> -->
 
     <!-- 添加或修改区域对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+        <el-form-item label="上级区域" prop="parentId" v-if="isArea">
+          <el-select style="width: 100%;" v-model="form.parentId" :disabled="areaDisabled">
+            <el-option
+            v-for="item in areaOptions"
+            :key="item.id"
+            :label="item.regionName"
+            :value="item.id">
+            </el-option>
+          </el-select>
+          <!-- <treeselect :disabled="areaDisabled" :options="areaTreeOptions" :normalizer="normalizer" placeholder="选择上级部门" /> -->
+        </el-form-item>
         <el-form-item label="区域编码" prop="regionCode">
           <el-input v-model="form.regionCode" placeholder="请输入区域编码" />
         </el-form-item>
@@ -170,7 +205,8 @@
 
 <script>
 import { listLocation, getLocation, delLocation, addLocation, updateLocation } from "@/api/carrier/location";
-
+import Treeselect from "@riophae/vue-treeselect";
+import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 export default {
   name: "Location",
   data() {
@@ -193,10 +229,25 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+      // 是否展开，默认全部展开
+      isExpandAll: true,
+      // 重新渲染表格状态
+      refreshTable: true,
+      areaOptions: [],
+      areaTreeOptions:[],
+      /** 转换数据结构 */
+      normalizer(node) {
+        if (node.children && !node.children.length) {
+          delete node.children;
+        }
+        return {
+          id: node.id,
+          label: node.regionName,
+          children: node.children
+        };
+      },
       // 查询参数
       queryParams: {
-        pageNum: 1,
-        pageSize: 10,
         regionCode: null,
         regionName: null,
         location: null,
@@ -206,13 +257,35 @@ export default {
         parentId: null,
         tenantId: null
       },
+      isArea: false,
+      areaDisabled:false,
       // 表单参数
       form: {},
       // 表单校验
       rules: {
+        parentId: [
+          { required: true, message: "上级区域不能为空", trigger: "change" }
+        ],
+        regionCode: [
+          { required: true, message: "区域编码不能为空", trigger: "blur" }
+        ],
+        regionName: [
+          { required: true, message: "区域名称不能为空", trigger: "blur" }
+        ],
+        location: [
+          { required: true, message: "地理位置不能为空", trigger: "blur" }
+        ],
+        building: [
+          { required: true, message: "楼栋不能为空", trigger: "blur" }
+        ],
+        room: [
+          { required: true, message: "门牌科室不能为空", trigger: "blur" }
+        ],
+
       }
     };
   },
+  components: { Treeselect },
   created() {
     this.getList();
   },
@@ -221,7 +294,8 @@ export default {
     getList() {
       this.loading = true;
       listLocation(this.queryParams).then(response => {
-        this.locationList = response.rows;
+        this.locationList = this.handleTree(response.rows, "id");
+        // this.locationList = response.rows;
         this.total = response.total;
         this.loading = false;
       });
@@ -241,23 +315,27 @@ export default {
         room: null,
         desc: null,
         createBy: null,
-        createTime: null,
         updateTime: null,
-        updateBy: null,
         parentId: null,
-        tenantId: null
       };
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
       this.getList();
     },
     /** 重置按钮操作 */
     resetQuery() {
       this.resetForm("queryForm");
       this.handleQuery();
+    },
+    /** 展开/折叠操作 */
+    toggleExpandAll() {
+      this.refreshTable = false;
+      this.isExpandAll = !this.isExpandAll;
+      this.$nextTick(() => {
+        this.refreshTable = true;
+      });
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
@@ -266,14 +344,19 @@ export default {
       this.multiple = !selection.length
     },
     /** 新增按钮操作 */
-    handleAdd() {
-      this.reset();
+    handleAdd(row,type) {
+      this.isArea = type == 'add';
+      this.form.parentId = row.id;
+      if (type) this.areaDisabled = true;
       this.open = true;
       this.title = "添加区域";
+      listLocation().then(response => {
+        // this.areaTreeOptions = this.handleTree(response.rows, "id");
+        this.areaOptions = response.rows;
+      });
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
-      this.reset();
       const id = row.id || this.ids
       getLocation(id).then(response => {
         this.form = response.data;
@@ -285,14 +368,21 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          if (this.form.id != null) {
-            updateLocation(this.form).then(response => {
+          let params = {
+            ...this.form,
+          }
+          let row = this.areaTreeOptions.find(e => e.id == this.form.parentId)
+          if (row) {
+            params.parentId = row.parentId || ''
+          }
+          if (params.id != null) {
+            updateLocation(params).then(response => {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
             });
           } else {
-            addLocation(this.form).then(response => {
+            addLocation(params).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.getList();
@@ -304,7 +394,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除区域编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除改区域').then(function() {
         return delLocation(ids);
       }).then(() => {
         this.getList();
