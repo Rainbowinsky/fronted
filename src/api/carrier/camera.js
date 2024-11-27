@@ -42,3 +42,10 @@ export function delCamera(id) {
     method: 'delete'
   })
 }
+// 获取服务
+export function getWebrtcConfig() {
+  return request({
+    url: '/carrier/camera/getWebrtcConfig',
+    method: 'get'
+  })
+}

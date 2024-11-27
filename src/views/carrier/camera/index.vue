@@ -261,7 +261,7 @@
 </template>
 
 <script>
-import { listCamera, getCamera, delCamera, addCamera, updateCamera } from "@/api/carrier/camera";
+import { listCamera, getCamera, delCamera, addCamera, updateCamera,getWebrtcConfig } from "@/api/carrier/camera";
 import { listLocation } from "@/api/carrier/location";
 import { getParentsById } from "@/utils/ruoyi.js";
 import { listData } from "@/api/system/dict/data";
@@ -489,8 +489,9 @@ export default {
     /** 修改按钮操作 */
     async handlePlay(row) {
       this.videoShow = true
+      let req = await getWebrtcConfig()
       this.$nextTick(() => {
-        this.webRtcServer = new WebRtcStreamer('video', 'http://10.168.2.164:8000');
+        this.webRtcServer = new WebRtcStreamer('video', `http://${req.msg}`);
         this.webRtcServer.connect(
           `rtsp://${row.username}:${row.password}@${row.ip + ':' + row.port}/ch1/main/av_stream`,
           null,
