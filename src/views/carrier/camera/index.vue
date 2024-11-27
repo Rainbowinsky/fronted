@@ -148,7 +148,8 @@
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
-    <video v-if="videoShow" id="video" controls autoplay muted></video>
+    <div class="videocss">
+    </div>
     <!-- 添加或修改摄像头信息对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="60%" append-to-body>
       <el-form class="class_form" ref="form" :model="form" :rules="rules" label-width="120px" :inline="true">
@@ -249,6 +250,11 @@
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
+      </div>
+    </el-dialog>
+    <el-dialog title="" :visible.sync="videoShow" width="50%" :before-close="dialogBeforeClose">
+      <div class="video-container">
+        <video id="video" controls autoplay muted></video>
       </div>
     </el-dialog>
   </div>
@@ -482,14 +488,9 @@ export default {
     },
     /** 修改按钮操作 */
     async handlePlay(row) {
-      console.log(row, 'rowrowrow')
       this.videoShow = true
       this.$nextTick(() => {
-        console.log(process.env.VUE_APP_BASE_API,'process.env.VUE_APP_BASE_API')
-        let url = `http://1744ah8427.iask.in:25854`
-        // let url = ` rtsp://${row.username}:${row.password}@${row.ip + ':' + row.port}/ch1/main/av_stream`
-        console.log(url,'url')
-        this.webRtcServer = new WebRtcStreamer('video', 'http://10.168.2.182:8000');
+        this.webRtcServer = new WebRtcStreamer('video', 'http://10.168.2.164:8000');
         this.webRtcServer.connect(
           `rtsp://${row.username}:${row.password}@${row.ip + ':' + row.port}/ch1/main/av_stream`,
           null,
@@ -499,6 +500,9 @@ export default {
       })
       // rtsp://admin:haikang123@39.100.138.242:8070/Streaming/Channels/201
       // `rtsp://${row.username}:${row.password}@${row.ip + ':' + row.port}/ch1/main/av_stream`,
+    },
+    dialogBeforeClose() {
+      this.videoShow = false
     },
     /** 修改按钮操作 */
     async handleUpdate(row) {
@@ -566,3 +570,13 @@ export default {
   }
 };
 </script>
+<style lang="scss" scoped>
+.video-container{
+  width: 100%;
+  height: 100%;
+  video{
+    width: 100%;
+    height: 100%;
+  }
+}
+</style>

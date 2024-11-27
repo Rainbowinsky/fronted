@@ -6,29 +6,29 @@
           v-model="queryParams.title"
           placeholder="请输入盘点任务标题"
           clearable
-          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="盘点负责人" prop="inventoryStaff">
+      <el-form-item label="盘点负责人" prop="inventoryStaffId">
         <el-select
-        placeholder="请选择盘点负责人"
-        v-model="queryParams.securityLevel"
-        clearable>
-          <el-option 
-          v-for="item in []"
-          :key="item.dictValue"
-          :label="item.dictLabel"
-          :value="item.dictValue">
-          </el-option>
-        </el-select>
+          filterable
+          placeholder="请选择负责人"
+          v-model="queryParams.inventoryStaffId"
+          clearable>
+            <el-option 
+            v-for="item in seletUser"
+            :key="item.userId"
+            :label="`${item.nickName} (${item.userName})`"
+            :value="item.userId">
+            </el-option>
+          </el-select>
       </el-form-item>
-      <el-form-item label="盘点状态" prop="inventoryStaff">
+      <el-form-item label="盘点状态" prop="status">
         <el-select
         placeholder="请选择盘点状态"
-        v-model="queryParams.securityLevel"
+        v-model="queryParams.status"
         clearable>
           <el-option 
-          v-for="item in []"
+          v-for="item in inventoryStatus"
           :key="item.dictValue"
           :label="item.dictLabel"
           :value="item.dictValue">
@@ -163,9 +163,9 @@
 
     <!-- 添加或修改盘点任务对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="60%" @close="cancel" append-to-body>
-      <div class="pint-btn">
+      <!-- <div class="pint-btn">
         <el-button type="primary" v-print="printObj" size="mini">打印</el-button>
-      </div>
+      </div> -->
       <el-form id="printForm" ref="form" class="class_form" :model="form" :rules="rules" label-width="110px" :inline="true">
         <el-form-item label="盘点标题" prop="title">
           <el-input v-model="form.title" :disabled="disabled" placeholder="请输入盘点任务标题" />
@@ -242,7 +242,8 @@
       <el-row :gutter="20">
         <el-table v-loading="loading" :data="carrierColumn">
           <el-table-column type="index" label="唯一标识"  width="85" align="center" />
-          <el-table-column label="载体名称" align="center" prop="carrierName" />
+          <el-table-column label="载体名称" align="center" prop="name" v-if="!disabled" />
+          <el-table-column label="载体名称" align="center" prop="carrierName" v-else />
           <el-table-column label="frid" align="center" prop="rfid" />
           <el-table-column label="责任人" align="center" prop="responsiblePerson" />
           <el-table-column label="载体类型" align="center" prop="typeName" />
@@ -317,7 +318,7 @@ export default {
         pageNum: 1,
         pageSize: 10,
         title: '',
-        inventoryStaff:'',
+        inventoryStaffId:'',
         status: '',
       },
       printObj: {
@@ -402,17 +403,25 @@ export default {
       }
     }
   },
-  created() {
+  async created() {
     this.getList();
     this.getDictData();
+    this.getlistUser();
   },
   methods: {
+    async getlistUser() {
+      let req = await listUser()
+      this.seletUser = req.rows
+    },
     pagination(e) { 
     },
     // 获取类型
     async getDictData(type) {
       // let res = await listData({ dictType: 'secrecy_level' })
       // this.secrecyLevel = res.rows || []
+      let res = await listData({ dictType: 'inventory_status' })
+      this.inventoryStatus = res.rows || []
+      console.log(this.inventoryStatus,'inventoryStatusinventoryStatus')
       let req = await listData({ dictType: 'carrier_type' })
       this.carrierOptions = req.rows || []
     },
@@ -479,8 +488,6 @@ export default {
       this.open = true;
       this.getDeptTree();
       this.getlistLocation();
-      let req = await listUser()
-      this.seletUser = req.rows
       this.title = "添加盘点任务";
     },
     inventoryChange(value) {
@@ -494,19 +501,15 @@ export default {
       this.disabled = true
       this.viewType = type
       const id = row.id || this.ids
-      let req = await listUser()
-      this.seletUser = req.rows
       this.getDeptTree();
-      let res = await listData({ dictType: 'inventory_status' })
-      this.inventoryStatus = res.rows.map(e => {
-        return {
-          ...e,
-          dictValue:Number(e.dictValue)
-        }
-      })
       await this.getlistLocation();
       getInventory(id).then(response => {
         this.title = type == 'view'? '查看盘点任务' : type == 'edit'? '手动盘点' : '自动盘点';
+        response.data.inventoryDetailList = response.data.inventoryDetailList.map(e => {
+          e.status =  String(e.status)
+          return e
+        })
+        console.log(response.data.inventoryDetailList,'response.data.inventoryDetailList')
         this.form = response.data;
         this.open = true;
         this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId,'regionCode')
@@ -612,8 +615,8 @@ export default {
     /** 导出按钮操作 */
     handleExport() {
       this.download('carrier/inventory/export', {
-        ...this.queryParams
-      }, `inventory_${new Date().getTime()}.xlsx`)
+        ...this.queryParams,inventoryIds:this.ids
+      }, `盘点任务_${new Date().getTime()}.xlsx`)
     }
   }
 };

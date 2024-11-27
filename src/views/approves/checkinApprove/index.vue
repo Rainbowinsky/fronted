@@ -1,35 +1,28 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="110px">
-      <el-form-item label="载体名称" prop="code">
+      <el-form-item label="载体名称" prop="name">
         <el-input
-          v-model="queryParams.code"
+          v-model="queryParams.name"
           placeholder="请输入载体名称"
           clearable
         />
       </el-form-item>
-      <el-form-item label="申请人" prop="applicant">
-        <el-input
-          v-model="queryParams.applicant"
-          placeholder="请输入申请人"
-          clearable
-        />
-      </el-form-item>
-      <el-form-item label="申请人" prop="responsiblePerson">
+      <el-form-item label="申请人" prop="responsiblePersonId">
         <el-select
         filterable
         placeholder="请选择申请人"
-        v-model="queryParams.responsiblePerson"
+        v-model="queryParams.responsiblePersonId"
         clearable>
           <el-option 
           v-for="item in seletUser"
           :key="item.userId"
-          :label="item.userName"
+          :label="`${item.nickName} (${item.userName})`"
           :value="item.userId">
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="载体类型" prop="type">
+      <el-form-item label="载体类型" prop=" ">
         <el-select
         placeholder="请选择载体类型"
         v-model="queryParams.type"
@@ -55,11 +48,12 @@
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="创建时间" prop="createTime"></el-form-item>
+      <el-form-item label="创建时间" prop="date"></el-form-item>
         <el-date-picker
           v-model="queryParams.date"
           type="datetimerange"
           range-separator="至"
+          value-format="yyyy-MM-dd HH:mm:ss"
           start-placeholder="开始日期"
           end-placeholder="结束日期">
         </el-date-picker>
@@ -86,7 +80,7 @@
       <!-- <el-table-column type="selection" width="55" align="center" /> -->
       <el-table-column type="index" label="序号" width="50" align="center" />
       <el-table-column label="载体名称" align="center" prop="name" />
-      <el-table-column label="申请人" align="center" prop="applicantName" />
+      <el-table-column label="申请人" align="center" prop="responsiblePerson" />
       <!-- <el-table-column label="审批人" align="center" prop="responsiblePerson" /> -->
       <el-table-column label="载体类型" align="center" prop="typeName" />
       <el-table-column label="保密级别" align="center" prop="securityLevelName" />
@@ -153,18 +147,11 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        code: null,
-        applyNumber: null,
-        applyTitle: null,
-        purpose: null,
-        applicant: null,
-        level: null,
-        applyType: null,
-        applyDate: null,
-        state: null,
-        processFlag: null,
-        applicantDeptName: null,
-        instanceId: null,
+        type: null,
+        name:null,
+        responsiblePersonId: null,
+        securityLevel:null,
+        date:[],
       },
       carrierOptions: [],
       secrecyLevel:[],
@@ -204,7 +191,13 @@ export default {
     /** 查询载体登记申请列表 */
     getList() {
       this.loading = true;
-      listCheckin(this.queryParams).then(response => {
+      let params = {
+        ...this.queryParams,
+        startTime: this.queryParams.date.length? this.queryParams.date[0] : '',
+        endTime: this.queryParams.date.length? this.queryParams.date[1] : '',
+      }
+      delete params.date
+      listCheckin(params).then(response => {
         this.checkinList = response.rows;
         this.total = response.total;
         this.loading = false;
@@ -218,6 +211,7 @@ export default {
     /** 重置按钮操作 */
     resetQuery() {
       this.resetForm("queryForm");
+      this.queryParams.date = []
       this.handleQuery();
     },
     // 多选框选中数据

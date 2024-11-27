@@ -64,7 +64,6 @@ export function formatTime(time, option) {
 export function getDays(start, end,dateType) {
   var startDate = start? Date.parse(start) : Date.parse(currentDay());
   var endDate = Date.parse(end);
-  console.log(startDate, endDate)
   var days = ''
   if(dateType == 'm'){
     // 分钟

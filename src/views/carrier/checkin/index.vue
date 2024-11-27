@@ -8,14 +8,6 @@
           clearable
         />
       </el-form-item>
-      <el-form-item label="申请人" prop="applicantName">
-        <el-input
-          v-model="queryParams.applicantName"
-          placeholder="请输入申请人"
-          clearable
-        />
-      </el-form-item>
-      
       <el-form-item label="载体类型" prop="type">
         <el-select
         placeholder="请选择载体类型"
@@ -47,6 +39,7 @@
           v-model="queryParams.date"
           type="datetimerange"
           range-separator="至"
+          value-format="yyyy-MM-dd HH:mm:ss"
           start-placeholder="开始日期"
           end-placeholder="结束日期">
         </el-date-picker>
@@ -88,7 +81,7 @@
           <el-button
             size="mini"
             type="text"
-            @click="handleApprove(scope.row,'view')"
+            @click="handleUpdate(scope.row,'view')"
           >详情</el-button>
         </template>
       </el-table-column>
@@ -101,6 +94,52 @@
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
+
+    <el-dialog :title="title" :visible.sync="open" width="60%" @close="closeDialog" append-to-body>
+      <div class="left-container">
+      <el-descriptions title="登记详情" :column="3" size="medium">
+        <el-descriptions-item label="载体名称">{{ form.name }}</el-descriptions-item>
+        <el-descriptions-item label="rfid编码">{{ form.rfid }}</el-descriptions-item>
+        <el-descriptions-item label="载体编号">{{ form.number }}</el-descriptions-item>
+        <el-descriptions-item label="密级">{{ form.securityLevelName }}</el-descriptions-item>
+        <el-descriptions-item label="负责人">{{ form.responsiblePerson }}</el-descriptions-item>
+        <el-descriptions-item label="存放柜子">{{ form.cabinetGroupIdList }}</el-descriptions-item>
+        <el-descriptions-item label="载体类型">{{ form.typeName }}</el-descriptions-item>
+        <el-descriptions-item label="当前持有者">{{ form.holderName }}</el-descriptions-item>
+        <el-descriptions-item label="sn码">{{ form.deviceSerialNumber }}</el-descriptions-item>
+        <el-descriptions-item label="生产单位">{{ form.companyName }}</el-descriptions-item>
+        <el-descriptions-item label="保密期限(天)">{{ form.secrecyPeriod }}</el-descriptions-item>
+        <el-descriptions-item label="使用寿命(天)">{{ form.usefulLife }}</el-descriptions-item>
+      </el-descriptions>
+      <h4>知悉范围</h4>
+      <el-table v-loading="loading" height="280" ref="userTable" :data="carrierColumn" >
+        <el-table-column label="用户编号" align="center" prop="userId"  />
+        <el-table-column label="用户名称" align="center" prop="userName":show-overflow-tooltip="true" />
+        <el-table-column label="用户昵称" align="center" prop="nickName" :show-overflow-tooltip="true" />
+        <el-table-column label="单位部门" align="center"  prop="dept.deptName" :show-overflow-tooltip="true" />
+        <el-table-column label="手机号码" align="center"  prop="phonenumber"  width="120" />
+        <el-table-column label="状态" align="center" key="status" >
+          <template slot-scope="scope">
+            <div>{{ scope.row.status === "0" ? "启用" : "停用" }}</div>
+          </template>
+        </el-table-column>
+        <el-table-column label="创建时间" align="center" prop="createTime"  width="160">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.createTime) }}</span>
+          </template>
+        </el-table-column>
+      </el-table>
+      <pagination
+        v-show="carrier.total>0"
+        :total="carrier.total"
+        :page.sync="carrier.pageNum"
+        :limit.sync="carrier.pageSize"
+      />
+    </div>
+    <div slot="footer" class="dialog-footer">
+      <el-button @click="closeDialog">关 闭</el-button>
+    </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -137,7 +176,6 @@ export default {
         applyNumber: null,
         applyTitle: null,
         purpose: null,
-        applicantName: null,
         level: null,
         applyType: null,
         applyDate: null,
@@ -148,9 +186,16 @@ export default {
         type: null,
         securityLevel: null
       },
+      form:{},
       carrierOptions: [],
       secrecyLevel:[],
       seletUser:[],
+      carrier: {
+        list: [],
+        pageNum: 1,
+        pageSize: 10,
+        total: 0
+      }
     };
   },
   created() {
@@ -160,6 +205,14 @@ export default {
   },
   computed: {
     ...mapGetters(['userId']) 
+  },
+  computed: {
+    carrierColumn() {
+      if (this.carrier.list.length > 0) {
+        this.carrier.total = this.carrier.list.length
+        return this.carrier.list.slice((this.carrier.pageNum - 1) * this.carrier.pageSize , this.carrier.pageNum * this.carrier.pageSize)
+      }
+    }
   },
   methods: {
     async getlistUser() {
@@ -171,6 +224,16 @@ export default {
       //     copyUserName: `${e.nickName} (${e.userName})`
       //   }
       // })
+    },
+    closeDialog(){
+      this.form = {}
+      this.carrier = {
+        list: [],
+        pageNum: 1,
+        pageSize: 10,
+        total: 0
+      }
+      this.open = false
     },
     // 查询字典
     async listData() {
@@ -205,22 +268,16 @@ export default {
       this.multiple = !selection.length
     },
     /** 修改按钮操作 */
-    handleApprove(row,type) {
-      // this.$router.push(`/carrier/approvalPage/index/${row.id}`)
-      this.$router.push({
-        path: '/checkin/approve/index',
-        query: {
-          id: row.id,
-          viewType: type
-        }
+    handleUpdate(row,type) {
+      getCheckin(row.id).then(response => {
+        this.form = response.data;
+        this.open = true;
+        this.carrier.list = this.seletUser.filter(item1 => 
+          response.data.scopeList.some(item2=> item1.userId == item2.userId)
+        )
+        this.carrier.total = this.carrier.list.length
+        this.loading = false;
       })
-      // this.$router.push("/carrier/approvalPage/index/" + id);
-      // const id = row.id || this.ids
-      // getCheckin(id).then(response => {
-      //   this.form = response.data;
-      //   this.open = true;
-      //   this.title = "修改载体登记申请";
-      // });
     },
     /** 导出按钮操作 */
     handleExport() {

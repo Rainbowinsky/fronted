@@ -1,26 +1,24 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" class="class_form" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="100px">
-      <el-form-item label="载体名称" prop="mediumName">
+      <el-form-item label="载体名称" prop="name">
         <el-input
-          v-model="queryParams.mediumName"
+          v-model="queryParams.name"
           placeholder="请输入载体名称"
           clearable
-          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="载体编号" prop="mediumNumber">
+      <el-form-item label="载体编号" prop="number">
         <el-input
-          v-model="queryParams.mediumNumber"
+          v-model="queryParams.number"
           placeholder="请输入载体编号"
           clearable
-          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="载体类型" prop="mediumType">
+      <el-form-item label="载体类型" prop="type">
         <el-select
         placeholder="请选择载体类型"
-        v-model="queryParams.mediumType"
+        v-model="queryParams.type"
         clearable>
           <el-option 
           v-for="item in carrierOptions"
@@ -70,11 +68,32 @@
             </el-option>
           </el-select>
       </el-form-item>
-      <el-form-item label="所属柜组" prop="cabinetName">
-        <el-input v-model="queryParams.cabinetName" placeholder="请输入所属柜组"></el-input>
+      <el-form-item label="所属柜组" prop="cabinetGroupId">
+        <el-select
+        placeholder="请选择柜组"
+        @change="handleCabinetGroupChange"
+        v-model="queryParams.cabinetGroupId"
+        clearable>
+          <el-option 
+          v-for="item in cabinetList"
+          :key="item.id"
+          :label="item.cabinetName"
+          :value="item.id">
+          </el-option>
+        </el-select>
       </el-form-item>
-      <el-form-item label="所属柜格" prop="cabinetItemCode">
-        <el-input v-model="queryParams.cabinetItemCode" placeholder="请输入所属柜格"></el-input>
+      <el-form-item label="所属柜格" prop="cabinetCellId">
+        <el-select
+        placeholder="请选择柜组"
+        v-model="queryParams.cabinetCellId"
+        clearable>
+          <el-option 
+          v-for="item in cabinetItemList"
+          :key="item.number"
+          :label="item.number"
+          :value="item.number">
+          </el-option>
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -210,6 +229,8 @@
 
 <script>
 import { listData } from "@/api/system/dict/data";
+import { listCabinet } from "@/api/carrier/cabinet";
+import { listCabinetItem } from "@/api/carrier/CabinetItem";
 import { listCarrierOperationLog, getCarrierOperationLog, delCarrierOperationLog, addCarrierOperationLog, updateCarrierOperationLog } from "@/api/carrier/CarrierOperationLog";
 import { listCarrierInfo, getCarrierInfo } from "@/api/carrier/CarrierInfo";
 import { listUser } from "@/api/system/user";
@@ -240,14 +261,16 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        securityLevel: '',
-        mediumType: '',
-        cabinetItemCode: '',
-        cabinetName: '',
-        responsiblePersonId: '',
-        status: '',
-        mediumNumber: '',
-        mediumName: '',
+        cabinetGroupId: null,
+        cabinetCellId:null,
+        securityLevel: null,
+        name: null,
+        number:null,
+        type: null,
+        cabinetItemCode: null,
+        cabinetName: null,
+        responsiblePersonId: null,
+        status: null,
       },
       dialogColumn: {
         pageNum: 1,
@@ -257,7 +280,9 @@ export default {
       },
       carrierOptions: [],
       secrecyLevel: [],
-      carrierStatus:[],
+      carrierStatus: [],
+      cabinetList: [],
+      cabinetItemList:[],
       seletUser:[],
       // 表单参数
       form: {},
@@ -270,8 +295,22 @@ export default {
     this.getList();
     this.getDictData()
     this.getlistUser()
+    this.listCabinet()
   },
   methods: {
+    listCabinet() {
+      listCabinet().then(response => {
+        this.cabinetList = response.rows;
+        console.log(this.cabinetList,'cabinetListcabinetList')
+      });
+    },
+    handleCabinetGroupChange(value) {
+      this.queryParams.cabinetCellId = ''
+      let row = this.cabinetList.find(item => item.id == value)
+      if (row.cabinetItemList) {
+        this.cabinetItemList = row.cabinetItemList;
+      }
+    },
     async getlistUser() {
       let req = await listUser()
       this.seletUser = req.rows

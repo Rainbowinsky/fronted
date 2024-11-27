@@ -95,7 +95,8 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column type="index" label="唯一标识"  width="85" align="center" />
       <el-table-column label="载体名称" align="center" prop="name" />
-      <el-table-column label="frid" align="center" prop="rfid" />
+      <el-table-column label="载体编号" align="center" prop="number" />
+      <el-table-column label="rfid" align="center" prop="rfid" />
       <el-table-column label="责任人" align="center" prop="responsiblePerson" />
       <el-table-column label="载体类型" align="center" prop="typeName" />
       <el-table-column label="保密级别" align="center" prop="securityLevelName" />
@@ -242,6 +243,7 @@
             type="date"
             value-format="yyyy-MM-dd"
             :disabled="disabled"
+            :picker-options="pickerOptions"
             placeholder="请选择">
           </el-date-picker>
         </el-form-item>
@@ -255,6 +257,7 @@
             value-format="yyyy-MM-dd"
             @change="produceTimeChange"
             :disabled="disabled"
+            :picker-options="pickerStartDate"
             placeholder="请选择">
           </el-date-picker>
         </el-form-item>
@@ -265,6 +268,7 @@
             value-format="yyyy-MM-dd"
             @change="produceEndTimeChange"
             :disabled="disabled"
+            :picker-options="pickerEndDate"
             placeholder="请选择">
           </el-date-picker>
         </el-form-item>
@@ -360,7 +364,7 @@
               :total="userPages.total"
               :page.sync="userPages.pageNum"
               :limit.sync="userPages.pageSize"
-              @pagination="getList"
+              @pagination="getuserList('curr')"
             />
           </el-col>
         </el-row>
@@ -438,8 +442,8 @@ export default {
         pageSize: 10,
         name: null,
         number: null,
-        status: null,
-        statusName: null,
+        rfid: null,
+        type:null,
         type: null,
       },
       disabled:false,
@@ -488,6 +492,13 @@ export default {
         pageSize: 10,
         total:0
       },
+      pickerOptions: {
+        disabledDate(time) {
+          return time.getTime() < new Date().getTime() - 86400000;
+        }
+      },
+      pickerStartDate: this.disabledStartDate(),
+      pickerEndDate: this.disabledEndDate(),
       columns: [
         { key: 0, label: `用户编号`, visible: true },
         { key: 1, label: `用户名称`, visible: true },
@@ -571,6 +582,32 @@ export default {
     this.getList();
   },
   methods: {
+    disabledStartDate() {
+      let that = this
+      return {
+        disabledDate(time) { 
+          // 年份
+          if (that.form.produceEndTime) {
+            return time.getTime() > new Date(that.form.produceEndTime).getTime() - 86400000;
+          } else {
+            return false
+          }
+        },
+      }
+    },
+    disabledEndDate() {
+      let that = this
+      return {
+        disabledDate(time) { 
+          // 年份
+          if (that.form.produceTime) {
+            return time.getTime() < new Date(that.form.produceTime).getTime();
+          } else {
+            return false
+          }
+        },
+      }
+    },
     // 查询字典
     async listData() {
       let res = await listData({ dictType: 'carrier_type' })
@@ -636,7 +673,6 @@ export default {
     async getlistDept() {
       let res = await listDept()
       if (res.code == 200) {
-        console.log(res, 'resres')
         this.deptOption = res.data || []
       }
     },
@@ -676,17 +712,24 @@ export default {
       this.getlistDept()
       this.cabinetList = await this.getSelectCarrCabinet()
       getCarrierInfo(id).then(response => {
-        this.form = response.data;
-        this.form.cabinetGroupIdList = [response.data.cabinetGroupId,response.data.cabinetCellId]
+        let form = response.data;
+        if (response.data.cabinetGroupId && response.data.cabinetCellId) {
+          form.cabinetGroupIdList = [response.data.cabinetGroupId,response.data.cabinetCellId]
+        } else {
+          form.cabinetGroupIdList = []
+        }
+        this.form = form;
         this.title = type === 'view'? '查看载体信息' : "修改载体信息";
         this.open = true;
         this.$nextTick(() => {
-          this.userList.forEach(item => {
-            let idx = response.data.scopeList.findIndex(e => e.userId == item.userId)
-            if (idx > -1) {
-              this.$refs.userTable.toggleRowSelection(item, true)
-            }
-          })
+          if (response.data.scopeList) {
+            this.userList.forEach(item => {
+              let idx = response.data.scopeList.findIndex(e => e.userId == item.userId)
+              if (idx > -1) {
+                this.$refs.userTable.toggleRowSelection(item, true)
+              }
+            })
+          }
         })
       });
     },
@@ -716,13 +759,22 @@ export default {
         this.userParams[key] = "";
       })
     },
-    getuserList() {
+    getuserList(type) {
       this.loading = true;
       let { pageNum, pageSize } = this.userPages;
       listUser({ ...this.userParams, pageSize, pageNum }).then(response => {
         this.userList = response.rows;
         this.userPages.total = response.total;
         this.loading = false;
+        if (type) {
+          if(!this.form.scopeList) return
+          this.userList.forEach(item => {
+            let idx = this.form.scopeList.findIndex(e => e.userId == item.userId)
+            if (idx > -1) {
+              this.$refs.userTable.toggleRowSelection(item, true)
+            }
+          })
+        }
       }
       );
     },
@@ -758,11 +810,14 @@ export default {
     },
     /** 提交按钮 */
     submitForm() {
+      console.log(this.form, 'formform')
+      if(!this.scopeUserList.length) return this.$message.warning('请选择知悉范围')
       this.$refs["form"].validate(valid => {
         if (valid) {
           let cabinetInfo = {}
           let list = this.cabinetList.filter(e => e.id == this.form.cabinetGroupIdList[0])
           if (list.length) {
+            this.form.cabinetGroupIdList.forEach(item=>{})
             let item = list[0].cabinetItemVoList.find(e=> e.id == this.form.cabinetGroupIdList[1])
             cabinetInfo.cabinetGroupId = list[0].id
             cabinetInfo.cabinetGroupName = list[0].cabinetName
@@ -777,24 +832,32 @@ export default {
           if (this.form.id != null) {
             let params = {
               ...this.form,
-              ...cabinetInfo,
+              ...cabinetInfo,   
               delScopeList: [],
               addScopeList: [],
             }
-            this.scopeUserList.forEach(item => {
-              let row = this.form.scopeList.find(e => e.userId !== item.userId)
-              if (row) {
+            if (this.form.scopeList) {
+              this.scopeUserList.forEach(item => {
+                row = this.form.scopeList.find(e => e.userId !== item.userId)
+                if (row) {
+                  params.addScopeList.push({
+                    userId: item.userId,
+                  })
+                }
+              })
+              this.form.scopeList.forEach(item => {
+                let row = this.scopeUserList.find(e => e.userId == item.userId)
+                if (!row) {
+                  params.delScopeList.push({id:item.id})
+                } 
+              })
+            } else {
+              this.scopeUserList.forEach(item => {
                 params.addScopeList.push({
-                  userId: item.userId,
+                  userId: item.userId
                 })
-              }
-            })
-            this.form.scopeList.forEach(item => {
-              let row = this.scopeUserList.find(e => e.userId == item.userId)
-              if (!row) {
-                params.delScopeList.push({id:item.id})
-              } 
-            })
+              })
+            }
             delete params.cabinetGroupIdList
             delete params.scopeList
             delete params.scopeUserList
@@ -881,8 +944,8 @@ export default {
     /** 导出按钮操作 */
     handleExport() {
       this.download('carrier/CarrierInfo/export', {
-        ...this.queryParams
-      }, `CarrierInfo_${new Date().getTime()}.xlsx`)
+        ...this.queryParams,carrierIds:this.ids
+      }, `载体信息_${new Date().getTime()}.xlsx`)
     },
   }
 };
