@@ -42,3 +42,12 @@ export function delCheckin(id) {
     method: 'delete'
   })
 }
+
+// 查询载体登记记录列表
+export function listCheckinRecords(query) {
+  return request({
+    url: '/carrier/checkin/records',
+    method: 'get',
+    params: query
+  })
+}

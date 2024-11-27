@@ -1,34 +1,21 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="110px">
-      <el-form-item label="载体名称" prop="code">
+      <el-form-item label="载体名称" prop="name">
         <el-input
-          v-model="queryParams.code"
+          v-model="queryParams.name"
           placeholder="请输入载体名称"
           clearable
         />
       </el-form-item>
-      <el-form-item label="申请人" prop="applicant">
+      <el-form-item label="申请人" prop="applicantName">
         <el-input
-          v-model="queryParams.applicant"
+          v-model="queryParams.applicantName"
           placeholder="请输入申请人"
           clearable
         />
       </el-form-item>
-      <el-form-item label="申请人" prop="responsiblePerson">
-        <el-select
-        filterable
-        placeholder="请选择申请人"
-        v-model="queryParams.responsiblePerson"
-        clearable>
-          <el-option 
-          v-for="item in seletUser"
-          :key="item.userId"
-          :label="item.userName"
-          :value="item.userId">
-          </el-option>
-        </el-select>
-      </el-form-item>
+      
       <el-form-item label="载体类型" prop="type">
         <el-select
         placeholder="请选择载体类型"
@@ -118,7 +105,7 @@
 </template>
 
 <script>
-import { listCheckin, getCheckin, delCheckin, addCheckin, updateCheckin } from "@/api/carrier/checkin";
+import { listCheckin, getCheckin, delCheckin, addCheckin, updateCheckin,listCheckinRecords } from "@/api/carrier/checkin";
 import { listData } from "@/api/system/dict/data";
 import { listUser } from "@/api/system/user";
 import { mapGetters } from "vuex";
@@ -146,11 +133,11 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        code: null,
+        name: null,
         applyNumber: null,
         applyTitle: null,
         purpose: null,
-        applicant: null,
+        applicantName: null,
         level: null,
         applyType: null,
         applyDate: null,
@@ -158,6 +145,8 @@ export default {
         processFlag: null,
         applicantDeptName: null,
         instanceId: null,
+        type: null,
+        securityLevel: null
       },
       carrierOptions: [],
       secrecyLevel:[],
@@ -193,7 +182,7 @@ export default {
     /** 查询载体登记申请列表 */
     getList() {
       this.loading = true;
-      listCheckin(this.queryParams).then(response => {
+      listCheckinRecords(this.queryParams).then(response => {
         this.checkinList = response.rows;
         this.total = response.total;
         this.loading = false;
