@@ -65,7 +65,7 @@
             <el-option 
             v-for="item in seletUser"
             :key="item.userId"
-            :label="item.userName"
+            :label="`${item.nickName} (${item.userName})`"
             :value="item.userId">
             </el-option>
           </el-select>
@@ -132,15 +132,15 @@
       <el-table-column label="单位名称" align="center" width="100" prop="companyName" />
       <el-table-column label="部门名称" align="center" width="100" prop="departmentName" />
       <el-table-column label="责任人" align="center" width="100" prop="responsiblePerson" />
-      <el-table-column label="载体名称" align="center" width="100" prop="mediumName" />
-      <el-table-column label="载体类型" align="center" width="100" prop="mediumTypeName" />
+      <el-table-column label="载体名称" align="center" width="100" prop="name" />
+      <el-table-column label="载体类型" align="center" width="100" prop="typeName" />
       <el-table-column label="载体序列号" align="center" width="100" prop="deviceSerialNumber" />
       <el-table-column label="载体密级" align="center" width="100" prop="securityLevelName" />
       <el-table-column label="户籍化编码" align="center" width="100" prop="encryptedRegistrationCode" />
       <el-table-column label="状态" align="center" width="100" prop="statusName" />
-      <el-table-column label="所属柜组" align="center" width="100" prop="cabinetName" />
+      <el-table-column label="所属柜组" align="center" width="100" prop="cabinetGroupName" />
       <el-table-column label="所属柜体" align="center" width="100" prop="cabinetItemCode" />
-      <el-table-column label="载体编号" align="center" width="100" prop="mediumNumber" />
+      <el-table-column label="载体编号" align="center" width="100" prop="number" />
       <el-table-column label="标签次数" align="center" width="100" prop="rfidCount" />
       <el-table-column label="备注" align="center" width="100"  prop="remark" />
       <el-table-column label="授权开始时间" align="center" width="110" prop="authorizationStartTime" />
@@ -169,14 +169,14 @@
     <el-dialog :title="title" :visible.sync="open" width="60%" append-to-body>
       <el-divider content-position="left">载体信息</el-divider>
       <el-descriptions class="margin-top" :column="4" border>
-        <el-descriptions-item label="载体类型">{{ form.mediumTypeName }}</el-descriptions-item>
-        <el-descriptions-item label="载体编码">{{ form.mediumNumber }}</el-descriptions-item>
-        <el-descriptions-item label="载体名称">{{ form.mediumName }}</el-descriptions-item>
+        <el-descriptions-item label="载体类型">{{ form.typeName }}</el-descriptions-item>
+        <el-descriptions-item label="载体编码">{{ form.number }}</el-descriptions-item>
+        <el-descriptions-item label="载体名称">{{ form.name }}</el-descriptions-item>
         <el-descriptions-item label="密级">{{ form.securityLevelName }}</el-descriptions-item>
-        <el-descriptions-item label="备注">{{ form.remark }}</el-descriptions-item>
         <el-descriptions-item label="所属部门">{{ form.departmentName }}</el-descriptions-item>
         <el-descriptions-item label="责任人">{{ form.responsiblePerson }}</el-descriptions-item>
         <el-descriptions-item label="RFID">{{ form.rfid }}</el-descriptions-item>
+        <el-descriptions-item label="备注">{{ form.remark }}</el-descriptions-item>
       </el-descriptions>
       <el-divider content-position="left">操作信息</el-divider>
       <el-table v-loading="loading" :data="dialogColumn.list">
@@ -211,8 +211,8 @@
 <script>
 import { listData } from "@/api/system/dict/data";
 import { listCarrierOperationLog, getCarrierOperationLog, delCarrierOperationLog, addCarrierOperationLog, updateCarrierOperationLog } from "@/api/carrier/CarrierOperationLog";
+import { listCarrierInfo, getCarrierInfo } from "@/api/carrier/CarrierInfo";
 import { listUser } from "@/api/system/user";
-
 
 export default {
   name: "CarrierOperationLog",
@@ -289,7 +289,7 @@ export default {
     /** 查询载体操作列表 */
     getList() {
       this.loading = true;
-      listCarrierOperationLog(this.queryParams).then(response => {
+      listCarrierInfo(this.queryParams).then(response => {
         this.CarrierOperationLogList = response.rows;
         this.total = response.total;
         this.loading = false;
@@ -326,16 +326,16 @@ export default {
       this.reset();
       const id = row.id || this.ids
       this.title = "操作记录";
-      getCarrierOperationLog(id).then(response => {
+      getCarrierInfo(id).then(response => {
         this.form = response.data;
         this.open = true;
         //this.title = "修改载体操作";
+        this.getdialoglistCarrier(id);
       });
-      this.getdialoglistCarrier();
     },
-    async getdialoglistCarrier() {
+    async getdialoglistCarrier(id) {
       let { pageNum, pageSize } = this.dialogColumn
-      let res = await listCarrierOperationLog({ id:this.form.id, pageNum, pageSize })
+      let res = await listCarrierOperationLog({ mediumId:id, pageNum, pageSize })
       if (res.code == 200) {
         this.dialogColumn.list = res.rows
         this.dialogColumn.total = res.total
