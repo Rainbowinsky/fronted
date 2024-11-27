@@ -148,7 +148,7 @@
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
-
+    <video v-if="videoShow" id="video" controls autoplay muted></video>
     <!-- 添加或修改摄像头信息对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="60%" append-to-body>
       <el-form class="class_form" ref="form" :model="form" :rules="rules" label-width="120px" :inline="true">
@@ -283,6 +283,8 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+      videoShow: false,
+      webRtcServer:null,
       disabled: false,
       carrCameraStatus: [],
       carrCameraType: [],
@@ -399,8 +401,6 @@ export default {
     this.deviceStatus = await this.getlistData('device_status')
     this.getList();
     this.getlistUser();
-    let aa = new WebRtcStreamer('', '');
-    console.log(aa,'webRtcServer.value = webRtcServer.value = ')
   },
   methods: {
     // 获取状态
@@ -482,12 +482,23 @@ export default {
     },
     /** 修改按钮操作 */
     async handlePlay(row) {
-      this.reset();
-      const id = row.id || this.ids;
-      await this.getlistLocation();
-      getCamera(id).then(response => {
-        
-      });
+      console.log(row, 'rowrowrow')
+      this.videoShow = true
+      this.$nextTick(() => {
+        console.log(process.env.VUE_APP_BASE_API,'process.env.VUE_APP_BASE_API')
+        let url = `http://1744ah8427.iask.in:25854`
+        // let url = ` rtsp://${row.username}:${row.password}@${row.ip + ':' + row.port}/ch1/main/av_stream`
+        console.log(url,'url')
+        this.webRtcServer = new WebRtcStreamer('video', 'http://10.168.2.182:8000');
+        this.webRtcServer.connect(
+          `rtsp://${row.username}:${row.password}@${row.ip + ':' + row.port}/ch1/main/av_stream`,
+          null,
+          "rtptransport=tcp&timeout=60",
+          null
+        );
+      })
+      // rtsp://admin:haikang123@39.100.138.242:8070/Streaming/Channels/201
+      // `rtsp://${row.username}:${row.password}@${row.ip + ':' + row.port}/ch1/main/av_stream`,
     },
     /** 修改按钮操作 */
     async handleUpdate(row) {

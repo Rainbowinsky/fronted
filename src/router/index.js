@@ -5,6 +5,8 @@ Vue.use(Router)
 
 /* Layout */
 import Layout from '@/layout'
+// import ParentView from '@/components/ParentView'
+import screen from '@/views/screen'
 
 /**
  * Note: 路由配置项
@@ -215,6 +217,20 @@ export const dynamicRoutes = [
         component: () => import('@/views/approves/destructionApprove/approve'),
         name: 'Approve',
         meta: { title: '载体出入审批', activeMenu: '/approves/destructionApprove' }
+      }
+    ]
+  },
+  {
+    path: '/screen',
+    component: screen,
+    hidden: false,
+    permissions: ['screen:screen:list'],
+    children: [
+      {
+        path: 'screen',
+        component: () => import('@/views/screen/index'),
+        name: 'Screen',
+        meta: { title: '数据大屏', activeMenu: '/screen/index' }
       }
     ]
   },
