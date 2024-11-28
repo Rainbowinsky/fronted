@@ -1,26 +1,12 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="申请单号" prop="inoutNumber">
+      <el-form-item label="申请单号" prop="destructionNumber">
         <el-input
-          v-model="queryParams.inoutNumber"
+          v-model="queryParams.destructionNumber"
           placeholder="请输入申请单号"
           clearable
         />
-      </el-form-item>
-      <el-form-item label="申请类型" prop="level">
-        <el-select
-        filterable
-        placeholder="请选择申请类型"
-        v-model="queryParams.level"
-        clearable>
-          <el-option 
-          v-for="item in levelOption"
-          :key="item.dictValue"
-          :label="item.dictLabel"
-          :value="item.dictValue">
-          </el-option>
-        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -249,6 +235,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        destructionNumber:'',
       },
       carrierOptions: [],
       levelOption:[],

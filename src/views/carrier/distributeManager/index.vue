@@ -1,12 +1,29 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="申请单号" prop="applyNumber">
+      <!-- <el-form-item label="申请单号" prop="applyNumber">
         <el-input
           v-model="queryParams.applyNumber"
           placeholder="请输入申请单号"
           clearable
         />
+      </el-form-item> -->
+      <el-form-item label="申请标题" prop="applyTitle">
+        <el-input
+          v-model="queryParams.applyTitle"
+          placeholder="请输入申请单号"
+          clearable
+        />
+      </el-form-item>
+      <el-form-item label="申请类型" prop="level">
+        <el-select v-model="queryParams.level" clearable placeholder="请选择申请类型">
+          <el-option 
+            v-for="item in levelOption"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue">
+          </el-option>
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -21,7 +38,7 @@
       <el-table-column label="申请类型" align="center" prop="levelName" />
       <el-table-column label="申请人" align="center" prop="applicantName" />
       <el-table-column label="经办人" align="center" prop="operators" />
-      <el-table-column label="预计申领日期" align="center" prop="distributeDate" width="180">
+      <el-table-column label="预计申请日期" align="center" prop="distributeDate" width="180">
       </el-table-column>
       <!-- <el-table-column label="单据状态" align="center" prop="state" /> -->
       <el-table-column label="状态" align="center" prop="stateName" >
@@ -60,7 +77,7 @@
         <el-descriptions-item label="申请单号">{{ form.applyNumber }}</el-descriptions-item>
         <el-descriptions-item label="申请标题">{{ form.applyTitle }}</el-descriptions-item>
         <el-descriptions-item label="用途">{{ form.purpose }}</el-descriptions-item>
-        <el-descriptions-item label="预计申领时间">{{ form.distributeDate }}</el-descriptions-item>
+        <el-descriptions-item label="预计申请时间">{{ form.distributeDate }}</el-descriptions-item>
         <el-descriptions-item label="预计归还时间">{{ form.actualDistributeDate }}</el-descriptions-item>
         <el-descriptions-item label="备注">{{ form.remark }}</el-descriptions-item>
       </el-descriptions>
@@ -134,8 +151,10 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        applyNumber:'',
+        level: '',
+        applyTitle:'',
       },
+      levelOption:[],
       statusOption: [],
       borrowCarrierStatus:[],
       // 表单参数
@@ -169,10 +188,7 @@ export default {
   },
   async created() {
     this.getList();
-    // 借阅状态
-    // this.statusOption = await this.getlistData('borrow_status')
-    // 借阅载体状态
-    // this.borrowCarrierStatus = await this.getlistData('borrow_carrier_status')
+    this.levelOption = await this.getlistData('distribute_level')
   },
   methods: {
     async getlistData(dictType) {

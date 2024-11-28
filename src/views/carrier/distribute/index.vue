@@ -1,24 +1,31 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px">
-      <el-form-item label="申请单号" prop="applyNumber">
+      <!-- <el-form-item label="申请单号" prop="applyNumber">
         <el-input
           v-model="queryParams.applyNumber"
           placeholder="请输入申请单号"
           clearable
           @keyup.enter.native="handleQuery"
         />
+      </el-form-item> -->
+      <el-form-item label="申请标题" prop="applyTitle">
+        <el-input
+          v-model="queryParams.applyTitle"
+          placeholder="请输入申请单号"
+          clearable
+        />
       </el-form-item>
-      <!-- <el-form-item label="申请类型" prop="type">
-        <el-select v-model="queryParams.type" placeholder="请选择申请类型">
+      <el-form-item label="申请类型" prop="level">
+        <el-select v-model="queryParams.level" clearable placeholder="请选择申请类型">
           <el-option 
-          v-for="item in []" 
-          :key="item.value" 
-          :label="item.label" 
-          :value="item.value">
+            v-for="item in levelOption"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue">
           </el-option>
         </el-select>
-      </el-form-item> -->
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -87,19 +94,6 @@
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <!-- <el-button
-            size="mini"
-            type="text"
-            @click="handleApprove(scope.row,'edit')"
-            v-if="userId !== scope.row.userId && flowApprove"
-            v-hasPermi="['carrier:checkin:edit']"
-          >审批</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            @click="handleApprove(scope.row,'view')"
-            v-else
-          >详情</el-button> -->
           <el-button
             size="mini"
             type="text"
@@ -109,7 +103,7 @@
           <el-button
             size="mini"
             type="text"
-            @click="handleApproveView(scope.row)"
+            @click="handleUpdate(scope.row,'view')"
           >详情</el-button>
         </template>
       </el-table-column>
@@ -137,7 +131,6 @@
         </el-form-item>
         <el-form-item label="申请类型" prop="level">
           <el-select
-          filterable
           placeholder="请选择申请类型"
           v-model="form.level"
           :disabled="disabled"
@@ -150,11 +143,12 @@
             </el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="预计申领时间" prop="distributeDate">
+        <el-form-item label="预计申请时间" prop="distributeDate">
           <el-date-picker clearable
             v-model="form.distributeDate"
             type="date"
             value-format="yyyy-MM-dd"
+            :picker-options="pickerStartDate"
             :disabled="disabled"
             placeholder="请选择">
           </el-date-picker>
@@ -164,6 +158,7 @@
             v-model="form.actualDistributeDate"
             type="date"
             value-format="yyyy-MM-dd"
+            :picker-options="pickerEndDate"
             :disabled="disabled"
             placeholder="请选择">
           </el-date-picker>
@@ -172,9 +167,9 @@
           <el-input style="width: 550px;" type="textarea" :rows="3" v-model="form.remark" :disabled="disabled" placeholder="请输入备注" />
         </el-form-item>
       </el-form>
-      <h2>借阅载体</h2>
+      <h2>分发载体</h2>
       <div v-if="!disabled">
-        <el-form class="class_form" :model="dialogForm" ref="queryForm" size="small" :inline="true" label-width="68px">
+        <el-form class="class_form" :model="dialogForm" ref="dialogForm" size="small" :inline="true" label-width="68px">
           <el-form-item label="载体编号" prop="number">
             <el-input v-model="dialogForm.number" placeholder="请输入载体编号"></el-input>
           </el-form-item>
@@ -328,15 +323,15 @@ export default {
       // 是否显示弹出层
       open: false,
       disabled: false,
-      levelOption: [
-        {dictLabel:'内部分发',dictValue:'1'},
-        {dictLabel:'外部分发',dictValue:'2'}
-      ],
+      levelOption: [],
+      pickerStartDate: this.disabledStartDate(),
+      pickerEndDate: this.disabledEndDate(),
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        applyNumber:'',
+        applyTitle: '',
+        level: '',
       },
       carrierOptions: [],
       secrecyLevel:[],
@@ -371,7 +366,7 @@ export default {
         //   { required: true, message: "是否允许进出不能为空", trigger: "blur" }
         // ],
         distributeDate: [
-          { required: true, message: "分发日期不能为空", trigger: "blur" }
+          { required: true, message: "申请日期不能为空", trigger: "blur" }
         ],
         actualDistributeDate: [
           { required: true, message: "归还日期不能为空", trigger: "blur" }
@@ -412,11 +407,38 @@ export default {
     this.carrierOptions = await this.getlistData('carrier_type')
     this.secrecyLevel = await this.getlistData('secrecy_level')
     this.statusOption = await this.getlistData('borrow_status')
+    this.levelOption = await this.getlistData('distribute_level')
   },
   methods: {
     async getlistData(dictType) {
       let res = await listData({ dictType })
       return res.rows
+    },
+    disabledStartDate() {
+      let that = this
+      return {
+        disabledDate(time) { 
+          // 年份
+          if (that.form.actualDistributeDate) {
+            return time.getTime() > new Date(that.form.actualDistributeDate).getTime();
+          } else {
+            return false
+          }
+        },
+      }
+    },
+    disabledEndDate() {
+      let that = this
+      return {
+        disabledDate(time) { 
+          // 年份
+          if (that.form.distributeDate) {
+            return time.getTime() < new Date(that.form.distributeDate).getTime() - 8.64e7;
+          } else {
+            return false
+          }
+        },
+      }
     },
     async getlistUser() {
       let req = await listUser()
@@ -455,6 +477,7 @@ export default {
       };
       this.disabled = false;
       this.resetForm("form");
+      this.resetForm("dialogForm");
     },
     /** 搜索按钮操作 */
     handleQuery() {
@@ -476,9 +499,7 @@ export default {
       this.getScopeCarrier()
     },
     resetCarrierQuery() {
-      Object.keys(this.dialogForm).forEach(key => {
-        this.dialogForm[key] = ''
-      })
+      this.resetForm("dialogForm");
     },
     async getOutDoors() {
       let res = await getOutDoors()
@@ -571,14 +592,6 @@ export default {
     },
     selectChange(value) {
       this.dialogForm.securityLevelName = this.secrecyLevel.find(item => item.dictValue == value).dictLabel
-    },
-    handleApproveView(row) {
-      this.$router.push({
-        path: '/distributeApprove/approve',
-        query: {
-          id: row.id,
-        }
-      })
     },
     /** 删除按钮操作 */
     handleDelete(row) {

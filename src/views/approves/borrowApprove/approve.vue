@@ -122,16 +122,11 @@ export default {
       }
     },
     handleBack(boole) {
-      if (!this.displayBtn) {
-        // 申请列表页
-        this.$router.push({ path: '/borrow/borrow' })
-      } else {
-        // 审批页
-        this.$router.push({
-          name: 'BorrowApprove',
-          params:{refresh:boole}
-        })
-      }
+      // 审批页
+      this.$router.push({
+        name: 'BorrowApprove',
+        params:{refresh:boole}
+      })
     },
     getFlowdetails(id) {
       this.loading = true;

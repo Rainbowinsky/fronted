@@ -74,7 +74,7 @@
       </el-descriptions>
       <div>
         <div class="dlog_title">
-          <h3>领用载体</h3>
+          <h3>归还载体</h3>
           <el-button type="primary" size="mini" @click="submitForm" v-if="!disabled" :disabled="!borrowDetails.length">批量归还</el-button>
         </div>
         <el-table v-loading="loading" ref="multipleTable" :data="borrowColumn" @selection-change="handleSelectionChange">

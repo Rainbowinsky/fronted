@@ -1,7 +1,14 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px">
-      <!-- <el-form-item label="申请类型" prop="level">
+      <el-form-item label="申请单号" prop="borrowNumber">
+        <el-input
+          v-model="queryParams.borrowNumber"
+          placeholder="请输入申请单号"
+          clearable
+        />
+      </el-form-item>
+      <el-form-item label="申请类型" prop="level">
         <el-select
         filterable
         placeholder="请选择申请类型"
@@ -15,8 +22,8 @@
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="借阅状态" prop="borrowStatus">
-        <el-select v-model="queryParams.borrowStatus" clearable placeholder="请选择借阅标题">
+      <el-form-item label="借阅状态" prop="state">
+        <el-select v-model="queryParams.state" clearable placeholder="请选择借阅状态">
           <el-option 
           v-for="item in statusOption" 
           :key="item.dictValue" 
@@ -24,13 +31,6 @@
           :value="item.dictValue">
           </el-option>
         </el-select>
-      </el-form-item> -->
-      <el-form-item label="申请单号" prop="borrowNumber">
-        <el-input
-          v-model="queryParams.borrowNumber"
-          placeholder="请输入申请单号"
-          clearable
-        />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -123,7 +123,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        borrowStatus: '',
+        state: '',
         borrowNumber: '',
         level:'',
       },

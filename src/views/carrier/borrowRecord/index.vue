@@ -11,19 +11,9 @@
           </el-option>
         </el-select>
       </el-form-item> -->
-      <el-form-item label="借阅状态" prop="state">
-        <el-select v-model="queryParams.state" placeholder="请选择借阅状态">
-          <el-option 
-          v-for="item in []" 
-          :key="item.value" 
-          :label="item.label" 
-          :value="item.value">
-          </el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="申请单号" prop="borrowId">
+      <el-form-item label="申请单号" prop="borrowNumber">
         <el-input
-          v-model="queryParams.borrowId"
+          v-model="queryParams.borrowNumber"
           placeholder="请输入申请单号"
           clearable
         />
@@ -148,8 +138,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pagesize: 10,
-        borrowId: '',
-        state:'',
+        borrowNumber: '',
       },
       // 表单参数
       form: {

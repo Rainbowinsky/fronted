@@ -9,13 +9,13 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <!-- <el-form-item label="申请类型" prop="type">
-        <el-select v-model="queryParams.type" placeholder="请选择申请类型">
+      <!-- <el-form-item label="申请类型" prop="level">
+        <el-select v-model="queryParams.level" clearable placeholder="请选择申请类型">
           <el-option 
-          v-for="item in []" 
-          :key="item.value" 
-          :label="item.label" 
-          :value="item.value">
+            v-for="item in levelOption"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue">
           </el-option>
         </el-select>
       </el-form-item> -->
@@ -27,7 +27,7 @@
     <el-table v-loading="loading" :data="distributeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <!-- <el-table-column label="编号" align="center" prop="code" /> -->
-      <!-- <el-table-column label="申请单号" align="center" prop="applyNumber" /> -->
+      <el-table-column label="申请单号" align="center" prop="applyNumber" />
       <el-table-column label="申请标题" align="center" prop="applyTitle" />
       <el-table-column label="申请用途" align="center" prop="purpose" />
       <el-table-column label="申请类型" align="center" prop="levelName" />
@@ -268,15 +268,13 @@ export default {
       // 是否显示弹出层
       open: false,
       disabled: false,
-      levelOption: [
-        {dictLabel:'内部分发',dictValue:'1'},
-        {dictLabel:'外部分发',dictValue:'2'}
-      ],
+      levelOption: [],
       // 查询参数
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        applyNumber:'',
+        applyNumber: '',
+        // level:'',
       },
       carrierOptions: [],
       secrecyLevel:[],
@@ -357,6 +355,7 @@ export default {
     this.carrierOptions = await this.getlistData('carrier_type')
     this.secrecyLevel = await this.getlistData('secrecy_level')
     this.statusOption = await this.getlistData('borrow_status')
+    this.levelOption = await this.getlistData('distribute_level')
   },
   methods: {
     async getlistData(dictType) {

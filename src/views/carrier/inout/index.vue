@@ -8,7 +8,14 @@
           clearable
         />
       </el-form-item>
-      <el-form-item label="申请类型" prop="level">
+      <el-form-item label="申请标题" prop="inoutTitle">
+        <el-input
+          v-model="queryParams.inoutTitle"
+          placeholder="请输入申请标题"
+          clearable
+        />
+      </el-form-item>
+      <!-- <el-form-item label="申请类型" prop="level">
         <el-select
         filterable
         placeholder="请选择申请类型"
@@ -21,7 +28,7 @@
           :value="item.dictValue">
           </el-option>
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -89,10 +96,9 @@
           <el-button
             size="mini"
             type="text"
-            @click="handleApproveView(scope.row)"
+            @click="handleUpdate(scope.row,'view')"
           >详情</el-button>
         </template>
-          <!-- @click="handleApprove(scope.row,'view')" -->
       </el-table-column>
     </el-table>
     <pagination
@@ -120,16 +126,18 @@
             v-model="form.inoutDate"
             type="date"
             value-format="yyyy-MM-dd"
+            :picker-options="pickerStartDate"
             :disabled="disabled"
             placeholder="请选择">
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="预计归还时间" prop="actualInoutDate">
+        <el-form-item label="预计归还时间" prop="returnDate">
           <el-date-picker clearable
-            v-model="form.actualInoutDate"
+            v-model="form.returnDate"
             type="date"
             value-format="yyyy-MM-dd"
             :disabled="disabled"
+            :picker-options="pickerEndDate"
             placeholder="请选择">
           </el-date-picker>
         </el-form-item>
@@ -149,7 +157,7 @@
       </el-form>
       <h2>外出载体</h2>
       <div v-if="!disabled">
-        <el-form class="class_form" :model="dialogForm" ref="queryForm" size="small" :inline="true" label-width="68px">
+        <el-form class="class_form" :model="dialogForm" ref="dialogForm" size="small" :inline="true" label-width="68px">
           <el-form-item label="载体编号" prop="number">
             <el-input v-model="dialogForm.number" placeholder="请输入载体编号"></el-input>
           </el-form-item>
@@ -283,8 +291,11 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        code:'',
+        inoutNumber: '',
+        inoutTitle:'',
       },
+      pickerStartDate: this.disabledStartDate(),
+      pickerEndDate: this.disabledEndDate(),
       carrierOptions: [],
       levelOption:[],
       secrecyLevel: [],
@@ -309,7 +320,7 @@ export default {
         inoutTitle:'',
         purpose:'',
         inoutDate:'',
-        actualInoutDate: '',
+        returnDate: '',
         inoutDetails:[],
         remark:'',
       },
@@ -324,7 +335,7 @@ export default {
         inoutDate: [
           { required: true, message: "预计带出时间不能为空", trigger: "blur" }
         ],
-        actualInoutDate: [
+        returnDate: [
           { required: true, message: "预计归还时间不能为空", trigger: "blur" }
         ],
         doorId: [
@@ -365,8 +376,35 @@ export default {
         this.loading = false;
       });
     },
+    disabledStartDate() {
+      let that = this
+      return {
+        disabledDate(time) { 
+          // 年份
+          if (that.form.returnDate) {
+            return time.getTime() > new Date(that.form.returnDate).getTime();
+          } else {
+            return false
+          }
+        },
+      }
+    },
+    disabledEndDate() {
+      let that = this
+      return {
+        disabledDate(time) { 
+          // 年份
+          if (that.form.inoutDate) {
+            return time.getTime() < new Date(that.form.inoutDate).getTime() - 8.64e7;
+          } else {
+            return false
+          }
+        },
+      }
+    },
     // 取消按钮
     cancel() {
+      this.resetCarrierQuery();
       this.open = false;
       this.reset();
     },
@@ -377,10 +415,11 @@ export default {
         inoutTitle:'',
         purpose:'',
         inoutDate:'',
-        actualInoutDate: '',
+        returnDate: '',
         inoutDetails:[],
         remark:'',
       };
+      this.disabled = false;
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -477,17 +516,7 @@ export default {
       this.getScopeCarrier()
     },
     resetCarrierQuery() {
-      Object.keys(this.dialogForm).forEach(key => {
-        this.dialogForm[key] = ''
-      })
-    },
-    handleApproveView(row) {
-      this.$router.push({
-        path: '/inoutApprove/approve',
-        query: {
-          id: row.id,
-        }
-      })
+      this.resetForm("dialogForm");
     },
     /** 删除按钮操作 */
     handleDelete(row) {

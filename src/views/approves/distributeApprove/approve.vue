@@ -1,7 +1,7 @@
 <template>
   <div class="app-container container">
     <div class="left-container">
-      <el-descriptions title="用户信息" :column="2" size="medium">
+      <el-descriptions title="分发信息" :column="2" size="medium">
         <el-descriptions-item label="申请单号">{{ form.applyNumber }}</el-descriptions-item>
         <el-descriptions-item label="申请标题">{{ form.applyTitle }}</el-descriptions-item>
         <el-descriptions-item label="用途">{{ form.purpose }}</el-descriptions-item>
@@ -116,16 +116,11 @@ export default {
       }
     },
     handleBack(boole) {
-      if (!this.displayBtn) {
-        // 申请列表页
-        this.$router.push({ path: '/distribute/distribute' })
-      } else {
-        // 审批页
-        this.$router.push({
-          name: 'DistributeApprove',
-          params:{refresh:boole}
-        })
-      }
+      // 审批页
+      this.$router.push({
+        name: 'DistributeApprove',
+        params:{refresh:boole}
+      })
     },
     getDistribute(id) {
       this.loading = true;

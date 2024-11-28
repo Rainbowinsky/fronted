@@ -6,7 +6,7 @@
         <el-descriptions-item label="申请标题">{{ form.inoutTitle }}</el-descriptions-item>
         <el-descriptions-item label="用途">{{ form.purpose }}</el-descriptions-item>
         <el-descriptions-item label="预计带出时间">{{ form.inoutDate }}</el-descriptions-item>
-        <el-descriptions-item label="预计归还时间">{{ form.actualInoutDate }}</el-descriptions-item>
+        <el-descriptions-item label="预计归还时间">{{ form.returnDate }}</el-descriptions-item>
         <el-descriptions-item label="备注">{{ form.remark }}</el-descriptions-item>
       </el-descriptions>
       <h4>出入载体</h4>
@@ -125,16 +125,11 @@ export default {
       })
     },
     handleBack(boole) {
-      if (!this.displayBtn) {
-        // 申请列表页
-        this.$router.push({ path: '/inout/inout' })
-      } else {
-        // 审批页
-        this.$router.push({
-          name: 'InoutApprove',
-          params:{refresh:boole}
-        })
-      }
+      // 审批页
+      this.$router.push({
+        name: 'InoutApprove',
+        params:{refresh:boole}
+      })
     },
     getInfo(id) {
       this.loading = true;

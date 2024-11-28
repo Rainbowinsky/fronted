@@ -8,7 +8,14 @@
           clearable
         />
       </el-form-item>
-      <el-form-item label="申请类型" prop="level">
+      <el-form-item label="申请标题" prop="inoutTitle">
+        <el-input
+          v-model="queryParams.inoutTitle"
+          placeholder="请输入申请标题"
+          clearable
+        />
+      </el-form-item>
+      <!-- <el-form-item label="申请类型" prop="level">
         <el-select
         filterable
         placeholder="请选择申请类型"
@@ -21,7 +28,7 @@
           :value="item.dictValue">
           </el-option>
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -29,7 +36,7 @@
     </el-form>
 
     <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
+      <!-- <el-col :span="1.5">
         <el-button
           type="warning"
           plain
@@ -38,7 +45,7 @@
           @click="handleExport"
           v-hasPermi="['carrier:inout:export']"
         >导出</el-button>
-      </el-col>
+      </el-col> -->
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -169,7 +176,8 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        code:'',
+        inoutNumber: '',
+        inoutTitle:'',
       },
       carrierOptions: [],
       levelOption:[],

@@ -116,16 +116,11 @@ export default {
       }
     },
     handleBack(boole) {
-      if (!this.displayBtn) {
-        // 申请列表页
-        this.$router.push({ path: '/destruction/destruction' })
-      } else {
-        // 审批页
-        this.$router.push({
-          name: 'DestructionApprove',
-          params:{refresh:boole}
-        })
-      }
+      // 审批页
+      this.$router.push({
+        name: 'DestructionApprove',
+        params:{refresh:boole}
+      })
     },
     getInfo(id) {
       this.loading = true;

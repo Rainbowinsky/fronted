@@ -21,7 +21,7 @@
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="业务名称" prop="bizName">
+      <el-form-item label="启用状态" prop="status">
         <el-select
         v-model="queryParams.status"
         clearable

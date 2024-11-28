@@ -147,16 +147,10 @@ export default {
       }
     },
     handleBack(boole) {
-      if (!this.displayBtn) {
-        // 申请列表页
-        this.$router.push({ path: '/carrier/CarrierInfo' })
-      } else {
-        // 审批页
-        this.$router.push({
-          name: 'CheckinApprove',
-          params:{refresh:boole}
-        })
-      }
+      this.$router.push({
+        name: 'CheckinApprove',
+        params:{refresh:boole}
+      })
     },
     getCheckin(id) {
       this.loading = true;

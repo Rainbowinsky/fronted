@@ -1,6 +1,13 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px">
+      <el-form-item label="申请单号" prop="borrowNumber">
+        <el-input
+          v-model="queryParams.borrowNumber"
+          placeholder="请输入申请单号"
+          clearable
+        />
+      </el-form-item>
       <el-form-item label="申请类型" prop="level">
         <el-select
         filterable
@@ -15,8 +22,8 @@
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="借阅状态" prop="borrowStatus">
-        <el-select v-model="queryParams.borrowStatus" clearable placeholder="请选择借阅标题">
+      <el-form-item label="借阅状态" prop="state">
+        <el-select v-model="queryParams.state" clearable placeholder="请选择借阅状态">
           <el-option 
           v-for="item in statusOption" 
           :key="item.dictValue" 
@@ -24,13 +31,6 @@
           :value="item.dictValue">
           </el-option>
         </el-select>
-      </el-form-item>
-      <el-form-item label="申请单号" prop="borrowNumber">
-        <el-input
-          v-model="queryParams.borrowNumber"
-          placeholder="请输入申请单号"
-          clearable
-        />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -126,10 +126,9 @@
           <el-button
             size="mini"
             type="text"
-            @click="handleApprove(scope.row)"
+            @click="handleUpdate(scope.row,'view')"
           >详情</el-button>
         </template>
-          <!-- @click="handleApprove(scope.row,'view')" -->
       </el-table-column>
     </el-table>
     
@@ -174,6 +173,7 @@
             type="date"
             value-format="yyyy-MM-dd"
             :disabled="disabled"
+            :picker-options="pickerStartDate"
             placeholder="请选择">
           </el-date-picker>
         </el-form-item>
@@ -182,6 +182,7 @@
             v-model="form.returnDate"
             type="date"
             value-format="yyyy-MM-dd"
+            :picker-options="pickerEndDate"
             :disabled="disabled"
             placeholder="请选择">
           </el-date-picker>
@@ -192,7 +193,7 @@
       </el-form>
       <h2>借阅载体</h2>
       <div v-if="!disabled">
-        <el-form class="class_form" :model="dialogForm" ref="queryForm" size="small" :inline="true" label-width="68px">
+        <el-form class="class_form" :model="dialogForm" ref="dialogForm" size="small" :inline="true" label-width="68px">
           <el-form-item label="载体编号" prop="number">
             <el-input v-model="dialogForm.number" placeholder="请输入载体编号"></el-input>
           </el-form-item>
@@ -296,7 +297,6 @@
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm" v-if="!disabled">提 交</el-button>
-        <!-- <el-button type="primary" @click="handleSave" v-if="!disabled">{{ draft=='0'? '修改草稿' : '保存草稿' }}</el-button> -->
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
@@ -337,7 +337,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        borrowStatus: '',
+        state: '',
         borrowNumber: '',
         level:'',
       },
@@ -385,6 +385,8 @@ export default {
           { required: true, message: "申请类型不能为空", trigger: "change" }
         ]
       },
+      pickerStartDate: this.disabledStartDate(),
+      pickerEndDate: this.disabledEndDate(),
       draft:null,
       seletUser: [],
       secrecyLevel:[],
@@ -435,6 +437,32 @@ export default {
       let res = await listData({ dictType })
       return res.rows
     },
+    disabledStartDate() {
+      let that = this
+      return {
+        disabledDate(time) { 
+          // 年份
+          if (that.form.returnDate) {
+            return time.getTime() > new Date(that.form.returnDate).getTime();
+          } else {
+            return false
+          }
+        },
+      }
+    },
+    disabledEndDate() {
+      let that = this
+      return {
+        disabledDate(time) { 
+          // 年份
+          if (that.form.borrowDate) {
+            return time.getTime() < new Date(that.form.borrowDate).getTime() - 8.64e7;
+          } else {
+            return false
+          }
+        },
+      }
+    },
     /** 查询借阅申请列表 */
     getList() {
       this.loading = true;
@@ -443,6 +471,9 @@ export default {
         this.total = response.total;
         this.loading = false;
       });
+    },
+    resetCarrierQuery() {
+      this.resetForm("dialogForm");
     },
     // 取消按钮
     cancel() {
@@ -468,6 +499,7 @@ export default {
       };
       this.disabled = false;
       this.resetForm("form");
+      
     },
     
     /** 搜索按钮操作 */
@@ -542,11 +574,6 @@ export default {
     },
     handleCarrierQuery() {
       this.getScopeCarrier()
-    },
-    resetCarrierQuery() {
-      Object.keys(this.dialogForm).forEach(key => {
-        this.dialogForm[key] = ''
-      })
     },
     async getScopeCarrier() {
       let { pageNum, pageSize } = this.carrier
@@ -640,14 +667,6 @@ export default {
         this.getList();
         this.$modal.msgSuccess("删除成功");
       }).catch(() => {});
-    },
-    handleApprove(row) {
-      this.$router.push({
-        path: '/borrowApprove/approve',
-        query: {
-          id: row.id,
-        }
-      })
     },
     /** 导出按钮操作 */
     handleExport() {

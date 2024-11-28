@@ -1,12 +1,29 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="申请单号" prop="applyNumber">
+      <!-- <el-form-item label="申请单号" prop="applyNumber">
         <el-input
           v-model="queryParams.applyNumber"
           placeholder="请输入申请单号"
           clearable
         />
+      </el-form-item> -->
+      <el-form-item label="申请标题" prop="applyTitle">
+        <el-input
+          v-model="queryParams.applyTitle"
+          placeholder="请输入申请单号"
+          clearable
+        />
+      </el-form-item>
+      <el-form-item label="申请类型" prop="level">
+        <el-select v-model="queryParams.level" clearable placeholder="请选择申请类型">
+          <el-option 
+            v-for="item in levelOption"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue">
+          </el-option>
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -61,7 +78,7 @@
       </el-descriptions>
       <div>
         <div class="dlog_title">
-          <h3>领用载体</h3>
+          <h3>分发载体</h3>
           <el-button type="primary" size="mini" @click="submitForm" v-if="!disabled" :disabled="!distributeDetailList.length">批量领用</el-button>
         </div>
         <el-table v-loading="loading" ref="multipleTable" :data="borrowColumn" @selection-change="handleSelectionChange">
@@ -130,8 +147,10 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        applyNumber:'',
+        applyTitle: '',
+        level:'',
       },
+      levelOption:[],
       statusOption: [],
       borrowCarrierStatus:[],
       // 表单参数
@@ -165,10 +184,7 @@ export default {
   },
   async created() {
     this.getList();
-    // 借阅状态
-    // this.statusOption = await this.getlistData('borrow_status')
-    // 借阅载体状态
-    // this.borrowCarrierStatus = await this.getlistData('borrow_carrier_status')
+    this.levelOption = await this.getlistData('distribute_level')
   },
   methods: {
     async getlistData(dictType) {

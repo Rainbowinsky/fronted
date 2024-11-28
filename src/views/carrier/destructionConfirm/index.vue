@@ -1,24 +1,28 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="申请单号" prop="inoutNumber">
+      <el-form-item label="申请单号" prop="destructionNumber">
         <el-input
-          v-model="queryParams.inoutNumber"
+          v-model="queryParams.destructionNumber"
           placeholder="请输入申请单号"
           clearable
         />
       </el-form-item>
-      <el-form-item label="申请类型" prop="level">
-        <el-select
-        filterable
-        placeholder="请选择申请类型"
-        v-model="queryParams.level"
-        clearable>
-          <el-option 
-          v-for="item in levelOption"
+      <el-form-item label="申请标题" prop="destructionTitle">
+        <el-input
+          v-model="queryParams.destructionTitle"
+          placeholder="请输入申请单号"
+          clearable
+        />
+      </el-form-item>
+      <el-form-item label="销毁方式" prop="level">
+        <el-select v-model="queryParams.level" clearable placeholder="请选择销毁方式">
+          <el-option
+          v-for="item in destructionWay"
           :key="item.dictValue"
           :label="item.dictLabel"
-          :value="item.dictValue">
+          :value="item.dictValue"
+          >
           </el-option>
         </el-select>
       </el-form-item>
@@ -28,7 +32,7 @@
       </el-form-item>
     </el-form>
     <el-table v-loading="loading" :data="inoutList">
-      <el-table-column type="selection" width="55" align="center" />
+      <!-- <el-table-column type="selection" width="55" align="center" /> -->
       <!-- <el-table-column label="编号" align="center" prop="number" /> -->
       <el-table-column label="申请单号" align="center" prop="destructionNumber" />
       <el-table-column label="申请标题" align="center" prop="destructionTitle" />
@@ -182,7 +186,9 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        code:'',
+        level: '',
+        destructionNumber: '',
+        destructionTitle:'',
       },
       carrierOptions: [],
       levelOption:[],
@@ -209,6 +215,7 @@ export default {
         destructionDetailList:[],
         remark:'',
       },
+      destructionWay:[],
       fileList:[],
       // 表单校验
       rules: {
@@ -255,6 +262,7 @@ export default {
     }
   },
   async created() {
+    this.destructionWay = await this.getlistData('destruction_way')
     this.getList();
     this.carrierOptions = await this.getlistData('carrier_type')
     this.secrecyLevel = await this.getlistData('secrecy_level')
