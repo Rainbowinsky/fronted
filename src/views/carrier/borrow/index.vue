@@ -141,7 +141,7 @@
     />
 
     <!-- 添加或修改借阅申请对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="60%" @close="cancel" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="60%" :before-close="cancel" append-to-body>
       <el-form id="printForm" ref="form" class="class_form" :model="form" :rules="rules" label-width="110px" :inline="true">
         <el-form-item label="申请单号" prop="borrowNumber">
           <el-input v-model="form.borrowNumber" :disabled="disabled" placeholder="请输入申请单号" />
@@ -229,11 +229,11 @@
           </el-form-item>
           <el-form-item>
             <el-button type="primary" icon="el-icon-search" size="mini" @click="handleCarrierQuery">搜索</el-button>
-            <el-button icon="el-icon-refresh" size="mini" @click="resetCarrierQuery">重置</el-button>
+            <el-button icon="el-icon-refresh" size="mini" @click="resetCarrierQuery(true)">重置</el-button>
           </el-form-item>
         </el-form>
         <el-row :gutter="20">
-          <el-table v-loading="loading" :data="carrier.list" ref="userTable" @select-all="selectAllCarrier" @select="selectCarrier">
+          <el-table v-loading="dataLoading" :data="carrier.list" ref="userTable" @select-all="selectAllCarrier" @select="selectCarrier">
             <el-table-column type="selection" width="55" align="center" />
             <el-table-column label="载体编号" align="center" prop="number" />
             <el-table-column label="载体名称" align="center" prop="name" />
@@ -315,6 +315,7 @@ export default {
     return {
       // 遮罩层
       loading: true,
+      dataLoading: true,
       // 选中数组
       ids: [],
       // 非单个禁用
@@ -472,12 +473,13 @@ export default {
         this.loading = false;
       });
     },
-    resetCarrierQuery() {
+    resetCarrierQuery(refresh) {
+      if(refresh) this.handleCarrierQuery()
       this.resetForm("dialogForm");
     },
     // 取消按钮
     cancel() {
-      this.resetCarrierQuery()
+      if(!this.disabled) this.resetCarrierQuery()
       this.draft = null;
       this.open = false;
       this.reset();
@@ -573,9 +575,11 @@ export default {
       })
     },
     handleCarrierQuery() {
+      this.carrier.pageNum = 1;
       this.getScopeCarrier()
     },
     async getScopeCarrier() {
+      this.dataLoading = true
       let { pageNum, pageSize } = this.carrier
       let res = await getScopeCarrier({pageNum, pageSize,...this.dialogForm})
       if (res.code == 200) {
@@ -587,6 +591,7 @@ export default {
           })
         }
       }
+      this.dataLoading = false
     },
     settoggleRowSelection() {
       this.form.borrowDetails.forEach(item => {

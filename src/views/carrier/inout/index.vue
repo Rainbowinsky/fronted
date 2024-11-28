@@ -110,7 +110,7 @@
     />
 
     <!-- 添加或修改载体出入申请对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="60%" @close="cancel" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="60%" :before-close="cancel" append-to-body>
       <el-form id="printForm" ref="form" class="class_form" :model="form" :rules="rules" label-width="110px" :inline="true">
         <el-form-item label="申请单号" prop="inoutNumber">
           <el-input v-model="form.inoutNumber" :disabled="disabled" placeholder="请输入申请单号" />
@@ -193,11 +193,11 @@
           </el-form-item>
           <el-form-item>
             <el-button type="primary" icon="el-icon-search" size="mini" @click="handleCarrierQuery">搜索</el-button>
-            <el-button icon="el-icon-refresh" size="mini" @click="resetCarrierQuery">重置</el-button>
+            <el-button icon="el-icon-refresh" size="mini" @click="resetCarrierQuery(true)">重置</el-button>
           </el-form-item>
         </el-form>
         <el-row :gutter="20">
-          <el-table v-loading="loading" :data="carrier.list" ref="userTable" >
+          <el-table v-loading="dataLoading" :data="carrier.list" ref="userTable" >
             <el-table-column label="载体编号" align="center" prop="number" />
             <el-table-column label="载体名称" align="center" prop="name" />
             <el-table-column label="责任人" align="center" prop="responsiblePerson" />
@@ -270,6 +270,7 @@ export default {
     return {
       // 遮罩层
       loading: true,
+      dataLoading:true,
       // 选中数组
       ids: [],
       // 非单个禁用
@@ -302,7 +303,12 @@ export default {
       statusOption:[],
       seletUser: [],
       outDoorsOption:[],
-      dialogForm: {},
+      dialogForm: {
+        number: '',
+        name: '',
+        type: '',
+        securityLevel:'',
+      },
       viewPage: {
         pageNum: 1,
         pageSize: 10,
@@ -404,7 +410,7 @@ export default {
     },
     // 取消按钮
     cancel() {
-      this.resetCarrierQuery();
+      if(!this.disabled) this.resetCarrierQuery();
       this.open = false;
       this.reset();
     },
@@ -494,12 +500,14 @@ export default {
     },
     
     async getScopeCarrier() {
+      this.dataLoading = true
       let { pageNum, pageSize } = this.carrier
       let res = await getScopeCarrier({pageNum, pageSize,...this.dialogForm,distributeStatus:'1,2'})
       if (res.code == 200) {
         this.carrier.list = res.rows
         this.carrier.total = res.total
       }
+      this.dataLoading = false
     },
     async getOutDoors() {
       let res = await getOutDoors()
@@ -513,9 +521,11 @@ export default {
       this.dialogForm.securityLevelName = this.secrecyLevel.find(item => item.dictValue == value).dictLabel
     },
     handleCarrierQuery() {
+      this.carrier.pageNum = 1
       this.getScopeCarrier()
     },
-    resetCarrierQuery() {
+    resetCarrierQuery(refresh) {
+      if(refresh) this.handleCarrierQuery()
       this.resetForm("dialogForm");
     },
     /** 删除按钮操作 */

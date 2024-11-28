@@ -917,17 +917,17 @@ export default {
       this.upload.isUploading = true;
     },
     beforeRemove(file, fileList) {
-      console.log(file)
       return this.$confirm(`确定移除 ${file.name}？`);
     },
     handleOnError(err, file, fileList) {
-      console.log(err,'err, file, fileListerr, file, fileList');
+      console.log(err);
     },
     // 文件上传成功处理
     handleFileSuccess(res, file, fileList) {
-      console.log(res,file,fileList,'responseresponse')
       if (res.code !== 200){
         this.$modal.msgError(res.msg);
+        this.$refs.upload.clearFiles();
+        this.upload.isUploading = false;
         this.upload.fileList = [];
       } else {
         this.upload.open = false;
