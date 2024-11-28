@@ -42,18 +42,6 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择状态" clearable>
-          <el-option
-            v-for="dict in dict.type.carrier_status"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
-        </el-select>
-      </el-form-item>
-      
-      
       <el-form-item label="设备名称" prop="name">
         <el-input
           v-model="queryParams.name"
@@ -101,7 +89,7 @@
           v-hasPermi="['carrier:InductionDoor:remove']"
         >删除</el-button>
       </el-col>
-      <el-col :span="1.5">
+      <!-- <el-col :span="1.5">
         <el-button
           type="warning"
           plain
@@ -110,26 +98,21 @@
           @click="handleExport"
           v-hasPermi="['carrier:InductionDoor:export']"
         >导出</el-button>
-      </el-col>
+      </el-col> -->
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="InductionDoorList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="设备名称" align="center" prop="name" />
       <el-table-column label="设备sn" align="center" prop="sn" />
-      <el-table-column label="所在区域" align="center" prop="location" />
+      <el-table-column label="关联摄像头" align="center" prop="cameraName" />
+      <!-- <el-table-column label="所在区域" align="center" prop="location" /> -->
       <el-table-column label="ip地址" align="center" prop="ip" />
       <el-table-column label="端口" align="center" prop="port" />
       <el-table-column label="品牌" align="center" prop="brand" />
       <el-table-column label="型号" align="center" prop="model" />
       <el-table-column label="通道号" align="center" prop="channel" />
-      <el-table-column label="状态" align="center" prop="status">
-        <template slot-scope="scope">
-          <dict-tag :options="dict.type.carrier_status" :value="scope.row.status"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="是否连接" align="center" prop="izLive" />
-      <el-table-column label="设备名称" align="center" prop="name" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -159,10 +142,24 @@
     />
 
     <!-- 添加或修改通道门对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+    <el-dialog :title="title" :visible.sync="open" width="55%" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px" :inline="true">
+        <el-form-item label="设备名称" prop="name">
+          <el-input v-model="form.name" placeholder="请输入设备名称" />
+        </el-form-item>
         <el-form-item label="设备sn" prop="sn">
           <el-input v-model="form.sn" placeholder="请输入设备sn" />
+        </el-form-item>
+        <el-form-item label="关联摄像头" prop="cameraId">
+          <el-select v-model="form.cameraId" @change="changeCamera" placeholder="请选择摄像头">
+              <el-option
+              v-for="item in cameraOption"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id"
+              >
+              </el-option>
+          </el-select>
         </el-form-item>
         <el-form-item label="ip地址" prop="ip">
           <el-input v-model="form.ip" placeholder="请输入ip地址" />
@@ -170,29 +167,14 @@
         <el-form-item label="端口" prop="port">
           <el-input v-model="form.port" placeholder="请输入端口" />
         </el-form-item>
+        <el-form-item label="通道号" prop="channel">
+          <el-input v-model="form.channel" placeholder="请输入通道号" />
+        </el-form-item>
         <el-form-item label="品牌" prop="brand">
           <el-input v-model="form.brand" placeholder="请输入品牌" />
         </el-form-item>
         <el-form-item label="型号" prop="model">
           <el-input v-model="form.model" placeholder="请输入型号" />
-        </el-form-item>
-        <el-form-item label="通道号" prop="channel">
-          <el-input v-model="form.channel" placeholder="请输入通道号" />
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-radio-group v-model="form.status">
-            <el-radio
-              v-for="dict in dict.type.carrier_status"
-              :key="dict.value"
-              :label="parseInt(dict.value)"
-            >{{dict.label}}</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="是否连接" prop="izLive">
-          <el-input v-model="form.izLive" placeholder="请输入是否连接" />
-        </el-form-item>
-        <el-form-item label="设备名称" prop="name">
-          <el-input v-model="form.name" placeholder="请输入设备名称" />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -205,10 +187,9 @@
 
 <script>
 import { listInductionDoor, getInductionDoor, delInductionDoor, addInductionDoor, updateInductionDoor } from "@/api/carrier/InductionDoor";
-
+import { listCamera } from "@/api/carrier/camera";
 export default {
   name: "InductionDoor",
-  dicts: ['carrier_status'],
   data() {
     return {
       // 遮罩层
@@ -229,6 +210,7 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+      cameraOption:[],
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -249,11 +231,37 @@ export default {
       form: {},
       // 表单校验
       rules: {
+        sn: [
+          { required: true, message: "sn不能为空", trigger: "blur" }
+        ],
+        ip: [
+          { required: true, message: "ip地址不能为空", trigger: "blur" }
+        ],
+        port: [
+          { required: true, message: "端口不能为空", trigger: "blur" }
+        ],
+        cameraId:[
+          { required: true, message: "关联摄像头不能为空", trigger: "change" }
+        ],
+        // brand:[
+        //   { required: true, message: "品牌不能为空", trigger: "blur" }
+        // ],
+        // model: [
+        //   { required: true, message: "型号不能为空", trigger: "blur" }
+        // ],
+        channel: [
+          { required: true, message: "通道号不能为空", trigger: "blur" }
+        ],
+        name: [
+          { required: true, message: "名称不能为空", trigger: "blur" }
+        ],
+        
       }
     };
   },
   created() {
     this.getList();
+    this.getListCamera();
   },
   methods: {
     /** 查询通道门列表 */
@@ -274,27 +282,13 @@ export default {
     reset() {
       this.form = {
         sn: null,
-        location: null,
-        locationId: null,
         ip: null,
         port: null,
+        cameraId: null,
         brand: null,
         model: null,
         channel: null,
-        status: null,
-        izLive: null,
-        izDelete: null,
         name: null,
-        createBy: null,
-        updateBy: null,
-        createTime: null,
-        updateTime: null,
-        remark: null,
-        distance: null,
-        light: null,
-        volume: null,
-        selfcheckcycle: null,
-        tenantId: null
       };
       this.resetForm("form");
     },
@@ -314,14 +308,21 @@ export default {
       this.single = selection.length!==1
       this.multiple = !selection.length
     },
+    getListCamera() {
+      listCamera().then(response => {
+        this.cameraOption = response.rows;
+      });
+    },
+    changeCamera(value) {
+      this.form.cameraName = this.cameraOption.find(item => item.id == value)?.name;
+    },
     /** 新增按钮操作 */
     handleAdd() {
-      this.reset();
       this.open = true;
       this.title = "添加通道门";
     },
     /** 修改按钮操作 */
-    handleUpdate(row) {
+    async handleUpdate(row) {
       this.reset();
       const id = row.id || this.ids
       getInductionDoor(id).then(response => {
@@ -353,7 +354,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除通道门编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除？').then(function() {
         return delInductionDoor(ids);
       }).then(() => {
         this.getList();
