@@ -502,8 +502,8 @@ export default {
       this.getScopeCarrier()
     },
     resetCarrierQuery(refresh) {
-      if(refresh) this.handleCarrierQuery()
       this.resetForm("dialogForm");
+      if(refresh) this.handleCarrierQuery()
     },
     async getOutDoors() {
       let res = await getOutDoors()

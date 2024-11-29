@@ -203,7 +203,7 @@
               />
               <div class="detp-tree">
                 <el-tree
-                  ref="userTree"
+                  ref="tree"
                   :data="depTreeOption"
                   :props="defaultProps"
                   show-checkbox
@@ -317,6 +317,14 @@ const numMap = {
 export default {
   name: "Template",
   data() {
+    let validatePass = (rule, value, callback) => {
+			let arr = this.$refs.tree.getCheckedKeys(); // 在此获取选中的树形数据
+			if (arr.length == 0 || !arr) {
+				callback(new Error("请选择人员范围"));
+			} else {
+				callback();
+			}
+		};
     return {
       processList: [],
       wayList:[
@@ -381,7 +389,7 @@ export default {
           { required: true, message: '请选择密级', trigger: 'change' }
         ],
         scopeList:[
-          { required: true, message: '请选择人员', trigger: 'change' }
+          { required: true, validator: validatePass, trigger: 'change' }
         ]
       },
       checkAll: false,

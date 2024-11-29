@@ -525,8 +525,8 @@ export default {
       this.getScopeCarrier()
     },
     resetCarrierQuery(refresh) {
-      if(refresh) this.handleCarrierQuery()
       this.resetForm("dialogForm");
+      if(refresh) this.handleCarrierQuery()
     },
     /** 删除按钮操作 */
     handleDelete(row) {

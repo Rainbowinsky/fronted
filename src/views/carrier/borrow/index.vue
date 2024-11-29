@@ -474,8 +474,8 @@ export default {
       });
     },
     resetCarrierQuery(refresh) {
-      if(refresh) this.handleCarrierQuery()
       this.resetForm("dialogForm");
+      if(refresh) this.handleCarrierQuery()
     },
     // 取消按钮
     cancel() {

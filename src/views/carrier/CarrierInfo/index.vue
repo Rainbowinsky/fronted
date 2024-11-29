@@ -133,7 +133,7 @@
     />
 
     <!-- 添加或修改载体信息对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="65%" @close="closeDialog" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="65%" :before-close="closeDialog" append-to-body>
       <el-form class="class_form" ref="form" :model="form" :rules="rules" label-width="140px" :inline="true">
         <el-form-item label="载体名称" prop="name">
           <el-input v-model="form.name" :disabled="disabled" placeholder="请输入载体名称" />
@@ -218,18 +218,39 @@
             </el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="sn码" prop="deviceSerialNumber">
-          <el-input v-model="form.deviceSerialNumber" :disabled="disabled" placeholder="请输入sn码" />
+        <el-form-item label="唯一码" prop="uniqueCode">
+          <el-input v-model="form.uniqueCode" :disabled="disabled" placeholder="请输入唯一码" />
+        </el-form-item>
+        <el-form-item label="设备序列号" prop="deviceSerialNumber">
+          <el-input v-model="form.deviceSerialNumber" :disabled="disabled" placeholder="请输入设备序列号" />
+        </el-form-item>
+        <el-form-item label="文号" prop="documentNumber">
+          <el-input v-model="form.documentNumber" :disabled="disabled" placeholder="请输入文号" />
+        </el-form-item>
+        <el-form-item label="部门" prop="departmentId">
+          <el-select
+          placeholder="请选择部门"
+          v-model="form.departmentId"
+          :disabled="disabled"
+          @change="departChange"
+          clearable>
+            <el-option 
+            v-for="item in departOptions"
+            :key="item.deptId"
+            :label="item.deptName"
+            :value="item.deptId">
+            </el-option>
+          </el-select>
         </el-form-item>
         <el-form-item label="生产单位" prop="companyName">
           <el-select
           placeholder="请选择生产单位"
           v-model="form.companyName"
           :disabled="disabled"
-          @change="deptChange"
+          @change="companyChange"
           clearable>
             <el-option 
-            v-for="item in deptOption"
+            v-for="item in companyOptions"
             :key="item.deptId"
             :label="item.deptName"
             :value="item.deptId">
@@ -309,7 +330,7 @@
           </el-col>
           <!--用户数据-->
           <el-col :span="20" :xs="24">
-            <el-form :model="userParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+            <el-form :model="userParams" ref="userForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
               <el-form-item label="用户名称" prop="userName">
                 <el-input
                   v-model="userParams.userName"
@@ -336,13 +357,12 @@
               </el-form-item>
               <el-form-item>
                 <el-button type="primary" icon="el-icon-search" size="mini" @click="deptQuery">搜索</el-button>
-                <el-button icon="el-icon-refresh" size="mini" @click="deptReset">重置</el-button>
+                <el-button icon="el-icon-refresh" size="mini" @click="deptReset('curr')">重置</el-button>
               </el-form-item>
             </el-form>
-            <el-table v-loading="loading" height="280" ref="userTable" :data="userList" 
-            
+            <el-table v-loading="loading" row-key="userId" height="280" ref="userTable" :data="userList" 
             @selection-change="selectionUserChange">
-              <el-table-column type="selection" :selectable="checkSelectable" width="50" align="center" />
+              <el-table-column :reserve-selection="true" type="selection" :selectable="checkSelectable" width="50" align="center" />
               <el-table-column label="用户编号" align="center" key="userId" prop="userId" v-if="columns[0].visible" />
               <el-table-column label="用户名称" align="center" key="userName" prop="userName" v-if="columns[1].visible" :show-overflow-tooltip="true" />
               <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName" v-if="columns[2].visible" :show-overflow-tooltip="true" />
@@ -450,7 +470,11 @@ export default {
       // 表单参数
       form: {
         cabinetGroupName: '',
-        deviceSerialNumber:'',
+        deviceSerialNumber: '',
+        documentNumber: '',
+        departmentId:'',
+        departmentName:'',
+        uniqueCode:'',
         name:'',
         number:'',
         rfid: '',
@@ -480,7 +504,8 @@ export default {
       seletUser:[],
       scopeUserList:[],
       cabinetList:[],
-      deptOption:[],
+      companyOptions: [],
+      departOptions:[],
       userParams: {
         userName: undefined,
         phonenumber: undefined,
@@ -555,6 +580,15 @@ export default {
         companyName:[
           { required: true, message: "生产单位不能为空", trigger: "chang" }
         ],
+        departmentId:[
+          { required: true, message: "部门不能为空", trigger: "chang" }
+        ],
+        documentNumber:[
+          { required: true, message: "文号不能为空", trigger: "blur" }
+        ],
+        uniqueCode:[
+          { required: true, message: "唯一码不能为空", trigger: "blur" }
+        ],
       },
       upload: {
         // 是否显示弹出层（用户导入）
@@ -624,6 +658,8 @@ export default {
     },
     // 取消按钮
     closeDialog() {
+      this.$refs.userTable.clearSelection()
+      this.deptReset()
       this.reset();
       this.open = false;
     },
@@ -656,6 +692,7 @@ export default {
       this.form.responsiblePerson = this.seletUser.find(e=>e.userId == value).nickName
     },
     selectionUserChange(row) {
+      console.log(row,'rowrow')
       this.scopeUserList = row
     },
     checkSelectable() {
@@ -673,7 +710,8 @@ export default {
     async getlistDept() {
       let res = await listDept()
       if (res.code == 200) {
-        this.deptOption = res.data || []
+        this.companyOptions = res.data.filter(e => e.parentId == '0')
+        this.departOptions = res.data.filter(e => e.parentId !== '0')
       }
     },
     async getlistUser() {
@@ -719,12 +757,13 @@ export default {
           form.cabinetGroupIdList = []
         }
         this.form = form;
+        this.scopeUserList = response.data.scopeList || []
         this.title = type === 'view'? '查看载体信息' : "修改载体信息";
         this.open = true;
         this.$nextTick(() => {
-          if (response.data.scopeList) {
+          if (this.scopeUserList.length) {
             this.userList.forEach(item => {
-              let idx = response.data.scopeList.findIndex(e => e.userId == item.userId)
+              let idx = this.scopeUserList.findIndex(e => e.userId == item.userId)
               if (idx > -1) {
                 this.$refs.userTable.toggleRowSelection(item, true)
               }
@@ -751,30 +790,29 @@ export default {
     },
     /** 搜索按钮操作 */
     deptQuery() {
-      this.userParams.pageNum = 1;
+      this.userPages.pageNum = 1;
       this.getuserList();
     },
-    deptReset() {
-      Object.keys(this.userParams).forEach(key => {
-        this.userParams[key] = "";
-      })
+    deptReset(refresh) {
+      this.resetForm("userForm")
+      if(refresh) this.deptQuery()
     },
-    getuserList(type) {
+    getuserList() {
       this.loading = true;
       let { pageNum, pageSize } = this.userPages;
       listUser({ ...this.userParams, pageSize, pageNum }).then(response => {
         this.userList = response.rows;
         this.userPages.total = response.total;
         this.loading = false;
-        if (type) {
-          if(!this.form.scopeList) return
-          this.userList.forEach(item => {
-            let idx = this.form.scopeList.findIndex(e => e.userId == item.userId)
-            if (idx > -1) {
-              this.$refs.userTable.toggleRowSelection(item, true)
-            }
-          })
-        }
+        // if (type && this.scopeUserList.length) {
+        //   console.log(this.scopeUserList,'this.scopeUserList=123=23')
+        //   this.userList.forEach(item => {
+        //     let idx = this.scopeUserList.findIndex(e => e.userId == item.userId)
+        //     if (idx > -1) {
+        //       this.$refs.userTable.toggleRowSelection(item, true)
+        //     }
+        //   })
+        // }
       }
       );
     },
@@ -784,11 +822,15 @@ export default {
     selectTypeChange(value) {
       this.form.typeName = this.carrierOptions.find(item => item.dictValue == value).dictLabel
     },
-    deptChange(value) {
-      let form = this.deptOption.find(item => item.deptName == value)
+    companyChange(value) {
+      let form = this.companyOptions.find(item => item.deptName == value)
       if (form) { 
         this.form.companyId = form.deptId
-        this.form.departmentId = form.deptId
+      }
+    },
+    departChange(value) {
+      let form = this.departOptions.find(item => item.parentId == value)
+      if (form) { 
         this.form.departmentName = form.deptName
       }
     },

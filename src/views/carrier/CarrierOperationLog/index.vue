@@ -89,9 +89,9 @@
         clearable>
           <el-option 
           v-for="item in cabinetItemList"
-          :key="item.number"
+          :key="item.id"
           :label="item.number"
-          :value="item.number">
+          :value="item.id">
           </el-option>
         </el-select>
       </el-form-item>
