@@ -94,7 +94,7 @@
         </el-form-item>
 
         <el-form-item label="">
-          <el-button type="primary" icon="el-icon-search" @click="getDoorList" size="mini">搜索</el-button>
+          <el-button type="primary" icon="el-icon-search" @click="getMediumList" size="mini">搜索</el-button>
           <el-button type="primary" icon="el-icon-sort" size="mini" @click="handerMediumReset">重置</el-button>
         </el-form-item>
       </el-form>
@@ -113,7 +113,7 @@
       </el-table>
 
       <pagination v-show="totalMedium > 0" :total="totalMedium" :page.sync="queryMediumParams.pageNum"
-                  :limit.sync="queryMediumParams.pageSize" @pagination="getDoorList"/>
+                  :limit.sync="queryMediumParams.pageSize" @pagination="getMediumList"/>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
