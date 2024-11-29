@@ -149,12 +149,12 @@ export default {
       queryDoorParams: {
         sn: '',
         name: '',
-        izDelete: false
+        izDelete: 0
       },
       queryMediumParams: {
         name: '',
         number: '',
-        izDelete: false
+        izDelete: 0
       },
       tableData: [],
       doorList: [],
@@ -297,6 +297,7 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
+        console.log("000000");
         delMediumAuthDoor(data).then(res => {
           if (res.code === 200) {
 
