@@ -14,7 +14,7 @@
         <div class="card">
           <div class="card-title">携带外出</div>
           <div class="echart-box">
-            <barChart :echartData="inOutData"/>
+            <barChart v-if="inOutData.length" :echartData="inOutData"/>
           </div>
         </div>
       </div>
@@ -110,7 +110,7 @@
       </div>
       <div class="right-shadow sidebar">
         <div class="right-tag">
-          <div class="tag">
+          <div class="tag" :style="{ background: alarmData.carrierNum>0? 'url('+backgroundImageUrl+') no-repeat 0/100% 100%'  : ''}">
             <div>
               <span>{{ alarmData.carrierNum }}</span>
               <span>载体告警</span>
@@ -142,14 +142,17 @@
 </template>
 <script>
 import { getStatisticsAlarm, getStatisticsBorrow, getStatisticsCarrier, getStatisticsCarrierType, getStatisticsDeviceType, getStatisticsDeviceTypeDateil, getStatisticsInOut } from "@/api/screen/index"
+import { postStatisticsBorrow } from "@/api/dataAnalysis/index"
 import lineChart from "./components/Linechart"
 import pieChart from "./components/Piecharts"
 import barChart from "./components/BarChart"
+import gj_red from "@/assets/images/gj_red.png"
 
 export default {
   name: 'Screen',
   data() {
     return {
+      backgroundImageUrl: require('@/assets/images/gj_red.png'),
       alarmData: {},
       borrowData: {},
       borrowList:[],
@@ -157,7 +160,7 @@ export default {
       carrierTypeData: [],
       deviceTypeData: {},
       deviceTypeDateilData: [],
-      inOutData: {},
+      inOutData: [],
       tdm: {},
       sxt: {},
       zwg: {},
@@ -178,6 +181,13 @@ export default {
     barChart,
   },
   methods: {
+    bgColors() {
+      if(this.alarmData.carrierNum < 1) return
+      let styles = {
+        'background': 'url(/assets/images/gj_red.png)'
+      }
+      return styles
+    },
     goBack() {
       this.$router.go(-1)
     },
@@ -188,11 +198,21 @@ export default {
       }
     },
     async getBorrow() {
-      let res = await getStatisticsBorrow()
+      let res = await postStatisticsBorrow({...this.getNextDate(),timeType:3})
       if (res.code == 200) {
-        this.borrowData = res.data
-        this.borrowList = res.data.mapList || []
+        this.borrowList = res.data || []
       }
+    },
+    getNextDate() {
+      // 获取当前时间
+      let currentDate = new Date();
+      // 获取前30天的日期
+      let pastDate = new Date();
+      pastDate.setDate(currentDate.getDate() - 7);
+      // 格式化日期为 YYYY-MM-DD 格式
+      let endTime = currentDate.toISOString().split('T')[0];
+      let startTime = pastDate.toISOString().split('T')[0];
+      return {startTime,endTime}
     },
     async getCarrier() {
       let res = await getStatisticsCarrier()
@@ -232,7 +252,7 @@ export default {
       }
     },
     async getInOut() {
-      let res = await getStatisticsInOut()
+      let res = await getStatisticsInOut({...this.getNextDate(),timeType:3})
       if (res.code == 200) {
         this.inOutData = res.data
       }

@@ -9,7 +9,12 @@ export default {
   props:['echartData'],
   data() {
     return {
-      chart: null
+      chart: null,
+      legend: [
+        '外出',
+        '归还',
+        '逾期',
+      ]
     }
   },
   mounted() {
@@ -27,7 +32,6 @@ export default {
   methods: {
     initChart() {
       this.chart = echarts.init(this.$el, 'macarons')
-
       this.chart.setOption({
         tooltip: {
           trigger: 'axis',
@@ -35,27 +39,54 @@ export default {
             type: 'shadow'
           }
         },
+        title: {
+          text: '近7天数据', // 主标题文本
+          left: '5%',
+          top: '3%', // 标题水平位置
+          textStyle: { // 主标题样式
+            color: '#aedefe',
+            fontSize: 16,
+          }
+        },
         grid: {
-          top: '10%',
-          left: '10%',
-          right: '10%',
-          bottom: '10%',
+          top: '20%',
+          left: '5%',
+          right: '5%',
+          bottom: '5%',
           containLabel: true
         },
+        legend: {
+          data: this.legend,
+          icon: 'rect',
+          top: '10%',
+          itemGap: 20,
+          itemWidth: 30,
+          itemHeight: 10,
+          textStyle: {
+            fontSize: 12,
+            color: "#fff",
+          },
+        },
+        toolbox: {
+          show: true,
+          top: '8%',
+          feature: {
+            magicType: {
+                type: ['line', 'bar']
+            },  //切换为折线图，切换为柱状图
+          }
+        },
         xAxis: {
-          show: false,
           axisLabel: {
-            formatter: '{value} 位',
             show: true
           },
-          splitLine: { show: false },
+          data: this.echartData.map(val=> val.times),
           axisLine: {
             show: true
           }
         },
         yAxis: {
-          type: 'category',
-          inverse: true, // 倒叙
+          type: 'value',
           axisLabel: {
             color: '#97cedf',
             fontWeight: 700,
@@ -69,32 +100,38 @@ export default {
           axisTick: {
             show: false // 刻度线
           },
-          data: ['携带外出', '逾期']
         },
-        series: [
-          {
-            name: '',
-            type: 'bar',
-            barWidth: 30,
-            showBackground: true,
-            barMaxWidth: 20,
-            barMinWidth: 5,
-            itemStyle: {
-              borderRadius: [10, 10, 10, 10],
-              color: (params) => {
-                var colors = ['#40afd0', '#e4c190'];
-                return colors[params.dataIndex];
-              },
-              borderWidth: 1,
-              borderColor: "black"
-            },
-            data: [this.echartData.borrowNum, this.echartData.overdueNum]
-          }
-        ]
+        series:this.setEchData()
       })
       window.addEventListener("resize", () => {
         this.chart.resize();
       });
+    },
+    setEchData() {
+      let colors =["#3eaaca", "#0840c4", "#e4c190"]
+      let data1 = this.echartData.map(e=> e.outNum)
+      let data2 = this.echartData.map(e => e.revertNum)
+      let data3 = this.echartData.map(e=> e.overdueNum)
+      let tempData = []
+      let data = [data1, data2, data3]
+      for (let i = 0; i < data.length; i++) {
+        tempData.push(
+        {
+          name: this.legend[i],
+          type: 'bar',
+          barWidth: 12,
+          showBackground: false,
+          barMinWidth: 5,
+          itemStyle: {
+            // borderRadius: [10, 10, 10, 10],
+            color: colors[i],
+            borderWidth: 1,
+            // borderColor: "black"
+          },
+          data: data[i]
+        })
+      }
+      return tempData
     }
   },
   beforeDestroy() {

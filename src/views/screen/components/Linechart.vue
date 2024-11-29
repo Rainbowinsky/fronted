@@ -21,6 +21,15 @@ export default {
       this.chart = echarts.init(this.$el, 'macarons')
       let seriesData = this.processingData()
       let WaterTrendOption = {
+        title: {
+          text: '近7天数据', // 主标题文本
+          left: '5%',
+          top: '3%', // 标题水平位置
+          textStyle: { // 主标题样式
+            color: '#aedefe',
+            fontSize: 16,
+          }
+        },
         tooltip: {
           trigger: 'axis',
           // formatter: (params) => {
@@ -28,18 +37,27 @@ export default {
           // }
         },
         grid: {
-          top: "15%",
+          top: "20%",
           left: "5%",
           right: "5%",
           bottom: '5%',
           containLabel: true
         },
+        toolbox: {
+          show: true,
+          top: '10%',
+          feature: {
+            magicType: {
+                type: ['line', 'bar']
+            },  //切换为折线图，切换为柱状图
+          }
+        },
         legend: {
           data: this.legend,
           icon: 'rect',
-          top: '5%',
+          top: '12%',
           itemGap: 20,
-          itemWidth: 45,
+          itemWidth: 30,
           itemHeight: 10,
           textStyle: {
             fontSize: 12,
@@ -49,19 +67,25 @@ export default {
         xAxis: {
           type: 'category',
           boundaryGap: false,
-          data: this.echartData.map(val=> val.hour),
+          data: this.echartData.map(val=> val.times),
           axisLine:{    
             show:false, //隐藏x轴线 
+          },
+          splitArea: {
+            show: true,
+            areaStyle: {
+              color:["rgba(15, 35, 58,0.8)","rgba(15, 30, 46,0.8)","rgba(15, 35, 58,0.8)",],
+            }
+          },
+          textStyle: {
+            color: "#CCD7E0", //X轴字体颜色
+            fontSize: 14,
           },
           axisLabel:{
             // formatter: (value) => {
             //   console.log(value,'value')
             //   return value.substring(value.indexOf('-') + 1,value.length) + '月'
             // },
-            textStyle: {
-              color: "#CCD7E0", //X轴字体颜色
-              fontSize: 14,
-            },
           }
         },
         yAxis: {
@@ -75,7 +99,10 @@ export default {
           // axisLabel: {
           //   show: false, // 不显示坐标轴上的文字
           // },
-           splitLine: {           //分割线
+          splitArea: {
+            show:false, // 不显示网格区域
+          },
+          splitLine: {           //分割线
             show: true,     //控制分割线是否显示
             lineStyle:{       //分割线的样式
               color: '#1d3950',
@@ -113,19 +140,17 @@ export default {
           smooth: true,
           symbol: 'none',
           itemStyle: {
-            normal: {
-              label : {
-                show: false, // 在折线拐点上显示数据
-                fontSize:14
-              },
-              color: colors[i], //改变折线点的颜色
-              lineStyle: {
-                color: colors[i], //改变折线颜色
-              },
-            },
+            color: colors[i], //改变折线点的颜色
+          },
+          label : {
+            show: false, // 在折线拐点上显示数据
+            fontSize:14
+          },
+          lineStyle: {
+            color: colors[i], //改变折线颜色
           },
           areaStyle: {
-              normal: {
+              // normal: {}
               color: new echarts.graphic.LinearGradient(
                 0,
                 0,
@@ -147,7 +172,6 @@ export default {
                 ],
                 false
               )
-            }
           },
         })
       }

@@ -88,7 +88,7 @@ export default {
             data: this.echartData,
             animationEasing: 'cubicInOut',
             animationDuration: 1200,
-            hoverAnimation: false,
+            // hoverAnimation: false,
             itemStyle: {
               borderRadius: 10,
               borderWidth: 2,

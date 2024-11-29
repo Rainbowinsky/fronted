@@ -10,7 +10,10 @@
         <el-descriptions-item label="存放柜子">{{ form.cabinetGroupName }}</el-descriptions-item>
         <el-descriptions-item label="载体类型">{{ form.typeName }}</el-descriptions-item>
         <el-descriptions-item label="当前持有者">{{ form.holderName }}</el-descriptions-item>
-        <el-descriptions-item label="sn码">{{ form.deviceSerialNumber }}</el-descriptions-item>
+        <el-descriptions-item label="唯一码">{{ form.uniqueCode }}</el-descriptions-item>
+        <el-descriptions-item label="设备序列号">{{ form.deviceSerialNumber }}</el-descriptions-item>
+        <el-descriptions-item label="文号">{{ form.documentNumber }}</el-descriptions-item>
+        <el-descriptions-item label="部门">{{ form.departmentName }}</el-descriptions-item>
         <el-descriptions-item label="生产单位">{{ form.companyName }}</el-descriptions-item>
         <el-descriptions-item label="保密期限(天)">{{ form.secrecyPeriod }}</el-descriptions-item>
         <el-descriptions-item label="使用寿命(天)">{{ form.usefulLife }}</el-descriptions-item>
