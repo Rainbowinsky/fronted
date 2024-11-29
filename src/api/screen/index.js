@@ -43,10 +43,13 @@ export function getStatisticsDeviceTypeDateil() {
   })
 }
 // 大屏统计_携带外出
-export function getStatisticsInOut() {
+export function getStatisticsInOut(data) {
   return request({
-    url: '/carrier/statistics/selectStatisticsInOut',
-    method: 'get'
+    url: '/carrier/statistics/selectDataStatisticsInOut',
+    method: 'post',
+    data,
   })
 }
+
+
 
