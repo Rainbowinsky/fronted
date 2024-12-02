@@ -141,7 +141,7 @@
         <el-form-item label="rfid编码" prop="rfid">
           <el-input v-model="form.rfid" :disabled="disabled" placeholder="请输入rfid编码" />
         </el-form-item>
-        <el-form-item label="载体编号" prop="number">
+        <el-form-item label="载体编号" prop="number" v-if="disabled">
           <el-input v-model="form.number" :disabled="disabled" placeholder="请输入载体编号" />
         </el-form-item>
         <el-form-item label="密级" prop="securityLevel">
@@ -715,7 +715,7 @@ export default {
       }
     },
     async getlistUser() {
-      let req = await listUser()
+      let req = await listUser({pageNum: 1, pageSize: 9999})
       this.seletUser = req.rows.map(e=>{
         return {
           ...e,
@@ -852,7 +852,6 @@ export default {
     },
     /** 提交按钮 */
     submitForm() {
-      console.log(this.form, 'formform')
       if(!this.scopeUserList.length) return this.$message.warning('请选择知悉范围')
       this.$refs["form"].validate(valid => {
         if (valid) {
@@ -880,7 +879,7 @@ export default {
             }
             if (this.form.scopeList) {
               this.scopeUserList.forEach(item => {
-                row = this.form.scopeList.find(e => e.userId !== item.userId)
+                let row = this.form.scopeList.find(e => e.userId !== item.userId)
                 if (row) {
                   params.addScopeList.push({
                     userId: item.userId,

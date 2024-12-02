@@ -36,12 +36,11 @@
       </el-form-item>
       <el-form-item label="创建时间" prop="createTime"></el-form-item>
         <el-date-picker
-          v-model="queryParams.date"
-          type="datetimerange"
+          v-model="queryParams.createTime"
+          type="datetime"
           range-separator="至"
           value-format="yyyy-MM-dd HH:mm:ss"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期">
+          placeholder="创建时间">
         </el-date-picker>
       <el-form-item style="margin-left: 12px;">
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -103,12 +102,15 @@
         <el-descriptions-item label="载体编号">{{ form.number }}</el-descriptions-item>
         <el-descriptions-item label="密级">{{ form.securityLevelName }}</el-descriptions-item>
         <el-descriptions-item label="负责人">{{ form.responsiblePerson }}</el-descriptions-item>
-        <el-descriptions-item label="存放柜子">{{ form.cabinetGroupIdList }}</el-descriptions-item>
+        <el-descriptions-item label="存放柜子">{{ form.cabinetGroupName }}</el-descriptions-item>
         <el-descriptions-item label="载体类型">{{ form.typeName }}</el-descriptions-item>
         <el-descriptions-item label="当前持有者">{{ form.holderName }}</el-descriptions-item>
         <el-descriptions-item label="sn码">{{ form.deviceSerialNumber }}</el-descriptions-item>
         <el-descriptions-item label="生产单位">{{ form.companyName }}</el-descriptions-item>
+        <el-descriptions-item label="保密期限截止日期">{{ form.secrecyEndTime }}</el-descriptions-item>
         <el-descriptions-item label="保密期限(天)">{{ form.secrecyPeriod }}</el-descriptions-item>
+        <el-descriptions-item label="载体产生时间">{{ form.produceTime }}</el-descriptions-item>
+        <el-descriptions-item label="使用寿命截至时间">{{ form.produceEndTime }}</el-descriptions-item>
         <el-descriptions-item label="使用寿命(天)">{{ form.usefulLife }}</el-descriptions-item>
       </el-descriptions>
       <h4>知悉范围</h4>
