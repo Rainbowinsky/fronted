@@ -9,10 +9,27 @@ export function listCarrierInfo(query) {
   })
 }
 
+// 查询载体信息列表
+export function getCheckinList(query) {
+  return request({
+    url: '/carrier/checkin/list',
+    method: 'get',
+    params: query
+  })
+}
+
 // 查询载体信息详细
 export function getCarrierInfo(id) {
   return request({
     url: '/carrier/CarrierInfo/' + id,
+    method: 'get'
+  })
+}
+
+// 查询载体信息录入详细
+export function getCarrierCheckin(id) {
+  return request({
+    url: '/carrier/checkin/' + id,
     method: 'get'
   })
 }

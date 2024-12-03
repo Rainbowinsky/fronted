@@ -504,7 +504,6 @@ export default {
     handleDeleteUser(item, idx) {
       item.userList.splice(idx, 1)
       if(item.userList.length < 2) item.status = ''
-
     },
     handleBtnClick(type, idx) {
       if (type == 'add') {
@@ -608,7 +607,7 @@ export default {
         this.title = "修改审批模板";
         this.$nextTick(()=>{
           form.scopeList.forEach(e => {
-            this.$refs.userTree.setChecked(e.userId,true,false);
+            this.$refs.tree.setChecked(e.userId,true,false);
           })
         })
       });

@@ -36,7 +36,7 @@ module.exports = {
       // detail: https://cli.vuejs.org/config/#devserver-proxy
       [process.env.VUE_APP_BASE_API]: {
         // target: `http://10.168.2.130:8182`,
-        target: `http://10.168.2.181:8182`, // 方
+        target: `http://10.168.2.182:8182`, // 方
         // target: `http://10.168.2.164:8182`, // 甘
         // target: `http://10.168.2.171:8182`, // 刘
         changeOrigin: true,

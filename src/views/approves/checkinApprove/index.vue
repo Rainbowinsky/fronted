@@ -48,6 +48,18 @@
           </el-option>
         </el-select>
       </el-form-item>
+      <el-form-item label="审批状态" prop="applyStatus">
+        <el-select
+        placeholder="请选择审批状态"
+        v-model="queryParams.applyStatus">
+          <el-option 
+          v-for="item in statusOptions"
+          :key="item.value"
+          :label="item.label"
+          :value="item.value">
+          </el-option>
+        </el-select>
+      </el-form-item>
       <el-form-item label="创建时间" prop="date"></el-form-item>
         <el-date-picker
           v-model="queryParams.date"
@@ -119,7 +131,7 @@
 </template>
 
 <script>
-import { listCheckin, getCheckin, delCheckin, addCheckin, updateCheckin } from "@/api/carrier/checkin";
+import { listCheckin,getSelectCarrCheckinFlowList, getCheckin, delCheckin, addCheckin, updateCheckin } from "@/api/carrier/checkin";
 import { listData } from "@/api/system/dict/data";
 import { listUser } from "@/api/system/user";
 import { mapGetters } from "vuex";
@@ -150,9 +162,14 @@ export default {
         type: null,
         name:null,
         responsiblePersonId: null,
-        securityLevel:null,
+        securityLevel: null,
+        applyStatus:0,
         date:[],
       },
+      statusOptions: [
+        { label: '审批中', value: 0 },
+        { label: '审批完成', value: 1 },
+      ],
       carrierOptions: [],
       secrecyLevel:[],
       seletUser:[],
@@ -197,7 +214,7 @@ export default {
         endTime: this.queryParams.date.length? this.queryParams.date[1] : '',
       }
       delete params.date
-      listCheckin(params).then(response => {
+      getSelectCarrCheckinFlowList(params).then(response => {
         this.checkinList = response.rows;
         this.total = response.total;
         this.loading = false;

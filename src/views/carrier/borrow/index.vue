@@ -424,6 +424,12 @@ export default {
       }
     }
   },
+  activated() {
+    let params = this.$route.params;
+    if (params.details) {
+      this.handleUpdate(params,'view')
+    }
+  },
   async created() {
     this.getList();
     // this.bizCodeOption = await this.getlistData('biz_code')

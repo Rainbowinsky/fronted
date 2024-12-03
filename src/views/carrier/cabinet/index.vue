@@ -332,7 +332,7 @@ export default {
         remark: null,
         createTime: null,
         createBy: null,
-        locationIds:null,
+        locationIds:[],
         locationId:null,
         updateTime: null,
         updateBy: null,
@@ -372,8 +372,8 @@ export default {
       const id = row.id || this.ids
       getCabinet(id).then(response => {
         response.data.connectStatus = response.data.connectStatus.toString()
+        response.data.locationIds = getParentsById(this.areaOptions, response.data.locationId,'id') || []
         this.form = response.data;
-        this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId,'id')
         this.open = true;
         this.title = "修改在位柜";
       });

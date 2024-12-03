@@ -357,7 +357,7 @@ export default {
     },
     async getScopeCarrier() {
       let { pageNum, pageSize } = this.carrier
-      let res = await getScopeCarrier({pageNum, pageSize,...this.dialogForm,distributeStatus:'1,2'})
+      let res = await getScopeCarrier({pageNum, pageSize,...this.dialogForm,distributeStatusList:['1','2']})
       if (res.code == 200) {
         this.carrier.list = res.rows
         this.carrier.total = res.total
