@@ -163,10 +163,10 @@
                     </div>
                   </template>
                 </el-table-column>
-                <el-table-column label="借用人" prop="applicant"></el-table-column>
+                <el-table-column label="借用人" prop="applicantNickName"></el-table-column>
                 <el-table-column label="操作">
                   <template slot-scope="{row}">
-                    <el-button type="text" size="small" style="padding: 0;">催还</el-button>
+                    <el-button type="text" size="small" style="padding: 0;" @click="handledNotice(row)">{{ row.status == '已逾期' ? '催还' : '提醒' }}</el-button>
                   </template>
                 </el-table-column>
                 <template v-slot:empty>
@@ -237,7 +237,7 @@
           <template slot-scope="{row}">
             <el-button type="text" v-if="dialogType==1" style="padding: 0;" @click="handleClick(row,'approve')">审批</el-button>
             <el-button type="text" v-if="dialogType==2" style="padding: 0;"  @click="handleClick(row,'details')">详情</el-button>
-            <el-button type="text" v-if="dialogType==4" style="padding: 0;">催还</el-button>
+            <el-button type="text" v-if="dialogType==4" style="padding: 0;" @click="handledNotice(row,'refresh')">{{ row.status == '已逾期' ? '催还' : '提醒' }}</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -257,8 +257,7 @@
 
 <script>
 import {
-  getExamineCount, getDeviceAlarmCount, getOtherOverdueAlarmCount, getOverdueAlarmCount, getExamineList, getoverdueAlarmList, getOtherOverdueAlarmList, getCarrierChart, getDeviceAlarmChart,
-  getCarrierAlarmCount, getApplicationList, getApplicationCount} from "@/api/home/index"
+  getExamineCount, getDeviceAlarmCount, getOtherOverdueAlarmCount, getOverdueAlarmCount, getExamineList, getoverdueAlarmList, getOtherOverdueAlarmList, getCarrierChart, getDeviceAlarmChart,getCarrierAlarmCount, getApplicationList, getApplicationCount,postNotice} from "@/api/home/index"
 import PeiEcharts from "../components/Echarts/PeiEcharts.vue";
 import BarChart from "../components/Echarts/BarChart.vue";
 export default {
@@ -404,6 +403,7 @@ export default {
           this.othersAlarmList = res.rows || []
           this.othersAlarmPages.total = res.total
         }
+        console.log(this.othersAlarmList,'他人借用催还')
       }
     },
     async getOverdueAlarmCount() {
@@ -531,10 +531,25 @@ export default {
         total:0,
       }
     },
+    // 催还
+    async handledNotice(row,type) {
+      let params = {
+        noticeTitle: row.status == '已逾期' ? '借用已逾期' : '借用即将逾期',
+        noticeType: 1,//通知
+        noticeContent: `${row.name}借用${row.status}`,
+        status: 0, // 正常
+        noticeBy:row.applicantName,
+      }
+      let res = await postNotice(params)
+      if (res.code == 200) {
+        this.$message.success(`${row.status == '已逾期' ? '已催还' : '已提醒'}`)
+        this.getOtherOverdueAlarmList(type)
+      }
+    },
     handleClick(row, type) {
       console.log(row, 'rwo')
       let routers = [
-        { name: '载体登记', path: '/checkinApprove/approve',rt:'CarrierInfo' },
+        { name: '载体登记', path: '/checkinApprove/approve',rt:'CarrierApply' },
         { name: '载体借阅', path: '/borrowApprove/approve',rt:'Borrow' },
         { name: '载体分发', path: '/distributeApprove/approve',rt:'Distribute' },
         { name: '载体出入', path: '/inoutApprove/approve',rt:'Inout' },

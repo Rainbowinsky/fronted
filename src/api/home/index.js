@@ -96,5 +96,14 @@ export function getDeviceAlarmChart() {
   })
 }
 
+// 催还提醒
+export function postNotice(data) {
+  return request({
+    url: '/system/notice',
+    method: 'post',
+    data
+  })
+}
+
 
 
