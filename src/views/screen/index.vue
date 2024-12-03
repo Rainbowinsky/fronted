@@ -116,7 +116,7 @@
               <span>载体告警</span>
             </div>
           </div>
-          <div class="tag">
+          <div class="tag" :style="{ background: alarmData.deviceNum>0? 'url('+backgroundImageUrl+') no-repeat 0/100% 100%'  : ''}">
             <div>
               <span>{{ alarmData.deviceNum }}</span>
               <span>设备告警</span>
