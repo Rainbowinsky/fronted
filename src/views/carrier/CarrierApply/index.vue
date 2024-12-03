@@ -433,12 +433,12 @@
 import { getToken } from "@/utils/auth";
 import { listData } from "@/api/system/dict/data";
 import { listUser, deptTreeSelect } from "@/api/system/user";
-import { listCarrierInfo,getCheckinList, getCarrierInfo, delCarrierInfo, addCarrierInfo, updateCarrierInfo,getSelectCarrCabinet } from "@/api/carrier/CarrierInfo";
+import { listCarrierInfo,getCheckinList, getCarrierInfo,getCarrierCheckin, delCarrierInfo, addCarrierInfo, updateCarrierInfo,getSelectCarrCabinet } from "@/api/carrier/CarrierInfo";
 import { listDept } from "@/api/system/dept";
 import { getDays } from "@/utils/index";
 
 export default {
-  name: "carrierApply",
+  name: "CarrierApply",
   dicts: ['sys_normal_disable', 'sys_user_sex'],
   data() {
     return {
@@ -678,12 +678,34 @@ export default {
     },
     // 表单重置
     reset() {
-      Object.keys(this.form).forEach(key => {
-        this.form[key] = "";
-      })
-      this.form.cabinetGroupIdList = [];
-      delete this.form.id;
+      this.form= {
+        cabinetGroupName: '',
+        deviceSerialNumber: '',
+        documentNumber: '',
+        departmentId:'',
+        departmentName:'',
+        uniqueCode:'',
+        name:'',
+        number:'',
+        rfid: '',
+        responsiblePerson:'',
+        responsiblePersonId:'',
+        secrecyPeriod: '',
+        securityLevel:'',
+        securityLevelName:'',
+        companyName:'',
+        type: '',
+        typeName:'',
+        usefulLife: '',
+        holderNameId: '',
+        holderName:'',
+        produceEndTime: '',
+        produceTime: '',
+        secrecyEndTime:'',
+        cabinetGroupIdList:[],
+      }
       this.resetForm("form");
+      console.log(this.form,'this.formform')
     },
     /** 搜索按钮操作 */
     handleQuery() {
@@ -739,7 +761,6 @@ export default {
     /** 新增按钮操作 */
     async handleAdd() {
       this.disabled = false;
-      this.reset();
       let res = await listData({ dictType: 'secrecy_level' })
       this.secrecyLevel = res.rows
       this.getlistUser()
@@ -762,7 +783,7 @@ export default {
       this.getlistUser()
       this.getlistDept()
       this.cabinetList = await this.getSelectCarrCabinet()
-      getCarrierInfo(id).then(response => {
+      getCarrierCheckin(id).then(response => {
         let form = response.data;
         if (response.data.cabinetGroupId && response.data.cabinetCellId) {
           form.cabinetGroupIdList = [response.data.cabinetGroupId,response.data.cabinetCellId]

@@ -108,8 +108,8 @@
             type="text"
             @click="handleUpdate(scope.row,'edit')"
             v-hasPermi="['carrier:CarrierInfo:edit']"
-          >修改</el-button>
-          <el-button
+          >修改</el-button> -->
+          <!-- <el-button
             size="mini"
             type="text"
             @click="handleDelete(scope.row)"
@@ -611,13 +611,6 @@ export default {
     // 根据名称筛选部门树
     deptName(val) {
       this.$refs.tree.filter(val);
-    }
-  },
-  activated() {
-    let params = this.$route.params;
-    console.log(params, 'parasparams')
-    if (params.details) {
-      this.handleUpdate(params,'view')
     }
   },
   created() {

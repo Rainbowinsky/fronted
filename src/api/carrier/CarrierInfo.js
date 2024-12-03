@@ -26,6 +26,14 @@ export function getCarrierInfo(id) {
   })
 }
 
+// 查询载体信息录入详细
+export function getCarrierCheckin(id) {
+  return request({
+    url: '/carrier/checkin/' + id,
+    method: 'get'
+  })
+}
+
 // 新增载体信息
 export function addCarrierInfo(data) {
   return request({
