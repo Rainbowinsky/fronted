@@ -36,7 +36,7 @@
     </el-form>
 
     <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
+      <!-- <el-col :span="1.5">
         <el-button
           type="primary"
           plain
@@ -45,8 +45,8 @@
           @click="handleAdd"
           v-hasPermi="['carrier:CarrierInfo:add']"
         >新增</el-button>
-      </el-col>
-      <el-col :span="1.5">
+      </el-col> -->
+      <!-- <el-col :span="1.5">
         <el-button
           type="success"
           plain
@@ -67,8 +67,8 @@
           @click="handleDelete"
           v-hasPermi="['carrier:CarrierInfo:remove']"
         >批量删除</el-button>
-      </el-col>
-      <el-col :span="1.5">
+      </el-col> -->
+      <!-- <el-col :span="1.5">
         <el-button
           type="warning"
           plain
@@ -77,7 +77,7 @@
           v-hasPermi="['carrier:CarrierInfo:import']"
           @click="handleImport"
           >导入</el-button>
-      </el-col>
+      </el-col> -->
       <el-col :span="1.5">
         <el-button
           type="warning"
@@ -103,7 +103,7 @@
       <el-table-column label="状态" align="center" prop="statusName" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
+          <!-- <el-button
             size="mini"
             type="text"
             @click="handleUpdate(scope.row,'edit')"
@@ -115,7 +115,7 @@
             @click="handleDelete(scope.row)"
             v-hasPermi="['carrier:CarrierInfo:remove']"
             v-if="scope.row.status ==1 || scope.row.status ==0"
-          >删除</el-button>
+          >删除</el-button> -->
           <el-button
             size="mini"
             type="text"
@@ -203,11 +203,12 @@
             </el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="当前持有者" prop="holderName">
+        <el-form-item label="当前持有者" prop="holderNameId">
           <el-select
           filterable
           placeholder="请选择持有者"
-          v-model="form.holderName"
+          v-model="form.holderNameId"
+          @change="holderNameChange"
           :disabled="disabled"
           clearable>
             <el-option 
@@ -487,7 +488,8 @@ export default {
         type: '',
         typeName:'',
         usefulLife: '',
-        holderName: '',
+        holderNameId: '',
+        holderName:'',
         produceEndTime: '',
         produceTime: '',
         secrecyEndTime:'',
@@ -574,7 +576,7 @@ export default {
         usefulLife:[
           { required: true, message: "使用寿命不能为空", trigger: "blur" }
         ],
-        holderName:[
+        holderNameId:[
           { required: true, message: "当前持有者不能为空", trigger: "chang" }
         ],
         companyName:[
@@ -609,6 +611,13 @@ export default {
     // 根据名称筛选部门树
     deptName(val) {
       this.$refs.tree.filter(val);
+    }
+  },
+  activated() {
+    let params = this.$route.params;
+    console.log(params, 'parasparams')
+    if (params.details) {
+      this.handleUpdate(params,'view')
     }
   },
   created() {
@@ -821,6 +830,9 @@ export default {
     },
     selectTypeChange(value) {
       this.form.typeName = this.carrierOptions.find(item => item.dictValue == value).dictLabel
+    },
+    holderNameChange(value) {
+      this.form.holderName = this.seletUser.find(e=>e.userId == value).nickName
     },
     companyChange(value) {
       let form = this.companyOptions.find(item => item.deptName == value)

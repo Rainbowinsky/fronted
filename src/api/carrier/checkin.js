@@ -17,6 +17,15 @@ export function getCheckin(id) {
   })
 }
 
+// 查询载体登记申请列表
+export function getSelectCarrCheckinFlowList(query) {
+  return request({
+    url: '/carrier/checkin/selectCarrCheckinFlowList',
+    method: 'get',
+    params: query
+  })
+}
+
 // 新增载体登记申请
 export function addCheckin(data) {
   return request({

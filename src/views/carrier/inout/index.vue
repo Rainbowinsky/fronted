@@ -362,6 +362,12 @@ export default {
       }
     }
   },
+  activated() {
+    let params = this.$route.params;
+    if (params.details) {
+      this.handleUpdate(params,'view')
+    }
+  },
   async created() {
     this.getList();
     this.carrierOptions = await this.getlistData('carrier_type')
@@ -502,7 +508,7 @@ export default {
     async getScopeCarrier() {
       this.dataLoading = true
       let { pageNum, pageSize } = this.carrier
-      let res = await getScopeCarrier({pageNum, pageSize,...this.dialogForm,distributeStatus:'1,2'})
+      let res = await getScopeCarrier({pageNum, pageSize,...this.dialogForm,distributeStatusList:['1','2']})
       if (res.code == 200) {
         this.carrier.list = res.rows
         this.carrier.total = res.total
