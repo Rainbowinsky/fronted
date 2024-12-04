@@ -14,7 +14,7 @@
         placeholder="请选择申请类型"
         v-model="queryParams.level"
         clearable>
-          <el-option 
+          <el-option
           v-for="item in levelOption"
           :key="item.dictValue"
           :label="item.dictLabel"
@@ -24,10 +24,10 @@
       </el-form-item>
       <el-form-item label="借阅状态" prop="state">
         <el-select v-model="queryParams.state" clearable placeholder="请选择借阅状态">
-          <el-option 
-          v-for="item in statusOption" 
-          :key="item.dictValue" 
-          :label="item.dictLabel" 
+          <el-option
+          v-for="item in statusOption"
+          :key="item.dictValue"
+          :label="item.dictLabel"
           :value="item.dictValue">
           </el-option>
         </el-select>
@@ -131,7 +131,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -159,7 +159,7 @@
           v-model="form.level"
           :disabled="disabled"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in levelOption"
             :key="item.dictValue"
             :label="item.dictLabel"
@@ -205,7 +205,7 @@
             placeholder="请选择载体类型"
             v-model="dialogForm.type"
             clearable>
-              <el-option 
+              <el-option
               v-for="item in carrierOptions"
               :key="item.dictValue"
               :label="item.dictLabel"
@@ -219,7 +219,7 @@
             v-model="dialogForm.securityLevel"
             @change="selectChange"
             clearable>
-              <el-option 
+              <el-option
               v-for="item in secrecyLevel"
               :key="item.dictValue"
               :label="item.dictLabel"
@@ -255,11 +255,11 @@
                 :disabled="disabled"
                 v-model="form.allowInout"
                 active-color="#13ce66"
-                :active-value="1"
-                :inactive-value="0">
+                :active-value=1
+                :inactive-value=0>
               </el-switch>
             </el-form-item>
-            <el-form-item label="外出通道门" v-if="form.allowInout == '1'" prop="doorId">
+            <el-form-item label="外出通道门" v-if="form.allowInout == 1" prop="doorId">
               <el-select v-model="form.doorId" :disabled="disabled" placeholder="请选择">
                   <el-option
                   v-for="item in outDoorsOption"
@@ -347,7 +347,7 @@ export default {
         borrowNumber:'',
         borrowTitle:'',
         // applicant:'',
-        allowInout: '',
+        allowInout: 0,
         borrowDate: '',
         purpose: '',
         level:'',
@@ -447,7 +447,7 @@ export default {
     disabledStartDate() {
       let that = this
       return {
-        disabledDate(time) { 
+        disabledDate(time) {
           // 年份
           if (that.form.returnDate) {
             return time.getTime() > new Date(that.form.returnDate).getTime();
@@ -460,7 +460,7 @@ export default {
     disabledEndDate() {
       let that = this
       return {
-        disabledDate(time) { 
+        disabledDate(time) {
           // 年份
           if (that.form.borrowDate) {
             return time.getTime() < new Date(that.form.borrowDate).getTime() - 8.64e7;
@@ -497,7 +497,7 @@ export default {
         borrowTitle:'',
         // applicant: '',
         applicantName:'',
-        allowInout: '',
+        allowInout: 0,
         borrowDate: '',
         purpose:'',
         returnDate: '',
@@ -507,9 +507,9 @@ export default {
       };
       this.disabled = false;
       this.resetForm("form");
-      
+
     },
-    
+
     /** 搜索按钮操作 */
     handleQuery() {
       this.queryParams.pageNum = 1;
@@ -538,7 +538,7 @@ export default {
       let res = await getOutDoors()
       this.outDoorsOption = res.rows || []
     },
-    
+
     /** 新增按钮操作 */
     handleAdd() {
       // this.getlistUser();
