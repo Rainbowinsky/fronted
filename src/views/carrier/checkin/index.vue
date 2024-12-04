@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="110px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="80px">
       <el-form-item label="载体名称" prop="name">
         <el-input
           v-model="queryParams.name"
@@ -33,6 +33,20 @@
           :value="item.dictValue">
           </el-option>
         </el-select>
+      </el-form-item>
+      <el-form-item label="申请人" prop="applicant">
+        <el-select
+          filterable
+          placeholder="请选择申请人"
+          v-model="queryParams.applicant"
+          clearable>
+            <el-option 
+            v-for="item in seletUser"
+            :key="item.userId"
+            :label="`${item.nickName} (${item.userName})`"
+            :value="item.userId">
+            </el-option>
+          </el-select>
       </el-form-item>
       <el-form-item label="创建时间" prop="createTime"></el-form-item>
         <el-date-picker
@@ -179,6 +193,7 @@ export default {
         applyTitle: null,
         purpose: null,
         level: null,
+        applicant:null,
         applyType: null,
         applyDate: null,
         state: null,
