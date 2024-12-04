@@ -92,17 +92,16 @@
     </el-row>
 
     <el-table v-loading="loading" :data="CarrierInfoList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
       <el-table-column type="index" label="唯一标识"  width="85" align="center" />
       <el-table-column label="载体名称" align="center" prop="name" />
       <el-table-column label="载体编号" align="center" prop="number" />
-      <el-table-column label="rfid" align="center" prop="rfid" />
+      <el-table-column label="rfid" align="center" prop="rfid" width="260"/>
       <el-table-column label="责任人" align="center" prop="responsiblePerson" />
       <el-table-column label="载体类型" align="center" prop="typeName" />
       <el-table-column label="保密级别" align="center" prop="securityLevelName" />
       <el-table-column label="状态" align="center" prop="applyStatus">
         <template slot-scope="{row}">
-          <div>{{ row.applyStatus == 0? '审批中' : '审批通过'  }}</div>
+          <div>{{ row.applyStatus == -1? '已撤销' : row.applyStatus == 0? '审批中' : row.applyStatus == null? '草稿' : '审批通过' }}</div>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -110,8 +109,22 @@
           <el-button
             size="mini"
             type="text"
+            v-if="scope.row.applyStatus==0"
+            @click="handleWithdraw(scope.row)"
+          >撤回</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            v-if="scope.row.applyStatus==-1"
+            @click="handleUpdate(scope.row,'onceMore')"
+          >再次提交</el-button>
+          <!-- v-hasPermi="['carrier:CarrierInfo:edit']" -->
+          <el-button
+            size="mini"
+            type="text"
             @click="handleUpdate(scope.row,'edit')"
             v-hasPermi="['carrier:CarrierInfo:edit']"
+            v-if="scope.row.applyStatus==null"
           >修改</el-button>
           <!-- <el-button
             size="mini"
@@ -433,7 +446,7 @@
 import { getToken } from "@/utils/auth";
 import { listData } from "@/api/system/dict/data";
 import { listUser, deptTreeSelect } from "@/api/system/user";
-import { listCarrierInfo,getCheckinList, getCarrierInfo,getCarrierCheckin, delCarrierInfo, addCarrierInfo, updateCarrierInfo,getSelectCarrCabinet } from "@/api/carrier/CarrierInfo";
+import { listCarrierInfo,getCheckinList, getCarrierInfo,getCarrierCheckin,postExamineWithdraw, delCarrierInfo, addCarrierInfo, updateCarrierInfo,getSelectCarrCabinet } from "@/api/carrier/CarrierInfo";
 import { listDept } from "@/api/system/dept";
 import { getDays } from "@/utils/index";
 
@@ -627,6 +640,7 @@ export default {
   created() {
     this.listData()
     this.getList();
+    this.getuserList()
   },
   methods: {
     disabledStartDate() {
@@ -767,9 +781,23 @@ export default {
       this.cabinetList = await this.getSelectCarrCabinet()
       this.getlistDept()
       this.getDeptTree()
-      this.getuserList()
       this.open = true;
       this.title = "添加载体信息";
+    },
+    handleWithdraw(row) {
+      this.$modal.confirm('是否确认撤回').then(async ()=> {
+        let params = {
+          approvalStatus: '-1', //撤回
+          businessId: row.id,
+          carrierId: row.carrierId,
+          instanceId:row.instanceId,
+        }
+        let res = await postExamineWithdraw(params)
+        if (res.code == 200) {
+          this.$message.success('撤回成功')
+          this.getList()
+        }
+      })
     },
     /** 修改按钮操作 */
     async handleUpdate(row, type) {
@@ -777,7 +805,7 @@ export default {
       this.reset();
       const id = row.id || this.ids
       this.getDeptTree()
-      this.getuserList()
+      this.getuserList(9999)
       let res = await listData({ dictType: 'secrecy_level' })
       this.secrecyLevel = res.rows
       this.getlistUser()
@@ -790,14 +818,15 @@ export default {
         } else {
           form.cabinetGroupIdList = []
         }
+        if(type == 'onceMore') delete form.id
         this.form = form;
-        this.scopeUserList = response.data.scopeList || []
+        let scopeUserList = response.data.scopeList || []
         this.title = type === 'view'? '查看载体信息' : "修改载体信息";
         this.open = true;
         this.$nextTick(() => {
-          if (this.scopeUserList.length) {
+          if (scopeUserList.length) {
             this.userList.forEach(item => {
-              let idx = this.scopeUserList.findIndex(e => e.userId == item.userId)
+              let idx = scopeUserList.findIndex(e => e.userId == item.userId)
               if (idx > -1) {
                 this.$refs.userTable.toggleRowSelection(item, true)
               }
@@ -831,10 +860,10 @@ export default {
       this.resetForm("userForm")
       if(refresh) this.deptQuery()
     },
-    getuserList() {
+    getuserList(sizeNum) {
       this.loading = true;
       let { pageNum, pageSize } = this.userPages;
-      listUser({ ...this.userParams, pageSize, pageNum }).then(response => {
+      listUser({ ...this.userParams, pageSize:sizeNum? sizeNum : pageSize, pageNum }).then(response => {
         this.userList = response.rows;
         this.userPages.total = response.total;
         this.loading = false;
@@ -914,28 +943,29 @@ export default {
               delScopeList: [],
               addScopeList: [],
             }
-            if (this.form.scopeList) {
-              this.scopeUserList.forEach(item => {
-                let row = this.form.scopeList.find(e => e.userId !== item.userId)
-                if (row) {
-                  params.addScopeList.push({
-                    userId: item.userId,
-                  })
-                }
+            this.scopeUserList.forEach(item => {
+              params.addScopeList.push({
+                userId: item.userId
               })
-              this.form.scopeList.forEach(item => {
-                let row = this.scopeUserList.find(e => e.userId == item.userId)
-                if (!row) {
-                  params.delScopeList.push({id:item.id})
-                } 
-              })
-            } else {
-              this.scopeUserList.forEach(item => {
-                params.addScopeList.push({
-                  userId: item.userId
-                })
-              })
-            }
+            })
+            // if (this.form.scopeList) {
+            //   this.scopeUserList.forEach(item => {
+            //     let row = this.form.scopeList.find(e => e.userId !== item.userId)
+            //     if (row) {
+            //       params.addScopeList.push({
+            //         userId: item.userId,
+            //       })
+            //     }
+            //   })
+            //   this.form.scopeList.forEach(item => {
+            //     let row = this.scopeUserList.find(e => e.userId == item.userId)
+            //     if (!row) {
+            //       params.delScopeList.push({id:item.id})
+            //     } 
+            //   })
+            // } else {
+              
+            // }
             delete params.cabinetGroupIdList
             delete params.scopeList
             delete params.scopeUserList

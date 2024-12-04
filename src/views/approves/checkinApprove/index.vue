@@ -22,7 +22,7 @@
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="载体类型" prop=" ">
+      <el-form-item label="载体类型" prop="type">
         <el-select
         placeholder="请选择载体类型"
         v-model="queryParams.type"
@@ -96,7 +96,7 @@
       <!-- <el-table-column label="审批人" align="center" prop="responsiblePerson" /> -->
       <el-table-column label="载体类型" align="center" prop="typeName" />
       <el-table-column label="保密级别" align="center" prop="securityLevelName" />
-      <el-table-column label="状态" align="center" prop="processFlag">
+      <el-table-column label="状态" align="center" prop="applyStatus">
         <template slot-scope="{row}">
           <div style="color: #07c854;"> {{ row.applyStatus==0? '审批中' : '审批完成' }}</div>
         </template>
