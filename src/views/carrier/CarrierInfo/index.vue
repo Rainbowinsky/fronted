@@ -15,13 +15,13 @@
           clearable
         />
       </el-form-item>
-      
+
       <el-form-item label="载体类型" prop="type">
         <el-select
         placeholder="请选择载体类型"
         v-model="queryParams.type"
         clearable>
-          <el-option 
+          <el-option
           v-for="item in carrierOptions"
           :key="item.dictValue"
           :label="item.dictLabel"
@@ -88,7 +88,11 @@
           v-hasPermi="['carrier:CarrierInfo:export']"
         >导出</el-button>
       </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      <el-col :span="1.5">
+        <el-button type="primary" plain size="mini" @click="help = true">户籍化编码登记程序下载说明</el-button>
+      </el-col>
+      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList">
+      </right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="CarrierInfoList" @selection-change="handleSelectionChange">
@@ -151,7 +155,7 @@
           @change="selectChange"
           :disabled="disabled"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in secrecyLevel"
             :key="item.dictValue"
             :label="item.dictLabel"
@@ -167,7 +171,7 @@
           @change="selectUserChange"
           :disabled="disabled"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in seletUser"
             :key="item.userId"
             :label="item.copyUserName"
@@ -195,7 +199,7 @@
           @change="selectTypeChange"
           :disabled="disabled"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in carrierOptions"
             :key="item.dictValue"
             :label="item.dictLabel"
@@ -211,7 +215,7 @@
           @change="holderNameChange"
           :disabled="disabled"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in seletUser"
             :key="item.userId"
             :label="item.copyUserName"
@@ -235,7 +239,7 @@
           :disabled="disabled"
           @change="departChange"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in departOptions"
             :key="item.deptId"
             :label="item.deptName"
@@ -250,7 +254,7 @@
           :disabled="disabled"
           @change="companyChange"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in companyOptions"
             :key="item.deptId"
             :label="item.deptName"
@@ -361,7 +365,7 @@
                 <el-button icon="el-icon-refresh" size="mini" @click="deptReset('curr')">重置</el-button>
               </el-form-item>
             </el-form>
-            <el-table v-loading="loading" row-key="userId" height="280" ref="userTable" :data="userList" 
+            <el-table v-loading="loading" row-key="userId" height="280" ref="userTable" :data="userList"
             @selection-change="selectionUserChange">
               <el-table-column :reserve-selection="true" type="selection" :selectable="checkSelectable" width="50" align="center" />
               <el-table-column label="用户编号" align="center" key="userId" prop="userId" v-if="columns[0].visible" />
@@ -422,6 +426,44 @@
         <el-button @click="upload.open = false">取 消</el-button>
       </div>
     </el-dialog>
+    <!-- 发卡器 说明 -->
+    <el-dialog
+      :close-on-click-modal="false"
+      title="RFID登记程序下载说明"
+      :visible.sync="help"
+      width="50%"
+      append-to-body
+    >
+      <ul style="height: 60vh; overflow-y: auto; padding-right: 20px">
+        <li v-for="(item, index) in helpList" :key="index">
+          <p>
+            点击
+            <el-link
+              :underline="false"
+              style="margin-bottom: 3px"
+              type="primary"
+              v-show="item.btnTitle"
+            >{{ item.btnTitle }}
+            </el-link
+            >
+            按钮,
+            {{ item.title }}
+          </p>
+          <el-image
+            class="helpImage"
+            :src="item.imgUrl"
+            :preview-src-list="[item.imgUrl]"
+          >
+          </el-image>
+          <!-- <img class="helpImage"  alt="" /> -->
+          <el-divider></el-divider>
+        </li>
+      </ul>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="download">下载程序zip包</el-button>
+        <el-button @click="help = false">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -438,6 +480,24 @@ export default {
   dicts: ['sys_normal_disable', 'sys_user_sex'],
   data() {
     return {
+      help: false,
+      helpList: [
+        {
+          btnTitle: "点击下载按钮",
+          title: "下载程序包",
+          imgUrl: require("@/assets/images/help/downloadRFID/xz.png"),
+        },
+        {
+          btnTitle: "",
+          title: "解压zip文件并进入到client文件，双击.exe文件运行程序",
+          imgUrl: require("@/assets/images/help/downloadRFID/jr.png"),
+        },
+        {
+          btnTitle: "",
+          title: "出现下图所示，代表运行成功，插入RFID登记机器即可",
+          imgUrl: require("@/assets/images/help/downloadRFID/dj.png"),
+        }
+      ],
       // 遮罩层
       loading: true,
       // 选中数组
@@ -621,7 +681,7 @@ export default {
     disabledStartDate() {
       let that = this
       return {
-        disabledDate(time) { 
+        disabledDate(time) {
           // 年份
           if (that.form.produceEndTime) {
             return time.getTime() > new Date(that.form.produceEndTime).getTime() - 86400000;
@@ -634,7 +694,7 @@ export default {
     disabledEndDate() {
       let that = this
       return {
-        disabledDate(time) { 
+        disabledDate(time) {
           // 年份
           if (that.form.produceTime) {
             return time.getTime() < new Date(that.form.produceTime).getTime();
@@ -829,13 +889,13 @@ export default {
     },
     companyChange(value) {
       let form = this.companyOptions.find(item => item.deptName == value)
-      if (form) { 
+      if (form) {
         this.form.companyId = form.deptId
       }
     },
     departChange(value) {
       let form = this.departOptions.find(item => item.parentId == value)
-      if (form) { 
+      if (form) {
         this.form.departmentName = form.deptName
       }
     },
@@ -878,7 +938,7 @@ export default {
           if (this.form.id != null) {
             let params = {
               ...this.form,
-              ...cabinetInfo,   
+              ...cabinetInfo,
               delScopeList: [],
               addScopeList: [],
             }
@@ -895,7 +955,7 @@ export default {
                 let row = this.scopeUserList.find(e => e.userId == item.userId)
                 if (!row) {
                   params.delScopeList.push({id:item.id})
-                } 
+                }
               })
             } else {
               this.scopeUserList.forEach(item => {
@@ -932,7 +992,7 @@ export default {
                 this.getList();
                 this.$router.push({ path: '/approves/checkinApprove' })
               }
-              
+
             });
           }
         }
@@ -992,6 +1052,10 @@ export default {
       this.download('carrier/CarrierInfo/export', {
         ...this.queryParams,carrierIds:this.ids
       }, `载体信息_${new Date().getTime()}.xlsx`)
+    },
+    download() {
+      let host = window.location.origin
+      window.open(`${host}/download/RFID-Register.zip`)
     },
   }
 };
