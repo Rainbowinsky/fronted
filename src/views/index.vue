@@ -264,6 +264,7 @@ export default {
   name: "Index",
   data() {
     return {
+      isFirstEnter:true,
       title:'',
       dialogVisible: false,
       dialogType:1,
@@ -325,9 +326,15 @@ export default {
     BarChart
   },
   activated() {
-    this.getData()
+    // 处理第一次进入页面都会请求的问题
+    if (this.isFirstEnter) {
+      this.isFirstEnter = false;
+    } else {
+      this.getData()
+    }
   },
-  created () {
+  created() {
+    this.isFirstEnter = true
     this.getData()
   },
   methods: {
