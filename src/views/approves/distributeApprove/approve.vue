@@ -106,6 +106,7 @@ export default {
       let params = {
         instanceId: this.form.instanceId,
         approvalStatus,
+        businessType:3, //分发
         carrierId: this.form.carrierId,
         businessId: this.form.id,
         approvalOpinion: this.remkerForm.approvalOpinion
