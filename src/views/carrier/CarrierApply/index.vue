@@ -158,7 +158,7 @@
         <el-form-item label="rfid编码" prop="rfid">
           <el-input v-model="form.rfid" :disabled="disabled" placeholder="请输入rfid编码" />
         </el-form-item>
-        <el-form-item label="载体编号" prop="number" v-if="disabled">
+        <el-form-item label="载体编号" prop="number">
           <el-input v-model="form.number" :disabled="disabled" placeholder="请输入载体编号" />
         </el-form-item>
         <el-form-item label="密级" prop="securityLevel">
@@ -454,6 +454,42 @@ export default {
   name: "CarrierApply",
   dicts: ['sys_normal_disable', 'sys_user_sex'],
   data() {
+    let validareCode = (rule, value, callback) => {
+      let regex = /^[a-zA-Z0-9_ ,.!?]*$/;
+      if(!value) callback(new Error("请输入载体编码"));
+      if (!regex.test(value)) {
+        callback(new Error("请输入正确的载体编码"));
+      } else {
+        callback();
+      }
+    };
+    let validarerfid = (rule, value, callback) => {
+      let regex = /^[a-zA-Z0-9_ ,.!?/]*$/;
+      if(!value) callback(new Error("请输入rfid编码"));
+      if (!regex.test(value)) {
+        callback(new Error("请输入正确的rfid编码"));
+      } else {
+        callback();
+      }
+    };
+    let validateUniqueCode = (rule, value, callback) => {
+      let regex = /^[a-zA-Z0-9_ ,.!?/]*$/;
+      if(!value) callback(new Error("请输入唯一码"));
+      if (!regex.test(value)) {
+        callback(new Error("请输入正确的唯一码"));
+      } else {
+        callback();
+      }
+    };
+    let validareCodeCeviceSerial = (rule, value, callback) => {
+      let regex = /^[a-zA-Z0-9_ ,.!?/]*$/;
+      if(!value) callback(new Error("请输入设备序列号"));
+      if (!regex.test(value)) {
+        callback(new Error("请输入正确的设备序列号"));
+      } else {
+        callback();
+      }
+    };
     return {
       // 遮罩层
       loading: true,
@@ -558,16 +594,16 @@ export default {
           { required: true, message: "载体名称不能为空", trigger: "blur" }
         ],
         deviceSerialNumber:[
-          { required: true, message: "sn码不能为空", trigger: "blur" }
+          { required: true, validator: validareCodeCeviceSerial, trigger: "blur" }
         ],
         number:[
-          { required: true, message: "载体编号不能为空", trigger: "blur" }
+          { required: true, validator:validareCode, trigger: "blur" }
         ],
         type: [
           { required: true, message: "载体类型不能为空", trigger: "change" }
         ],
         rfid: [
-          { required: true, message: "rfid编码不能为空", trigger: "blur" }
+          { required: true, validator:validarerfid, trigger: "blur" }
         ],
         responsiblePersonId:[
           { required: true, message: "责任人不能为空", trigger: "change" }
@@ -606,7 +642,7 @@ export default {
           { required: true, message: "文号不能为空", trigger: "blur" }
         ],
         uniqueCode:[
-          { required: true, message: "唯一码不能为空", trigger: "blur" }
+          { required: true, validator:validateUniqueCode, trigger: "blur" }
         ],
       },
       upload: {
@@ -632,7 +668,6 @@ export default {
   },
   activated() {
     let params = this.$route.params;
-    console.log(params, 'parasparams')
     if (params.details) {
       this.handleUpdate(params,'view')
     }
@@ -719,7 +754,6 @@ export default {
         cabinetGroupIdList:[],
       }
       this.resetForm("form");
-      console.log(this.form,'this.formform')
     },
     /** 搜索按钮操作 */
     handleQuery() {
@@ -741,7 +775,6 @@ export default {
       this.form.responsiblePerson = this.seletUser.find(e=>e.userId == value).nickName
     },
     selectionUserChange(row) {
-      console.log(row,'rowrow')
       this.scopeUserList = row
     },
     checkSelectable() {
@@ -992,7 +1025,7 @@ export default {
                 this.reset();
                 this.open = false;
                 this.getList();
-                this.$router.push({ path: '/approves/checkinApprove' })
+                //this.$router.push({ path: '/approves/checkinApprove' })
               }
               
             });
