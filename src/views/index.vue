@@ -370,7 +370,6 @@ export default {
           this.examineList = res.rows || []
           this.examinePages.total = res.total
         }
-        console.log(res,'审批列表')
       }
     },
     // 设备告警数
@@ -403,7 +402,6 @@ export default {
           this.othersAlarmList = res.rows || []
           this.othersAlarmPages.total = res.total
         }
-        console.log(this.othersAlarmList,'他人借用催还')
       }
     },
     async getOverdueAlarmCount() {
@@ -428,7 +426,6 @@ export default {
           this.myAlarmList = res.rows || []
           this.myAlarmPages.total = res.total
         }
-        console.log(this.myAlarmList,'我的逾期列表')
       }
     },
     // 载体告警数
@@ -455,8 +452,6 @@ export default {
           this.carrierAlarmList = res.rows || []
           this.carrierPages.total = res.total
         }
-        console.log(res.rows,'我的申请列表 ')
-        
       }
     },
     // 我的申请数
@@ -520,7 +515,6 @@ export default {
             off: item['断开'],
           })
         })
-        console.log(this.barData,'柱状图')
       }
     },
     dialogBeforeClose() {
@@ -547,7 +541,6 @@ export default {
       }
     },
     handleClick(row, type) {
-      console.log(row, 'rwo')
       let routers = [
         { name: '载体登记', path: '/checkinApprove/approve',rt:'CarrierApply' },
         { name: '载体借阅', path: '/borrowApprove/approve',rt:'Borrow' },

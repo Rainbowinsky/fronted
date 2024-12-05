@@ -92,3 +92,12 @@ export function getOutDoors() {
   })
 }
 
+// 申请撤回
+export function postExamineWithdraw(data) {
+  return request({
+    url: '/carrier/checkin/examineWithdraw',
+    method: 'post',
+    data
+  })
+}
+
