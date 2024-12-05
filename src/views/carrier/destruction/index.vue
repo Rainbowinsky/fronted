@@ -87,6 +87,18 @@
           <el-button
             size="mini"
             type="text"
+            @click="handleWithdraw(scope.row)"
+            v-if="scope.row.state == 1"
+          >撤销</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            @click="handleUpdate(scope.row,'onceMore')"
+            v-if="scope.row.state == -1 || scope.row.state == -2"
+          >再次提交</el-button>
+          <el-button
+            size="mini"
+            type="text"
             @click="handleDelete(scope.row)"
             v-hasPermi="['carrier:destruction:remove']"
           >删除</el-button>
@@ -210,7 +222,8 @@
           </el-form-item>
         </el-form>
         <el-row :gutter="20">
-          <el-table v-loading="dataLloading" :data="carrier.list" ref="userTable" >
+          <el-table v-loading="dataLloading" :data="carrier.list" row-key="id" ref="carrierTable"  @selection-change="selectionChange">
+            <el-table-column :reserve-selection="true" type="selection" width="50" align="center" />
             <el-table-column label="载体编号" align="center" prop="number" />
             <el-table-column label="载体名称" align="center" prop="name" />
             <el-table-column label="责任人" align="center" prop="responsiblePerson" />
@@ -235,7 +248,7 @@
           <el-table-column label="载体类型" align="center" prop="typeName" />
           <el-table-column label="保密级别" align="center" prop="securityLevelName" />
           <el-table-column label="状态" align="center" prop="stateName" ></el-table-column>
-          <el-table-column label="送销人" align="center" prop="destructionByName" ></el-table-column>
+          <el-table-column label="送销人" align="center" prop="destructionBy" ></el-table-column>
         </el-table>
         <pagination
           v-show="viewPage.total>0"
@@ -254,7 +267,7 @@
 </template>
 
 <script>
-import { listDestruction,getDestruction,addDestruction,delDestruction} from "@/api/carrier/destruction";
+import { listDestruction,getDestruction,addDestruction,delDestruction, postDestructionExamineWithdraw} from "@/api/carrier/destruction";
 import { listData } from "@/api/system/dict/data";
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listUser } from "@/api/system/user";
@@ -331,6 +344,7 @@ export default {
         destructionDetailList:[],
         remark:'',
       },
+      destructionDetailList:[],
       // 表单校验
       rules: {
         // destructionNumber: [
@@ -413,6 +427,13 @@ export default {
         destructionDetailList: [],
         remark:'',
       };
+      this.carrier = {
+        list:[],
+        pageNum: 1,
+        pageSize: 10,
+        total:0
+      }
+      this.destructionDetailList = []
       this.disabled = false;
       this.resetForm("form");
     },
@@ -447,45 +468,81 @@ export default {
         }
       })
     },
+    selectionChange(row) {
+      this.destructionDetailList = row
+      console.log(this.destructionDetailList,'勾选')
+    },
     /** 新增按钮操作 */
     handleAdd() {
-      
       this.getScopeCarrier();
-      this.reset();
       this.open = true;
       this.title = "添加销毁申请";
     },
     /** 修改按钮操作 */
-    handleUpdate(row,type) {
-      this.disabled = type=='view'
+    async handleUpdate(row,type) {
+      this.disabled = type == 'view'
+      await this.getScopeCarrier();
       const id = row.id || this.ids
       getDestruction(id).then(response => {
         this.form = response.data;
+        if(type == 'onceMore') delete this.form.id
+        this.title = type == 'view' ? "查看销毁申请" : "添加销毁申请";
         this.open = true;
-        this.title = "修改销毁申请";
+        // this.$nextTick(() => {
+        //   if (this.form.destructionDetailList.length) {
+        //     this.carrier.list.forEach(item => {
+        //       let idx = this.form.destructionDetailList.findIndex(e => e.carrierId == item.id)
+        //       if (idx > -1) {
+        //         this.$refs.carrierTable.toggleRowSelection(item, true)
+        //       }
+        //     })
+        //   }
+        // })
       });
     },
     /** 提交按钮 */
     submitForm() {
       this.$refs.form.validate(valid => {
         if (valid) {
+          if(!this.destructionDetailList.length) return this.$message.error('请选择销毁载体')
           let params = {
             ...this.form,
             allowInout: this.form.doorId? 1 : 0,
           }
+          params.destructionDetailList = this.destructionDetailList.map(e=>{
+            return {
+              carrierId: e.id,
+              carrierSn: e.number,
+              carrierName: e.name,
+            }
+          })
           addDestruction(params).then(response => {
             this.$modal.msgSuccess("新增成功");
-            this.open = false;
+            this.cancel();
             this.getList();
           });
         }
       })
     },
-    
+    handleWithdraw(row) {
+      this.$modal.confirm('是否确认撤销').then(async ()=> {
+        let params = {
+          approvalStatus: '-1', //撤回
+          businessId: row.id,
+          carrierId: row.carrierId,
+          instanceId:row.instanceId,
+        }
+        let res = await postDestructionExamineWithdraw(params)
+        if (res.code == 200) {
+          this.$message.success('撤销成功')
+          this.getList()
+        }
+      })
+    },
     async getScopeCarrier() {
       this.dataLloading = true
       let { pageNum, pageSize } = this.carrier
-      let res = await getScopeCarrier({pageNum, pageSize,...this.dialogForm,distributeStatusList:['1','2']})
+      let res = await getScopeCarrier({pageNum, pageSize,...this.dialogForm})
       if (res.code == 200) {
         this.carrier.list = res.rows
         this.carrier.total = res.total

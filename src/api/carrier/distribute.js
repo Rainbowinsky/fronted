@@ -60,3 +60,12 @@ export function postUseDistribute(data) {
     data
   })
 }
+
+// 分发申请_审批单撤回
+export function postDistributeExamineWithdraw(data) {
+  return request({
+    url: '/carrier/distribute/distributeExamineWithdraw',
+    method: 'post',
+    data
+  })
+}

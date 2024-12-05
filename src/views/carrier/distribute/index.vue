@@ -1,14 +1,13 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px">
-      <!-- <el-form-item label="申请单号" prop="applyNumber">
+      <el-form-item label="申请单号" prop="applyNumber">
         <el-input
           v-model="queryParams.applyNumber"
           placeholder="请输入申请单号"
           clearable
-          @keyup.enter.native="handleQuery"
         />
-      </el-form-item> -->
+      </el-form-item>
       <el-form-item label="申请标题" prop="applyTitle">
         <el-input
           v-model="queryParams.applyTitle"
@@ -79,7 +78,7 @@
     <el-table v-loading="loading" :data="distributeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <!-- <el-table-column label="编号" align="center" prop="code" /> -->
-      <!-- <el-table-column label="申请单号" align="center" prop="applyNumber" /> -->
+      <el-table-column label="申请单号" align="center" prop="applyNumber" />
       <el-table-column label="申请标题" align="center" prop="applyTitle" />
       <el-table-column label="申请用途" align="center" prop="purpose" />
       <el-table-column label="申请类型" align="center" prop="levelName" />
@@ -94,6 +93,18 @@
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
+          <el-button
+            size="mini"
+            type="text"
+            @click="handleWithdraw(scope.row)"
+            v-if="scope.row.state == 1"
+          >撤销</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            @click="handleUpdate(scope.row,'onceMore')"
+            v-if="scope.row.state == -1 || scope.row.state == -2"
+          >再次提交</el-button>
           <el-button
             size="mini"
             type="text"
@@ -282,6 +293,27 @@
           :limit.sync="borrowPages.pageSize"
           />
           <!-- @pagination="getScopeCarrier" -->
+          <el-form ref="form1" style="margin-top: 55px;" :model="form" :rules="rules" label-width="110px" :inline="true">
+            <el-form-item label="是否允许外出" prop="allowInout">
+              <el-switch
+                :disabled="disabled"
+                v-model="form.allowInout"
+                active-color="#13ce66"
+                :active-value="1"
+                :inactive-value="0">
+              </el-switch>
+            </el-form-item>
+            <el-form-item label="外出通道门" v-if="form.allowInout == '1'" prop="doorId">
+              <el-select v-model="form.doorId" :disabled="disabled" placeholder="请选择">
+                <el-option
+                v-for="item in outDoorsOption"
+                :key="item.id"
+                :label="item.name"
+                :value="item.id">
+                </el-option>
+              </el-select>
+            </el-form-item>
+          </el-form>
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm" v-if="!disabled">提 交</el-button>
@@ -292,11 +324,10 @@
 </template>
 
 <script>
-import { listDistribute, getDistribute, delDistribute, addDistribute, updateDistribute } from "@/api/carrier/distribute";
+import { listDistribute, getDistribute, delDistribute, addDistribute, updateDistribute,postDistributeExamineWithdraw } from "@/api/carrier/distribute";
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listData } from "@/api/system/dict/data";
 import { listUser } from "@/api/system/user";
-import { Promise } from 'q';
 
 
 export default {
@@ -331,6 +362,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        applyNumber:'',
         applyTitle: '',
         level: '',
       },
@@ -483,6 +515,12 @@ export default {
         remark:'',    
         distributeDetailList:[],
       };
+      this.carrier = {
+        list:[],
+        pageNum: 1,
+        pageSize: 10,
+        total:0
+      }
       this.disabled = false;
       this.resetForm("form");
       this.resetForm("dialogForm");
@@ -518,7 +556,7 @@ export default {
     async getScopeCarrier() {
       this.dataLoading = true
       let { pageNum, pageSize } = this.carrier
-      let res = await getScopeCarrier({pageNum, pageSize,...this.dialogForm,distributeStatusList:['1','2']})
+      let res = await getScopeCarrier({pageNum, pageSize,...this.dialogForm})
       if (res.code == 200) {
         this.carrier.list = res.rows
         this.carrier.total = res.total
@@ -559,7 +597,8 @@ export default {
       getDistribute(id).then(response => {
         this.form = response.data;
         this.open = true;
-        this.title = type == 'view'? "查看" : "修改";
+        if(type == 'onceMore') delete this.form.id
+        this.title = type == 'view'? "查看" : type == 'onceMore'? "添加分发申请" : "修改";
       });
     },
     validForm(formRef) {
@@ -593,6 +632,22 @@ export default {
           this.open = false;
           this.getList();
         });
+      })
+    },
+
+    async handleWithdraw(row) {
+      this.$modal.confirm('是否确认撤销').then(async ()=> {
+        let params = {
+          approvalStatus: '-1', //撤回
+          businessId: row.id,
+          carrierId: row.carrierId,
+          instanceId:row.instanceId,
+        }
+        let res = await postDistributeExamineWithdraw(params)
+        if (res.code == 200) {
+          this.$message.success('撤销成功')
+          this.getList()
+        }
       })
     },
     selectUserChange(value,row) {

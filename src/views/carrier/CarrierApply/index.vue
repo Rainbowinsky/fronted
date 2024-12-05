@@ -104,6 +104,7 @@
           <div>{{ row.applyStatus == -1? '已撤销' : row.applyStatus == 0? '审批中' : row.applyStatus == null? '草稿' : '审批通过' }}</div>
         </template>
       </el-table-column>
+      <el-table-column label="创建时间" align="center" prop="createTime" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -118,21 +119,20 @@
             v-if="scope.row.applyStatus==-1"
             @click="handleUpdate(scope.row,'onceMore')"
           >再次提交</el-button>
-          <!-- v-hasPermi="['carrier:CarrierInfo:edit']" -->
           <el-button
             size="mini"
             type="text"
             @click="handleUpdate(scope.row,'edit')"
-            v-hasPermi="['carrier:CarrierInfo:edit']"
+            v-hasPermi="['carrier:CarrierApply:edit']"
             v-if="scope.row.applyStatus==null"
           >修改</el-button>
-          <!-- <el-button
+          <el-button
             size="mini"
             type="text"
             @click="handleDelete(scope.row)"
-            v-hasPermi="['carrier:CarrierInfo:remove']"
-            v-if="scope.row.status ==1 || scope.row.status ==0"
-          >删除</el-button> -->
+            v-hasPermi="['carrier:CarrierApply:remove']"
+            v-if="scope.row.status==null"
+          >删除</el-button>
           <el-button
             size="mini"
             type="text"
@@ -402,7 +402,7 @@
               :total="userPages.total"
               :page.sync="userPages.pageNum"
               :limit.sync="userPages.pageSize"
-              @pagination="getuserList('curr')"
+              @pagination="getuserList()"
             />
           </el-col>
         </el-row>
@@ -446,7 +446,8 @@
 import { getToken } from "@/utils/auth";
 import { listData } from "@/api/system/dict/data";
 import { listUser, deptTreeSelect } from "@/api/system/user";
-import { listCarrierInfo,getCheckinList, getCarrierInfo,getCarrierCheckin,postExamineWithdraw, delCarrierInfo, addCarrierInfo, updateCarrierInfo,getSelectCarrCabinet } from "@/api/carrier/CarrierInfo";
+import { listCarrierInfo, getCheckinList, getCarrierInfo, getCarrierCheckin, postExamineWithdraw, delCarrierInfo, addCarrierInfo, updateCarrierInfo, getSelectCarrCabinet } from "@/api/carrier/CarrierInfo";
+import { updateCheckin } from "@/api/carrier/checkin";
 import { listDept } from "@/api/system/dept";
 import { getDays } from "@/utils/index";
 
@@ -820,7 +821,7 @@ export default {
       this.title = "添加载体信息";
     },
     handleWithdraw(row) {
-      this.$modal.confirm('是否确认撤回').then(async ()=> {
+      this.$modal.confirm('是否确认撤销').then(async ()=> {
         let params = {
           approvalStatus: '-1', //撤回
           businessId: row.id,
@@ -829,7 +830,7 @@ export default {
         }
         let res = await postExamineWithdraw(params)
         if (res.code == 200) {
-          this.$message.success('撤回成功')
+          this.$message.success('撤销成功')
           this.getList()
         }
       })
@@ -1039,7 +1040,7 @@ export default {
     handleDelete(row) {
       const ids = row.id || this.ids;
       this.$modal.confirm('是否确认删除？').then(function() {
-        return delCarrierInfo(ids);
+        return updateCheckin(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
