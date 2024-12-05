@@ -455,16 +455,18 @@ export default {
   dicts: ['sys_normal_disable', 'sys_user_sex'],
   data() {
     let validareCode = (rule, value, callback) => {
-      let regex = /^[a-zA-Z0-9_ ,.!?]*$/;
+      let regex = /^[^\u4e00-\u9fa5]+$/;
+      console.log(value,'valuevalue');
+      console.log(regex.test(value),'22222');
       if(!value) callback(new Error("请输入载体编码"));
       if (!regex.test(value)) {
-        callback(new Error("请输入正确的载体编码"));
+        callback(new Error("载体编码不能为中文"));
       } else {
         callback();
       }
     };
     let validarerfid = (rule, value, callback) => {
-      let regex = /^[a-zA-Z0-9_ ,.!?/]*$/;
+      let regex = /^[^\u4e00-\u9fa5]+$/;
       if(!value) callback(new Error("请输入rfid编码"));
       if (!regex.test(value)) {
         callback(new Error("请输入正确的rfid编码"));
@@ -473,7 +475,7 @@ export default {
       }
     };
     let validateUniqueCode = (rule, value, callback) => {
-      let regex = /^[a-zA-Z0-9_ ,.!?/]*$/;
+      let regex = /^[^\u4e00-\u9fa5]+$/;
       if(!value) callback(new Error("请输入唯一码"));
       if (!regex.test(value)) {
         callback(new Error("请输入正确的唯一码"));
@@ -482,7 +484,7 @@ export default {
       }
     };
     let validareCodeCeviceSerial = (rule, value, callback) => {
-      let regex = /^[a-zA-Z0-9_ ,.!?/]*$/;
+      let regex = /^[^\u4e00-\u9fa5]+$/;
       if(!value) callback(new Error("请输入设备序列号"));
       if (!regex.test(value)) {
         callback(new Error("请输入正确的设备序列号"));
