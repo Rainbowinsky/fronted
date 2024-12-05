@@ -184,7 +184,7 @@ export default {
   display: flex;
   .left-container{
     width: 65%;
-    height: 100%;
+    // height: 100%;
     overflow: auto;
     border-right: 1px solid #ccc;
     padding-right: 12px;
@@ -193,7 +193,7 @@ export default {
       width: 100%;
       display: flex;
       justify-content: center;
-      margin: 12px 0;
+      margin-top: 12px;
     }
   }
   .right-container{
