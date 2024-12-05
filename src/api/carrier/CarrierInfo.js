@@ -76,11 +76,11 @@ export function getSelectAreaCarrCabinetList(data) {
 }
 
 // 知悉范围载体列表
-export function getScopeCarrier(data) {
+export function getScopeCarrier(params) {
   return request({
     url: '/carrier/CarrierInfo/scopeCarrier',
-    method: 'post',
-    data
+    method: 'get',
+    params
   })
 }
 
