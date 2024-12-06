@@ -8,24 +8,26 @@
     <div class="right-menu">
       <template v-if="device!=='mobile'">
         <search id="header-search" class="right-menu-item" />
-        <el-dropdown class="right-menu-item" trigger="click" placement="bottom">
+        <el-dropdown class="right-menu-item" trigger="click" placement="bottom" @command="toMessage">
           <span class="el-dropdown-link">
-            <i class="el-icon-message-solid"></i>
+            <el-badge :value="msgTotal" class="el-icon-message-solid">
+            </el-badge>
           </span>
           <el-dropdown-menu slot="dropdown">
             <div class="message-container">
+              <div class="message-title">消息通知</div>
               <ul class="message-list">
-                <div class="title">消息通知</div>
-                <li class="message-item">
-                  <div class="message-title">
-                    <span>标题</span>
-                    <span>时间</span>
+                <li class="message-item" v-for="(item, idx) in messageList" :key="idx">
+                  <div class="message-content">
+                    <span>{{ item.noticeTitle }}</span>
+                    <span>{{ item.createTime }}</span>
                   </div>
-                  <div>消息内容</div>
+                  <div>{{ item.noticeContent }}</div>
                 </li>
               </ul>
               <div class="message-footer">
-                <router-link to="/message/message">进入消息中心</router-link></div>
+                <el-dropdown-item>进入消息中心</el-dropdown-item>
+              </div>
             </div>
           </el-dropdown-menu>
         </el-dropdown>
@@ -76,8 +78,15 @@ import SizeSelect from '@/components/SizeSelect'
 import Search from '@/components/HeaderSearch'
 import RuoYiGit from '@/components/RuoYi/Git'
 import RuoYiDoc from '@/components/RuoYi/Doc'
-
+import { getPersonalList } from "@/api/system/user";
 export default {
+  data () {
+    return {
+      messageList: [],
+      msgTotal: 0,
+      times:null,
+    }
+  },
   components: {
     Breadcrumb,
     TopNav,
@@ -111,7 +120,26 @@ export default {
       }
     }
   },
+  mounted() {
+    this.getMessage(true);
+  },
   methods: {
+    toMessage() {
+      this.$router.push({ path: '/message/message' })
+    },
+    async getMessage(bool) {
+      let res = await getPersonalList()
+      this.messageList = res.rows
+      this.msgTotal = res.total
+      if (bool) {
+        this.setIntervalMsg()
+      }
+    },
+    setIntervalMsg() {
+      this.times = setInterval(() => {
+        this.getMessage(false)
+      }, 5000)
+    },
     toggleSideBar() {
       this.$store.dispatch('app/toggleSideBar')
     },
@@ -121,6 +149,8 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
+        clearInterval(this.times);
+        this.times = null;
         this.$store.dispatch('LogOut').then(() => {
           location.href = '/index';
         })
@@ -223,31 +253,47 @@ export default {
   display: flex;
   flex-direction: column;
   padding: 7px 7px 0 7px;
+  .message-title{
+    font-size: 16px;
+    font-weight: 700;
+  }
   .message-list{
     width: 100%;
     height: 350px;
     padding-left: 0 !important;
-    .title{
-      font-size: 16px;
-      font-weight: 700;
-    }
+    overflow: auto; /* 启用滚动 */
+    -ms-overflow-style: none; /* IE 和 Edge */
+    scrollbar-width: none; /* Firefox */
     .message-item{
+      width: 100%;
       display: flex;
-      justify-content: space-between;
-      .message-title{
-
+      flex-direction: column;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 5px 3px;
+      border-bottom: 1px solid #eee;
+      .message-content{
+        display: flex;
+        justify-content: space-between;
       }
     }
   }
+  /* 兼容所有浏览器的通用方法 */
+  .message-list::-webkit-scrollbar {
+      display: none;
+    }
   li {
     list-style-type: none;
   }
   .message-footer{
-    padding: 5px 0;
+    padding-top: 5px;
     border-top: 1px solid #eee;
     text-align: center;
-    color: #409eff;
     cursor: pointer;
   }
+}
+.el-icon-message-solid{
+  font-size: 20px;
+  cursor: pointer;
 }
 </style>

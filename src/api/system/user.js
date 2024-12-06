@@ -134,3 +134,21 @@ export function deptTreeSelect() {
     method: 'get'
   })
 }
+
+// 获取个人通知公告列表
+export function getPersonalList(params) {
+  return request({
+    url: '/system/notice/personalList',
+    method: 'get',
+    params,
+  })
+}
+
+// 修改通知公告
+export function putNotice(data) {
+  return request({
+    url: '/system/notice',
+    method: 'put',
+    data,
+  })
+}
