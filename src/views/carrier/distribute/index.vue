@@ -220,7 +220,7 @@
           </el-form-item>
         </el-form>
         <el-row :gutter="20">
-          <el-table v-loading="dataLoading" :data="carrier.list" ref="userTable" >
+          <el-table v-loading="dataLoading" :data="carrier.list" >
             <el-table-column label="载体编号" align="center" prop="number" />
             <el-table-column label="载体名称" align="center" prop="name" />
             <el-table-column label="责任人" align="center" prop="responsiblePerson" />
@@ -560,11 +560,6 @@ export default {
       if (res.code == 200) {
         this.carrier.list = res.rows
         this.carrier.total = res.total
-        if (this.form.distributeDetailList.length) {
-          this.$nextTick(() => {
-            this.settoggleRowSelection()
-          })
-        }
       }
       this.dataLoading = false
     },

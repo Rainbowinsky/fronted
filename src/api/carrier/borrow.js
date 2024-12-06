@@ -135,3 +135,12 @@ export function getBorrowLogList(query) {
   })
 }
 
+// 借阅审批单撤回
+export function getExamineRevoke(data) {
+  return request({
+    url: '/carrier/borrow/examineRevoke',
+    method: 'POST',
+    data
+  })
+}
+

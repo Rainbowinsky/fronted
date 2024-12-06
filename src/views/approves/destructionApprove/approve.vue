@@ -19,7 +19,7 @@
         <el-table-column label="载体类型" align="center" prop="typeName" />
         <el-table-column label="保密级别" align="center" prop="securityLevelName" />
         <el-table-column label="状态" align="center" prop="stateName" ></el-table-column>
-        <el-table-column label="送销人" align="center" prop="destructionByName" ></el-table-column>
+        <el-table-column label="送销人" align="center" prop="destructionBy" ></el-table-column>
       </el-table>
       <pagination
         v-show="pages.total>0"

@@ -409,7 +409,10 @@ export default {
     },
     // 取消按钮
     cancel() {
-      if(!this.disabled) this.resetCarrierQuery();
+      if (!this.disabled) {
+        this.resetCarrierQuery();
+        this.$refs.carrierTable.clearSelection()
+      } 
       this.open = false;
       this.reset();
     },

@@ -80,3 +80,12 @@ export function postSubmitUsing(data) {
   })
 }
 
+// 审批单撤回
+export function postExamineRevoke(data) {
+  return request({
+    url: '/carrier/inout/examineRevoke',
+    method: 'post',
+    data
+  })
+}
+

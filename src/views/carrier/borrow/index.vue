@@ -120,6 +120,18 @@
           <el-button
             size="mini"
             type="text"
+            @click="handleWithdraw(scope.row)"
+            v-if="scope.row.state == 1"
+          >撤销</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            @click="handleUpdate(scope.row,'onceMore')"
+            v-if="scope.row.state == -1 || scope.row.state == -2"
+          >再次提交</el-button>
+          <el-button
+            size="mini"
+            type="text"
             @click="handleDelete(scope.row)"
             v-hasPermi="['carrier:borrow:remove']"
           >删除</el-button>
@@ -233,8 +245,8 @@
           </el-form-item>
         </el-form>
         <el-row :gutter="20">
-          <el-table v-loading="dataLoading" :data="carrier.list" ref="userTable" @select-all="selectAllCarrier" @select="selectCarrier">
-            <el-table-column type="selection" width="55" align="center" />
+          <el-table v-loading="dataLoading" :data="carrier.list" ref="carrierTable" @selection-change="selectionChange" row-key="id">
+            <el-table-column :reserve-selection="true" type="selection" width="55" align="center" />
             <el-table-column label="载体编号" align="center" prop="number" />
             <el-table-column label="载体名称" align="center" prop="name" />
             <el-table-column label="责任人" align="center" prop="responsiblePerson" />
@@ -250,7 +262,7 @@
             @pagination="getScopeCarrier"
           />
           <el-form ref="form1" style="margin-top: 55px;" :model="form" :rules="rules" label-width="110px" :inline="true">
-            <el-form-item label="是否允许外出" prop="allowInout">
+            <!-- <el-form-item label="是否允许外出" prop="allowInout">
               <el-switch
                 :disabled="disabled"
                 v-model="form.allowInout"
@@ -258,15 +270,15 @@
                 :active-value=1
                 :inactive-value=0>
               </el-switch>
-            </el-form-item>
-            <el-form-item label="外出通道门" v-if="form.allowInout == 1" prop="doorId">
+            </el-form-item> -->
+            <el-form-item label="外出通道门" v-if="form.level == '1'" prop="doorId">
               <el-select v-model="form.doorId" :disabled="disabled" placeholder="请选择">
-                  <el-option
-                  v-for="item in outDoorsOption"
-                  :key="item.id"
-                  :label="item.name"
-                  :value="item.id">
-                  </el-option>
+                <el-option
+                v-for="item in outDoorsOption"
+                :key="item.id"
+                :label="item.name"
+                :value="item.id">
+                </el-option>
               </el-select>
             </el-form-item>
           </el-form>
@@ -304,7 +316,7 @@
 </template>
 
 <script>
-import { listBorrow, getBorrow, delBorrow, addBorrow, postBorrowSave } from "@/api/carrier/borrow";
+import { listBorrow, getBorrow, delBorrow, addBorrow, postBorrowSave,getExamineRevoke } from "@/api/carrier/borrow";
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listUser } from "@/api/system/user";
 import { listData } from "@/api/system/dict/data";
@@ -356,6 +368,7 @@ export default {
         applicantName:'',
         borrowDetails:[],
       },
+      borrowDetails:[],
       // 表单校验
       rules: {
         borrowNumber: [
@@ -403,7 +416,6 @@ export default {
         securityLevel:'',
       },
       carrier: {
-        regionCode:'',
         list: [],
         total: 0,
         pageNum: 1,
@@ -485,7 +497,10 @@ export default {
     },
     // 取消按钮
     cancel() {
-      if(!this.disabled) this.resetCarrierQuery()
+      if (!this.disabled) {
+        this.resetCarrierQuery()
+        this.$refs.carrierTable.clearSelection()
+      } 
       this.draft = null;
       this.open = false;
       this.reset();
@@ -505,6 +520,13 @@ export default {
         level:'',
         borrowDetails:[],
       };
+      this.borrowDetails = []
+      this.carrier = {
+        total: 0,
+        list: [],
+        pageNum: 1,
+        pageSize: 10,
+      }
       this.disabled = false;
       this.resetForm("form");
 
@@ -526,13 +548,8 @@ export default {
       this.single = selection.length !== 1
       this.multiple = !selection.length
     },
-    selectAllCarrier(rows) {
-      console.log(rows,'全部')
-      this.form.borrowDetails = rows
-    },
-    selectCarrier(rows) {
-      console.log(rows,'勾选')
-      this.form.borrowDetails = rows
+    selectionChange(rows) {
+      this.borrowDetails = rows
     },
     async getOutDoors() {
       let res = await getOutDoors()
@@ -553,23 +570,41 @@ export default {
     async handleUpdate(row, type) {
       this.disabled = type == 'view'
       this.draft = row.state
-      // this.getlistUser();
       this.getOutDoors();
-      // if (type !== 'view') {
-      //   await this.getScopeCarrier();
-      // }
+      if (type !== 'view') {
+        await this.getScopeCarrier();
+      }
       const id = row.id
       getBorrow(id).then(response => {
         this.form = response.data;
-        if (type !== 'view') {
-          this.$nextTick(() => {
-            this.settoggleRowSelection()
-          })
+        // if (type !== 'view') {
+        //   this.$nextTick(() => {
+        //     this.settoggleRowSelection()
+        //   })
+        // }
+        if (type == 'onceMore') {
+          delete this.form.id
+          this.form.borrowDetails = []
         }
-        console.log(this.form,'this.formthis.form')
         this.open = true;
-        this.title = type == 'view' ? "查看借阅申请" : "修改借阅申请";
+        this.title = type == 'view' ? "查看借阅申请" : type == 'onceMore'? '添加借阅申请' : "修改借阅申请";
       });
+    },
+
+    handleWithdraw(row) {
+      this.$modal.confirm('是否确认撤销').then(async ()=> {
+        let params = {
+          approvalStatus: '-1', //撤回
+          businessId: row.id,
+          carrierId: row.carrierId,
+          instanceId:row.instanceId,
+        }
+        let res = await getExamineRevoke(params)
+        if (res.code == 200) {
+          this.$message.success('撤销成功')
+          this.getList()
+        }
+      })
     },
     async getlistUser() {
       let req = await listUser()
@@ -591,49 +626,27 @@ export default {
       if (res.code == 200) {
         this.carrier.list = res.rows
         this.carrier.total = res.total
-        if (this.form.borrowDetails.length) {
-          this.$nextTick(() => {
-            this.settoggleRowSelection()
-          })
-        }
+        // if (this.form.borrowDetails.length) {
+        //   this.$nextTick(() => {
+        //     this.settoggleRowSelection()
+        //   })
+        // }
       }
       this.dataLoading = false
     },
-    settoggleRowSelection() {
-      this.form.borrowDetails.forEach(item => {
-        let idx = this.carrier.list.findIndex(e => e.id == item.id || e.id == item.carrierId)
-        if (idx > -1) {
-          this.$refs.userTable.toggleRowSelection(this.carrier.list[idx], true)
-        }
-      })
-    },
+    // settoggleRowSelection() {
+    //   this.form.borrowDetails.forEach(item => {
+    //     let idx = this.carrier.list.findIndex(e => e.id == item.id || e.id == item.carrierId)
+    //     if (idx > -1) {
+    //       this.$refs.userTable.toggleRowSelection(this.carrier.list[idx], true)
+    //     }
+    //   })
+    // },
     applicantChange(value) {
       this.form.applicantName = this.seletUser.find(e=> e.userId == value).userName
     },
     selectChange(value) {
       this.dialogForm.securityLevelName = this.secrecyLevel.find(item => item.dictValue == value).dictLabel
-    },
-    // 保存草稿
-    handleSave() {
-      this.$refs["form"].validate(async(valid) => {
-        if (valid) {
-          let params = {
-            ...this.form,
-            borrowDetails: this.form.borrowDetails.map(item => {
-              return {
-                ...item,
-                carrierId: item.id,
-                id:'',
-              }
-            })
-          }
-          let res = await postBorrowSave(params)
-          console.log(res,'resres')
-          this.$modal.msgSuccess("保存成功成功");
-          this.open = false;
-          this.getList();
-        }
-      });
     },
     validForm(formRef) {
       return new Promise((resovle, reject) => {
@@ -649,9 +662,10 @@ export default {
     /** 提交按钮 */
     submitForm() {
       Promise.all(["form", "form1"].map(item => this.validForm(item))).then(() => {
+        if(this.borrowDetails.length == 0) return this.$modal.msgError("请选择借阅载体")
         let params = {
           ...this.form,
-          borrowDetails: this.form.borrowDetails.map(item => {
+          borrowDetails: this.borrowDetails.map(item => {
             return {
               ...item,
               carrierId: item.id,
@@ -660,11 +674,12 @@ export default {
               stateName:item.statusName,
               id:'',
             }
-          })
+          }),
+          allowInout:this.form.level == '0' ? 0 : 1
         }
         addBorrow(params).then(response => {
           this.$modal.msgSuccess("新增成功");
-          this.open = false;
+          this.cancel();
           this.getList();
         });
       }).catch(() => { })

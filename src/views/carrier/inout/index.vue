@@ -90,6 +90,18 @@
           <el-button
             size="mini"
             type="text"
+            @click="handleWithdraw(scope.row)"
+            v-if="scope.row.state == 1"
+          >撤销</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            @click="handleUpdate(scope.row,'onceMore')"
+            v-if="scope.row.state == -1 || scope.row.state == -2"
+          >再次提交</el-button>
+          <el-button
+            size="mini"
+            type="text"
             @click="handleDelete(scope.row)"
             v-hasPermi="['carrier:inout:remove']"
           >删除</el-button>
@@ -259,7 +271,7 @@
 </template>
 
 <script>
-import { listInout, getInout, delInout, addInout, updateInout } from "@/api/carrier/inout";
+import { listInout, getInout, delInout, addInout, updateInout,postExamineRevoke } from "@/api/carrier/inout";
 import { listData } from "@/api/system/dict/data";
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listUser } from "@/api/system/user";
@@ -372,7 +384,7 @@ export default {
     this.getList();
     this.carrierOptions = await this.getlistData('carrier_type')
     this.secrecyLevel = await this.getlistData('secrecy_level')
-    this.statusOption = await this.getlistData('borrow_status')
+    this.statusOption = await this.getlistData('inout_status')
   },
   methods: {
     async getlistData(dictType) {
@@ -469,13 +481,17 @@ export default {
       this.title = "添加出入申请";
     },
     /** 修改按钮操作 */
-    handleUpdate(row,type) {
+    async handleUpdate(row,type) {
       this.disabled = type=='view'
       const id = row.id || this.ids
+      await this.getlistUser();
+      await this.getOutDoors();
+      await this.getScopeCarrier();
       getInout(id).then(response => {
         this.form = response.data;
+        if(type == 'onceMore') delete this.form.id
         this.open = true;
-        this.title = "修改载体出入申请";
+        this.title = type=='view'? "修改载体出入申请" : '添加出入申请';
       });
     },
     /** 提交按钮 */
@@ -504,7 +520,21 @@ export default {
         }
       });
     },
-    
+    handleWithdraw(row) {
+      this.$modal.confirm('是否确认撤销').then(async ()=> {
+        let params = {
+          approvalStatus: '-1', //撤回
+          businessId: row.id,
+          carrierId: row.carrierId,
+          instanceId:row.instanceId,
+        }
+        let res = await postExamineRevoke(params)
+        if (res.code == 200) {
+          this.$message.success('撤销成功')
+          this.getList()
+        }
+      })
+    },
     async getScopeCarrier() {
       this.dataLoading = true
       let { pageNum, pageSize } = this.carrier
