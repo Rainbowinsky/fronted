@@ -15,7 +15,7 @@
           clearable
         />
       </el-form-item>
-      <el-form-item label="申请类型" prop="level">
+      <!-- <el-form-item label="申请类型" prop="level">
         <el-select v-model="queryParams.level" clearable placeholder="请选择申请类型">
           <el-option 
             v-for="item in levelOption"
@@ -24,7 +24,7 @@
             :value="item.dictValue">
           </el-option>
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -35,7 +35,7 @@
       <!-- <el-table-column label="申请单号" align="center" prop="borrowNumber" /> -->
       <el-table-column label="申请标题" align="center" prop="applyTitle" />
       <el-table-column label="申请用途" align="center" prop="purpose" />
-      <el-table-column label="申请类型" align="center" prop="levelName" />
+      <!-- <el-table-column label="申请类型" align="center" prop="levelName" /> -->
       <el-table-column label="申请人" align="center" prop="applicantName" />
       <el-table-column label="经办人" align="center" prop="operators" />
       <el-table-column label="预计申请日期" align="center" prop="distributeDate" width="180">
@@ -84,7 +84,7 @@
       <div>
         <div class="dlog_title">
           <h3>分发载体</h3>
-          <el-button type="primary" size="mini" @click="submitForm" v-if="!disabled" :disabled="!distributeDetailList.length">批量领用</el-button>
+          <el-button type="primary" size="mini" @click="submitForm" v-if="!disabled" :disabled="!distributeDetailList.length">批量分发</el-button>
         </div>
         <el-table v-loading="loading" ref="multipleTable" :data="borrowColumn" @selection-change="handleSelectionChange">
           <el-table-column type="selection" :selectable="selectable" width="50" align="center" />

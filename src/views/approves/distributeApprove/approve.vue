@@ -5,7 +5,7 @@
         <el-descriptions-item label="申请单号">{{ form.applyNumber }}</el-descriptions-item>
         <el-descriptions-item label="申请标题">{{ form.applyTitle }}</el-descriptions-item>
         <el-descriptions-item label="用途">{{ form.purpose }}</el-descriptions-item>
-        <el-descriptions-item label="申请类型">{{ form.levelName }}</el-descriptions-item>
+        <!-- <el-descriptions-item label="申请类型">{{ form.levelName }}</el-descriptions-item> -->
         <el-descriptions-item label="预计申领时间">{{ form.distributeDate }}</el-descriptions-item>
         <el-descriptions-item label="预计归还时间">{{ form.actualDistributeDate }}</el-descriptions-item>
         <el-descriptions-item label="备注">{{ form.remark }}</el-descriptions-item>
