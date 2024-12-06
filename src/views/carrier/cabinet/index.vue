@@ -116,68 +116,97 @@
 
     <!-- 添加或修改在位柜对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="60%" append-to-body>
+      <el-row :gutter="10">
       <el-form class="class_form" ref="form" :model="form" :rules="rules" label-width="130px" :inline="true">
-        <el-form-item label="连接状态" prop="connectStatus">
-          <el-select v-model="form.connectStatus" placeholder="请选择状态">
-            <el-option
-            v-for="item in connectStatus"
-            :key="item.dictValue"
-            :label="item.dictLabel"
-            :value="item.dictValue">
-            </el-option>
-          </el-select>
+        <el-col :span="8">
+          <el-form-item label="连接状态" prop="connectStatus" v-if="dialogEdit">
+            <el-select v-model="form.connectStatus" placeholder="请选择状态">
+              <el-option
+              v-for="item in connectStatus"
+              :key="item.dictValue"
+              :label="item.dictLabel"
+              :value="item.dictValue">
+              </el-option>
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="设备启用状态" prop="status">
+          <el-switch
+            class="switch"
+            v-model="form.status"
+            active-color="#13ce66"
+            inactive-color="#eaecf0"
+            :active-value="1"
+            :inactive-value="0"
+            active-text="启用"
+            inactive-text="停用"
+            >
+          </el-switch>
         </el-form-item>
-        <el-form-item label="设备启用状态" prop="status">
-          <el-select v-model="form.status" placeholder="请选择状态">
-            <el-option
-            v-for="item in deviceStatus"
-            :key="item.dictValue"
-            :label="item.dictLabel"
-            :value="item.dictValue">
-            </el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="ip地址" prop="ipAddress">
-          <el-input v-model="form.ipAddress" placeholder="请输入ip地址" />
-        </el-form-item>
-        <el-form-item label="柜组名称" prop="cabinetName">
-          <el-input v-model="form.cabinetName" placeholder="请输入柜组名称" />
-        </el-form-item>
-        <el-form-item label="放置地点" prop="placement">
-          <el-input v-model="form.placement" placeholder="请输入放置地点" />
-        </el-form-item>
-        <el-form-item label="柜格数" prop="cellCount">
-          <el-input v-model="form.cellCount" placeholder="请输入柜格数" />
-        </el-form-item>
-        <el-form-item label="区域" prop="locationIds">
-          <el-cascader
-          v-model="form.locationIds"
-          :options="areaOptions"
-          @change="handleAreaChange"
-          :disabled="disabled"
-          :props="{
-            checkStrictly:true,
-            label:'regionName',
-            value:'id',
-          }"
-          clearable></el-cascader>
-        </el-form-item>
-        <el-form-item label="com口" prop="com">
-          <el-input v-model="form.com" placeholder="请输入com口" />
-        </el-form-item>
-        <el-form-item label="开启超时时间(秒)" prop="openOutTime">
-          <el-input v-model="form.openOutTime" placeholder="请输入开启超时时间"></el-input>
-        </el-form-item>
-        <el-form-item label="最长开门时间(秒)" prop="openMaxTime">
-          <el-input v-model="form.openMaxTime" placeholder="请输入最长开门时间"></el-input>
-        </el-form-item>
-        <el-form-item label="mac" prop="mac">
-          <el-input v-model="form.mac" placeholder="请输入mac" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input style="width: 450px;" type="textarea" v-model="form.remark" placeholder="请输入内容" />
-        </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="ip地址" prop="ipAddress">
+            <el-input v-model="form.ipAddress" placeholder="请输入ip地址" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="柜组名称" prop="cabinetName">
+            <el-input v-model="form.cabinetName" placeholder="请输入柜组名称" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="放置地点" prop="placement">
+            <el-input v-model="form.placement" placeholder="请输入放置地点" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="柜格数" prop="cellCount">
+            <el-input v-model="form.cellCount" placeholder="请输入柜格数" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="区域" prop="locationIds">
+            <el-cascader
+            v-model="form.locationIds"
+            :options="areaOptions"
+            @change="handleAreaChange"
+            :disabled="disabled"
+            :props="{
+              checkStrictly:true,
+              label:'regionName',
+              value:'id',
+            }"
+            clearable></el-cascader>
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="com口" prop="com">
+            <el-input v-model="form.com" placeholder="请输入com口" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="开启超时时间(秒)" prop="openOutTime">
+            <el-input v-model="form.openOutTime" placeholder="请输入开启超时时间"></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="最长开门时间(秒)" prop="openMaxTime">
+            <el-input v-model="form.openMaxTime" placeholder="请输入最长开门时间"></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="mac" prop="mac">
+            <el-input v-model="form.mac" placeholder="请输入mac" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="20">
+          <el-form-item label="备注" prop="remark">
+            <el-input style="width: 450px;" type="textarea" v-model="form.remark" placeholder="请输入内容" />
+          </el-form-item>
+        </el-col>
       </el-form>
+    </el-row>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
@@ -195,6 +224,36 @@ import { getParentsById } from "@/utils/ruoyi.js";
 export default {
   name: "Cabinet",
   data() {
+    let validateOpenMaxTime = (rule, value, callback) => {
+      let reg = /^\d+$/;
+      if (!value) {
+        callback(new Error('最长开门时间不能为空'));
+      }else if(!reg.test(value)) {
+        callback(new Error('最长开门时间必须为整数'));
+      } else {
+        callback();
+      }
+    }
+    let validateOpenOutTime = (rule, value, callback) => {
+      let reg = /^\d+$/;
+      if (!value) {
+        callback(new Error('开启超时时间不能为空'));
+      }else if(!reg.test(value)) {
+        callback(new Error('开启超时时间必须为整数'));
+      } else {
+        callback();
+      }
+    }
+    let validateCellCount = (rule, value, callback) => {
+      let reg = /^\d+$/;
+      if (!value) {
+        callback(new Error('柜格数不能为空'));
+      }else if(!reg.test(value)) {
+        callback(new Error('柜格数必须为整数'));
+      } else {
+        callback();
+      }
+    }
     return {
       // 遮罩层
       loading: true,
@@ -214,6 +273,7 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+      dialogEdit:false,
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -258,16 +318,16 @@ export default {
           { required: true, message: "放置地点不能为空", trigger: "blur" }
         ],
         cellCount: [
-          { required: true, message: "柜格数不能为空", trigger: "blur" }
+          { required: true, validator:validateCellCount, trigger: "blur" }
         ],
         com: [
           { required: true, message: "com口不能为空", trigger: "blur" }
         ],
         openOutTime: [
-          { required: true, message: "开启超时时间不能为空", trigger: "blur" }
+          { required: true, validator:validateOpenOutTime, trigger: "blur" }
         ],
         openMaxTime: [
-          { required: true, message: "最长开门时间不能为空", trigger: "blur" }
+          { required: true, validator:validateOpenMaxTime, trigger: "blur" }
         ],
         mac: [
           { required: true, message: "mac不能为空", trigger: "blur" }
@@ -318,6 +378,7 @@ export default {
     // 取消按钮
     cancel() {
       this.open = false;
+      this.dialogEdit = false
       this.reset();
     },
     // 表单重置
@@ -367,7 +428,8 @@ export default {
       this.title = "添加在位柜";
     },
     /** 修改按钮操作 */
-    handleUpdate(row) {
+    handleUpdate(row,type) {
+      this.dialogEdit = true
       this.reset();
       const id = row.id || this.ids
       getCabinet(id).then(response => {
@@ -427,3 +489,26 @@ export default {
   }
 };
 </script>
+<style lang="scss" scoped>
+  ::v-deep.switch{
+    .el-switch__label {
+      position: absolute;
+      display: none;
+      color: #fff;
+    }
+    .el-switch__label--right {
+      z-index: 1;
+      right: 22px;
+    }
+    .el-switch__label--left {
+      z-index: 1;
+      left: 22px;
+    }
+    .el-switch__label.is-active {
+      display: block;
+    }
+    .el-switch__core{
+      width: 60px !important;
+    }
+  }
+</style>

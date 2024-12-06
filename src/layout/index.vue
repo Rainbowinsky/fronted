@@ -54,9 +54,6 @@ export default {
       return variables;
     }
   },
-  destroyed() { 
-    console.log('销毁！！！')
-  },
   methods: {
     handleClickOutside() {
       this.$store.dispatch('app/closeSideBar', { withoutAnimation: false })

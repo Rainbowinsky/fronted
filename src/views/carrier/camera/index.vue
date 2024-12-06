@@ -179,7 +179,7 @@
           }"
           clearable></el-cascader>
         </el-form-item>
-        <el-form-item label="连接状态" prop="connectStatus">
+        <el-form-item label="连接状态" prop="connectStatus" v-if="dialogEdit">
           <el-select v-model="form.connectStatus" placeholder="请选择状态">
             <el-option
             v-for="item in connectStatus"
@@ -292,6 +292,7 @@ export default {
       videoShow: false,
       webRtcServer:null,
       disabled: false,
+      dialogEdit:false,
       carrCameraStatus: [],
       carrCameraType: [],
       carrCameraConnectType: [], 
@@ -433,6 +434,7 @@ export default {
     // 取消按钮
     cancel() {
       this.open = false;
+      this.dialogEdit = false;
       this.reset();
     },
     // 表单重置
@@ -507,6 +509,7 @@ export default {
     },
     /** 修改按钮操作 */
     async handleUpdate(row) {
+      this.dialogEdit = true
       this.reset();
       const id = row.id || this.ids
       let req = await listUser()

@@ -202,15 +202,20 @@
         <el-table-column label="序号" align="center" type="index" />
         <el-table-column label="载体名称" align="center" width="100" prop="mediumName" />
         <el-table-column label="载体密级" align="center" width="100" prop="securityLevelName" />
+        <el-table-column label="载体状态" align="center" width="100" prop="mediumStatusName" />
         <el-table-column label="载体类型" align="center" width="100" prop="mediumTypeName" />
         <el-table-column label="持有人" align="center" width="100" prop="holderName" />
         <el-table-column label="单位" align="center" width="100" prop="companyName" />
         <el-table-column label="部门" align="center" width="100" prop="departmentName" />
         <el-table-column label="户籍化编码" align="center" width="100" prop="encryptedRegistrationCode" />
-        <el-table-column label="载体序列号" align="center" width="100" prop="deviceSerialNumber" />
-        <el-table-column label="记录时间" align="center" width="100" prop="" />
-        <el-table-column label="记录类型" align="center" width="100" prop="" />
-        <el-table-column label="记录位置" align="center" width="100" prop="" />
+        <el-table-column label="载体序列号" align="center" width="100" prop="mediumNumber" />
+        <el-table-column label="记录时间" align="center" width="100" prop="createTime" />
+        <el-table-column label="记录类型" align="center" width="100" prop="operateType" />
+        <el-table-column label="记录位置" align="center" width="100" prop="">
+          <template slot-scope="scope">
+            <div>{{ scope.row.cabinetName }}-{{ scope.row.cabinetItemCode }}</div>
+          </template>
+        </el-table-column>
       </el-table>
       <pagination
         v-show="dialogColumn.total>0"
