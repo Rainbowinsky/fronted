@@ -27,7 +27,7 @@
         </template>
       </el-table-column>
       <el-table-column label="内容" align="center" prop="noticeContent" />
-      <el-table-column label="业务类型" align="center" prop="bizType" />
+      <!-- <el-table-column label="业务类型" align="center" prop="bizType" /> -->
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
