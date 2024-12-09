@@ -120,6 +120,7 @@
             v-hasPermi="['carrier:CarrierInfo:remove']"
             v-if="scope.row.status ==1 || scope.row.status ==0"
           >删除</el-button> -->
+          <el-button size="mini" type="text" style="margin-left: 0;" @click="bindEPCInfo(scope.row.id)">绑定标签</el-button>
           <el-button
             size="mini"
             type="text"
@@ -471,7 +472,7 @@
 import { getToken } from "@/utils/auth";
 import { listData } from "@/api/system/dict/data";
 import { listUser, deptTreeSelect } from "@/api/system/user";
-import { listCarrierInfo, getCarrierInfo, delCarrierInfo, addCarrierInfo, updateCarrierInfo,getSelectCarrCabinet } from "@/api/carrier/CarrierInfo";
+import { listCarrierInfo, getCarrierInfo, delCarrierInfo, addCarrierInfo, updateCarrierInfo,getSelectCarrCabinet,carrierBindEpc } from "@/api/carrier/CarrierInfo";
 import { listDept } from "@/api/system/dept";
 import { getDays } from "@/utils/index";
 
@@ -525,7 +526,6 @@ export default {
         number: null,
         rfid: null,
         type:null,
-        type: null,
       },
       disabled:false,
       // 表单参数
@@ -1056,6 +1056,59 @@ export default {
     download() {
       let host = window.location.origin
       window.open(`${host}/download/RFID-Register.zip`)
+    },
+    //录入rfid
+    bindEPCInfo(id) {
+      let that = this;
+      axios({
+        method: 'post',
+        url: `http://localhost:7702/rfid/read-one`,
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        }
+      }).then(data => {
+        console.log(data);
+        if (data.data.code !== 200) {
+          this.$message({
+            message: data.data.msg,
+            type: 'warning'
+          });
+          return;
+        }
+        let reqData = data.data.data[0];
+        console.log(reqData);
+        let epid = reqData.data;
+        let tid = reqData.tid;
+        //确认框
+        this.$confirm('确认绑定编号[' + epid + ']标签？', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(() => {
+          carrierBindEpc(id, epid).then(res => {
+            if (res.code === 200) {
+              that.$message({
+                message: '绑定成功',
+                type: 'success'
+              });
+              that.getList();
+            } else {
+              that.$message({
+                message: res.msg,
+                type: 'error'
+              });
+            }
+          });
+        }).catch(() => {
+        });
+      }).catch(e => {
+        console.log(e);
+        this.$message({
+          message: '请运行驱动',
+          type: 'warning'
+        });
+        console.log('错误', e);
+      });
     },
   }
 };
