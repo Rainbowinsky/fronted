@@ -147,7 +147,7 @@ import lineChart from "./components/Linechart"
 import pieChart from "./components/Piecharts"
 import barChart from "./components/BarChart"
 import gj_red from "@/assets/images/gj_red.png"
-
+import { mapState } from 'vuex';
 export default {
   name: 'Screen',
   data() {
@@ -179,6 +179,19 @@ export default {
     lineChart,
     pieChart,
     barChart,
+  },
+  computed: {
+    ...mapState({
+      msgNum: state => state.user.msgNum,
+    })
+  },
+  watch: {
+    'msgNum': {
+      handler(oldVal,newVal) {
+        this.getAlarm()
+      },
+      deep: true
+    }
   },
   methods: {
     bgColors() {
