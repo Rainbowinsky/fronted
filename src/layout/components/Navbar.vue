@@ -79,9 +79,12 @@ import Search from '@/components/HeaderSearch'
 import RuoYiGit from '@/components/RuoYi/Git'
 import RuoYiDoc from '@/components/RuoYi/Doc'
 import { getPersonalList } from "@/api/system/user";
+import Scoket from "@/utils/scoket.js"
+import { listConfig } from "@/api/system/config";
 export default {
   data () {
     return {
+      ws:null,
       messageList: [],
       msgTotal: 0,
       times:null,
@@ -122,8 +125,42 @@ export default {
   },
   mounted() {
     this.getMessage(true);
+    this.getConfig().then((configValue) => {
+      this.createWebSoket(configValue)
+    })
+    
   },
   methods: {
+    createWebSoket(configValue) {
+      // 没有特殊要求传参 随意定
+      this.ws = new Scoket(1, configValue)
+      this.ws.subscribe('msg', (data) => {
+        this.onWsMessage(data)
+      })
+    },
+    onWsMessage(data) {
+      if (!this.isJsonString(data)) {
+        console.log(data, '接受的消息')
+        this.$store.dispatch('setMsgNum', 1)
+        this.$notify({
+          title: '警告',
+          message: data,
+          type: 'warning'
+        });
+      }
+    },
+    isJsonString(str) {
+      try {
+        JSON.parse(str);
+      } catch (e) {
+        return false;
+      }
+      return true;
+    },
+    async getConfig() {
+      let res = await listConfig({ configKey: 'sys.webSocket.str' })
+      return res.rows[0]?.configValue
+    },
     toMessage() {
       this.$router.push({ path: '/message/message' })
     },
@@ -138,7 +175,7 @@ export default {
     setIntervalMsg() {
       this.times = setInterval(() => {
         this.getMessage(false)
-      }, 5000)
+      }, 10000)
     },
     toggleSideBar() {
       this.$store.dispatch('app/toggleSideBar')
@@ -151,6 +188,9 @@ export default {
       }).then(() => {
         clearInterval(this.times);
         this.times = null;
+        // 关闭scoket
+        this.ws.closeWebsocket()
+        this.ws.unsubscribe('msg')
         this.$store.dispatch('LogOut').then(() => {
           location.href = '/index';
         })
