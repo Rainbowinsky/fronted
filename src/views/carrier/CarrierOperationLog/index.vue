@@ -20,7 +20,7 @@
         placeholder="请选择载体类型"
         v-model="queryParams.type"
         clearable>
-          <el-option 
+          <el-option
           v-for="item in carrierOptions"
           :key="item.dictValue"
           :label="item.dictLabel"
@@ -33,7 +33,7 @@
         placeholder="请选择密级"
         v-model="queryParams.securityLevel"
         clearable>
-          <el-option 
+          <el-option
           v-for="item in secrecyLevel"
           :key="item.dictValue"
           :label="item.dictLabel"
@@ -60,7 +60,7 @@
           placeholder="请选择负责人"
           v-model="queryParams.responsiblePersonId"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in seletUser"
             :key="item.userId"
             :label="`${item.nickName} (${item.userName})`"
@@ -74,7 +74,7 @@
         @change="handleCabinetGroupChange"
         v-model="queryParams.cabinetGroupId"
         clearable>
-          <el-option 
+          <el-option
           v-for="item in cabinetList"
           :key="item.id"
           :label="item.cabinetName"
@@ -87,7 +87,7 @@
         placeholder="请选择柜组"
         v-model="queryParams.cabinetCellId"
         clearable>
-          <el-option 
+          <el-option
           v-for="item in cabinetItemList"
           :key="item.id"
           :label="item.number"
@@ -175,7 +175,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -210,7 +210,7 @@
         <el-table-column label="户籍化编码" align="center" width="100" prop="encryptedRegistrationCode" />
         <el-table-column label="载体序列号" align="center" width="100" prop="mediumNumber" />
         <el-table-column label="记录时间" align="center" width="100" prop="createTime" />
-        <el-table-column label="记录类型" align="center" width="100" prop="operateType" />
+        <el-table-column label="记录类型" align="center" width="100" prop="recodeType" />
         <el-table-column label="记录位置" align="center" width="100" prop="">
           <template slot-scope="scope">
             <div>{{ scope.row.cabinetName }}-{{ scope.row.cabinetItemCode }}</div>
@@ -320,7 +320,7 @@ export default {
       let req = await listUser()
       this.seletUser = req.rows
     },
-    
+
     // 获取类型 密级
     async getDictData(type) {
       let res = await listData({ dictType: 'secrecy_level' })
