@@ -475,6 +475,7 @@ import { listUser, deptTreeSelect } from "@/api/system/user";
 import { listCarrierInfo, getCarrierInfo, delCarrierInfo, addCarrierInfo, updateCarrierInfo,getSelectCarrCabinet,carrierBindEpc } from "@/api/carrier/CarrierInfo";
 import { listDept } from "@/api/system/dept";
 import { getDays } from "@/utils/index";
+import axios from 'axios'
 
 export default {
   name: "CarrierInfo",
