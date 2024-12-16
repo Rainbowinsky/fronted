@@ -246,7 +246,7 @@
         </el-form>
         <el-row :gutter="20">
           <el-table v-loading="dataLoading" :data="carrier.list" ref="carrierTable" @selection-change="selectionChange" row-key="id">
-            <el-table-column :reserve-selection="true" type="selection" :selectable="selectable" width="55" align="center" />
+            <el-table-column :reserve-selection="true" type="selection" width="55" align="center" />
             <el-table-column label="载体编号" align="center" prop="number" />
             <el-table-column label="载体名称" align="center" prop="name" />
             <el-table-column label="责任人" align="center" prop="responsiblePerson" />
@@ -452,9 +452,9 @@ export default {
     this.levelOption = await this.getlistData('borrow_level')
   },
   methods: {
-    selectable(row, index) {
-      return row.status == 1
-    },
+    // selectable(row, index) {
+    //   return row.status == 1
+    // },
     async getlistData(dictType) {
       let res = await listData({ dictType })
       return res.rows
