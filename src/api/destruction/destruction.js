@@ -70,3 +70,12 @@ export function postSelectDestructionFlowList(data) {
   })
 }
 
+// 审批管理_载体销毁_审批历史记录查询
+export function postDestructionFlowReccordList(data) {
+  return request({
+    url: '/carrier/destruction/selectDestructionFlowReccordList',
+    method: 'post',
+    data,
+  })
+}
+

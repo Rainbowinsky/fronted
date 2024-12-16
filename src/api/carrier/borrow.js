@@ -144,3 +144,12 @@ export function getExamineRevoke(data) {
   })
 }
 
+// 借阅审批历史记录查询
+export function getExamineBorrowRecords(params) {
+  return request({
+    url: '/carrier/borrow/examineBorrowRecords',
+    method: 'get',
+    params
+  })
+}
+

@@ -1,137 +1,241 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="110px">
-      <el-form-item label="载体名称" prop="name">
-        <el-input
-          v-model="queryParams.name"
-          placeholder="请输入载体名称"
-          clearable
+    <el-tabs v-model="activeName" @tab-click="handleClick">
+      <el-tab-pane label="待审批" name="1">
+        <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="110px">
+          <el-form-item label="载体名称" prop="name">
+            <el-input
+              v-model="queryParams.name"
+              placeholder="请输入载体名称"
+              clearable
+            />
+          </el-form-item>
+          <el-form-item label="申请人" prop="applicant">
+            <el-select
+            filterable
+            placeholder="请选择申请人"
+            v-model="queryParams.applicant"
+            clearable>
+              <el-option 
+              v-for="item in seletUser"
+              :key="item.userId"
+              :label="`${item.nickName} (${item.userName})`"
+              :value="item.userId">
+              </el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="载体类型" prop="type">
+            <el-select
+            placeholder="请选择载体类型"
+            v-model="queryParams.type"
+            clearable>
+              <el-option 
+              v-for="item in carrierOptions"
+              :key="item.dictValue"
+              :label="item.dictLabel"
+              :value="item.dictValue">
+              </el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="密级" prop="securityLevel">
+            <el-select
+            placeholder="请选择密级"
+            v-model="queryParams.securityLevel"
+            clearable>
+              <el-option 
+              v-for="item in secrecyLevel"
+              :key="item.dictValue"
+              :label="item.dictLabel"
+              :value="item.dictValue">
+              </el-option>
+            </el-select>
+          </el-form-item>
+          <!-- <el-form-item label="审批状态" prop="applyStatus">
+            <el-select
+            placeholder="请选择审批状态"
+            v-model="queryParams.applyStatus">
+              <el-option 
+              v-for="item in statusOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value">
+              </el-option>
+            </el-select>
+          </el-form-item> -->
+          <el-form-item label="创建时间" prop="date"></el-form-item>
+            <el-date-picker
+              v-model="queryParams.date"
+              type="datetimerange"
+              range-separator="至"
+              value-format="yyyy-MM-dd HH:mm:ss"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期">
+            </el-date-picker>
+          <el-form-item style="margin-left: 12px;">
+            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+            <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+          </el-form-item>
+        </el-form>
+        <el-table v-loading="loading" :data="checkinList">
+          <!-- <el-table-column type="selection" width="55" align="center" /> -->
+          <el-table-column type="index" label="序号" width="50" align="center" />
+          <el-table-column label="载体名称" align="center" prop="name" />
+          <el-table-column label="申请人" align="center" prop="applicantName"/>
+          <!-- <el-table-column label="审批人" align="center" prop="responsiblePerson" /> -->
+          <el-table-column label="载体类型" align="center" prop="typeName" />
+          <el-table-column label="保密级别" align="center" prop="securityLevelName" />
+          <el-table-column label="状态" align="center" prop="applyStatus">
+            <template slot-scope="{row}">
+              <div style="color: #07c854;"> {{ row.applyStatus==0? '审批中' : '审批完成' }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column label="创建时间" align="center" prop="createTime" />
+          <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+            <template slot-scope="scope">
+              <el-button
+                size="mini"
+                type="text"
+                @click="handleApprove(scope.row,'edit')"
+                v-hasPermi="['approves:checkinApprove:flow']"
+              >审批</el-button>
+              <el-button
+                v-if="userId == scope.row.applicant"
+                size="mini"
+                type="text"
+                @click="handleApprove(scope.row,'view')"
+              >详情</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+        <pagination
+          v-show="total>0"
+          :total="total"
+          :page.sync="queryParams.pageNum"
+          :limit.sync="queryParams.pageSize"
+          @pagination="getList"
         />
-      </el-form-item>
-      <el-form-item label="申请人" prop="responsiblePersonId">
-        <el-select
-        filterable
-        placeholder="请选择申请人"
-        v-model="queryParams.responsiblePersonId"
-        clearable>
-          <el-option 
-          v-for="item in seletUser"
-          :key="item.userId"
-          :label="`${item.nickName} (${item.userName})`"
-          :value="item.userId">
-          </el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="载体类型" prop="type">
-        <el-select
-        placeholder="请选择载体类型"
-        v-model="queryParams.type"
-        clearable>
-          <el-option 
-          v-for="item in carrierOptions"
-          :key="item.dictValue"
-          :label="item.dictLabel"
-          :value="item.dictValue">
-          </el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="密级" prop="securityLevel">
-        <el-select
-        placeholder="请选择密级"
-        v-model="queryParams.securityLevel"
-        clearable>
-          <el-option 
-          v-for="item in secrecyLevel"
-          :key="item.dictValue"
-          :label="item.dictLabel"
-          :value="item.dictValue">
-          </el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="审批状态" prop="applyStatus">
-        <el-select
-        placeholder="请选择审批状态"
-        v-model="queryParams.applyStatus">
-          <el-option 
-          v-for="item in statusOptions"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value">
-          </el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="创建时间" prop="date"></el-form-item>
-        <el-date-picker
-          v-model="queryParams.date"
-          type="datetimerange"
-          range-separator="至"
-          value-format="yyyy-MM-dd HH:mm:ss"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期">
-        </el-date-picker>
-      <el-form-item style="margin-left: 12px;">
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
-    </el-form>
-
-    <!-- <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['carrier:checkin:export']"
-        >导出</el-button>
-      </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
-    </el-row> -->
-    <el-table v-loading="loading" :data="checkinList" @selection-change="handleSelectionChange">
-      <!-- <el-table-column type="selection" width="55" align="center" /> -->
-      <el-table-column type="index" label="序号" width="50" align="center" />
-      <el-table-column label="载体名称" align="center" prop="name" />
-      <el-table-column label="申请人" align="center" prop="responsiblePerson" />
-      <!-- <el-table-column label="审批人" align="center" prop="responsiblePerson" /> -->
-      <el-table-column label="载体类型" align="center" prop="typeName" />
-      <el-table-column label="保密级别" align="center" prop="securityLevelName" />
-      <el-table-column label="状态" align="center" prop="applyStatus">
-        <template slot-scope="{row}">
-          <div style="color: #07c854;"> {{ row.applyStatus==0? '审批中' : '审批完成' }}</div>
-        </template>
-      </el-table-column>
-      <el-table-column label="创建时间" align="center" prop="createTime" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            @click="handleApprove(scope.row,'edit')"
-            v-hasPermi="['approves:checkinApprove:flow']"
-          >审批</el-button>
-          <el-button
-            v-if="userId == scope.row.applicant"
-            size="mini"
-            type="text"
-            @click="handleApprove(scope.row,'view')"
-          >详情</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+      </el-tab-pane>
+      <el-tab-pane label="历史审批" name="2">
+        <el-form :model="historyParams" ref="historyForm" size="small" :inline="true" label-width="110px">
+          <el-form-item label="载体名称" prop="name">
+            <el-input
+              v-model="historyParams.name"
+              placeholder="请输入载体名称"
+              clearable
+            />
+          </el-form-item>
+          <el-form-item label="申请人" prop="applicant">
+            <el-select
+            filterable
+            placeholder="请选择申请人"
+            v-model="historyParams.applicant"
+            clearable>
+              <el-option 
+              v-for="item in seletUser"
+              :key="item.userId"
+              :label="`${item.nickName} (${item.userName})`"
+              :value="item.userId">
+              </el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="载体类型" prop="type">
+            <el-select
+            placeholder="请选择载体类型"
+            v-model="historyParams.type"
+            clearable>
+              <el-option 
+              v-for="item in carrierOptions"
+              :key="item.dictValue"
+              :label="item.dictLabel"
+              :value="item.dictValue">
+              </el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="密级" prop="securityLevel">
+            <el-select
+            placeholder="请选择密级"
+            v-model="historyParams.securityLevel"
+            clearable>
+              <el-option 
+              v-for="item in secrecyLevel"
+              :key="item.dictValue"
+              :label="item.dictLabel"
+              :value="item.dictValue">
+              </el-option>
+            </el-select>
+          </el-form-item>
+          <!-- <el-form-item label="审批状态" prop="applyStatus">
+            <el-select
+            placeholder="请选择审批状态"
+            v-model="queryParams.applyStatus">
+              <el-option 
+              v-for="item in statusOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value">
+              </el-option>
+            </el-select>
+          </el-form-item> -->
+          <el-form-item label="创建时间" prop="date"></el-form-item>
+            <el-date-picker
+              v-model="historyParams.date"
+              type="datetimerange"
+              range-separator="至"
+              value-format="yyyy-MM-dd HH:mm:ss"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期">
+            </el-date-picker>
+          <el-form-item style="margin-left: 12px;">
+            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+            <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+          </el-form-item>
+        </el-form>
+        <el-table v-loading="loading" :data="history.list">
+          <!-- <el-table-column type="selection" width="55" align="center" /> -->
+          <el-table-column type="index" label="序号" width="50" align="center" />
+          <el-table-column label="载体名称" align="center" prop="name" />
+          <el-table-column label="申请人" align="center" prop="applicantName" />
+          <!-- <el-table-column label="审批人" align="center" prop="responsiblePerson" /> -->
+          <el-table-column label="载体类型" align="center" prop="typeName" />
+          <el-table-column label="保密级别" align="center" prop="securityLevelName" />
+          <el-table-column label="状态" align="center" prop="applyStatus">
+            <template slot-scope="{row}">
+              <div style="color: #07c854;"> {{ row.applyStatus==0? '审批中' : '审批完成' }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column label="创建时间" align="center" prop="createTime" />
+          <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+            <template slot-scope="scope">
+              <!-- <el-button
+                size="mini"
+                type="text"
+                @click="handleApprove(scope.row,'edit')"
+                v-hasPermi="['approves:checkinApprove:flow']"
+              >审批</el-button> -->
+              <el-button
+                v-if="userId == scope.row.applicant"
+                size="mini"
+                type="text"
+                @click="handleApprove(scope.row,'view')"
+              >详情</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+        <pagination
+          v-show="history.total>0"
+          :total="history.total"
+          :page.sync="historyParams.pageNum"
+          :limit.sync="historyParams.pageSize"
+          @pagination="getListHistory"
+        />
+      </el-tab-pane>
+    </el-tabs>
     
-    <pagination
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
   </div>
 </template>
 
 <script>
-import { listCheckin,getSelectCarrCheckinFlowList, getCheckin, delCheckin, addCheckin, updateCheckin } from "@/api/carrier/checkin";
+import { listCheckin,getSelectCarrCheckinFlowList,getCarrCheckinFlowReccordList} from "@/api/carrier/checkin";
 import { listData } from "@/api/system/dict/data";
 import { listUser } from "@/api/system/user";
 import { mapGetters } from "vuex";
@@ -139,6 +243,8 @@ export default {
   name: "CheckinApprove",
   data() {
     return {
+      activeName: '1',
+      loading:true,
       // 选中数组
       ids: [],
       // 非单个禁用
@@ -161,9 +267,8 @@ export default {
         pageSize: 10,
         type: null,
         name:null,
-        responsiblePersonId: null,
+        applicant: null,
         securityLevel: null,
-        applyStatus:0,
         date:[],
       },
       statusOptions: [
@@ -172,11 +277,25 @@ export default {
       ],
       carrierOptions: [],
       secrecyLevel:[],
-      seletUser:[],
+      seletUser: [],
+      historyParams: {
+        pageNum: 1,
+        pageSize: 10,
+        type: null,
+        name:null,
+        applicant: null,
+        securityLevel: null,
+        date:[],
+      },
+      history: {
+        list: [],
+        total: 0,
+      }
     };
   },
   created() {
     this.getList();
+    this.getListHistory();
     this.listData();
     this.getlistUser();
   },
@@ -188,6 +307,9 @@ export default {
     if (refresh) this.getList()
   },
   methods: {
+    handleClick(tab, event) {
+      
+    },
     async getlistUser() {
       let req = await listUser()
       this.seletUser = req.rows
@@ -205,6 +327,20 @@ export default {
       let req = await listData({ dictType: 'secrecy_level' })
       this.secrecyLevel = req.rows
     },
+    async getListHistory() {
+      this.loading = true;
+      let params = {
+        ...this.historyParams,
+        startTime: this.historyParams.date.length? this.historyParams.date[0] : '',
+        endTime: this.historyParams.date.length? this.historyParams.date[1] : '',
+      }
+      delete params.date
+      let res = await getCarrCheckinFlowReccordList(params)
+      this.history.list = res.rows
+      this.history.total = res.total
+      this.loading = false;
+    },
+    
     /** 查询载体登记申请列表 */
     getList() {
       this.loading = true;
@@ -222,13 +358,23 @@ export default {
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      if (this.activeName == '1') {
+        this.queryParams.pageNum = 1;
+        this.getList();
+      } else {
+        this.historyParams.pageNum = 1;
+        this.getListHistory();
+      }
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
-      this.queryParams.date = []
+      if (this.activeName == '1') {
+        this.resetForm("queryForm");
+        this.queryParams.date = []
+      } else {
+        this.resetForm("historyForm");
+        this.historyParams.date = []
+      }
       this.handleQuery();
     },
     // 多选框选中数据
@@ -264,3 +410,9 @@ export default {
   }
 };
 </script>
+<style lang="scss" scoped>
+  ::v-deep .el-tabs__content{
+    overflow: visible;
+  }
+
+</style>

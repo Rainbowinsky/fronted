@@ -1,70 +1,166 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px">
-      <el-form-item label="申请单号" prop="applyNumber">
-        <el-input
-          v-model="queryParams.applyNumber"
-          placeholder="请输入申请单号"
-          clearable
-          @keyup.enter.native="handleQuery"
+    <el-tabs v-model="activeName" @tab-click="handleClick">
+      <el-tab-pane label="待审批" name="1">
+        <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px">
+          <el-form-item label="申请单号" prop="applyNumber">
+            <el-input
+              v-model="queryParams.applyNumber"
+              placeholder="请输入申请单号"
+              clearable
+            />
+          </el-form-item>
+          <el-form-item label="申请人" prop="applicant">
+            <el-select
+            filterable
+            placeholder="请选择申请人"
+            v-model="queryParams.applicant"
+            clearable>
+              <el-option 
+              v-for="item in seletUser"
+              :key="item.userId"
+              :label="`${item.nickName} (${item.userName})`"
+              :value="item.userId">
+              </el-option>
+            </el-select>
+          </el-form-item>
+          <!-- <el-form-item label="申请类型" prop="level">
+            <el-select v-model="queryParams.level" clearable placeholder="请选择申请类型">
+              <el-option 
+                v-for="item in levelOption"
+                :key="item.dictValue"
+                :label="item.dictLabel"
+                :value="item.dictValue">
+              </el-option>
+            </el-select>
+          </el-form-item> -->
+          <el-form-item>
+            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+            <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+          </el-form-item>
+        </el-form>
+        <el-table v-loading="loading" :data="distributeList" @selection-change="handleSelectionChange">
+          <!-- <el-table-column type="selection" width="55" align="center" /> -->
+          <!-- <el-table-column label="编号" align="center" prop="code" /> -->
+          <el-table-column label="申请单号" align="center" prop="applyNumber" />
+          <el-table-column label="申请标题" align="center" prop="applyTitle" />
+          <el-table-column label="申请用途" align="center" prop="purpose" />
+          <el-table-column label="申请类型" align="center" prop="levelName" />
+          <!-- <el-table-column label="申请类型" align="center" prop="applyNumber" /> -->
+          <el-table-column label="申请人" align="center" prop="applicantName" />
+          <el-table-column label="经办人" align="center" prop="operators" />
+          <el-table-column label="预计申请时间" align="center" prop="distributeDate" />
+          <el-table-column label="状态" align="center" prop="stateName" >
+            <template slot-scope="{row}">
+              <div style="color: #07c854;">{{ row.stateName }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+            <template slot-scope="scope">
+              <el-button
+                size="mini"
+                type="text"
+                @click="handleApprove(scope.row,'edit')"
+                v-hasPermi="['approves:distributeApprove:flow']"
+              >审批</el-button>
+              <el-button
+                v-if="userId == scope.row.applicant"
+                size="mini"
+                type="text"
+                @click="handleApprove(scope.row,'view')"
+              >详情</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+        <pagination
+          v-show="total>0"
+          :total="total"
+          :page.sync="queryParams.pageNum"
+          :limit.sync="queryParams.pageSize"
+          @pagination="getList"
         />
-      </el-form-item>
-      <!-- <el-form-item label="申请类型" prop="level">
-        <el-select v-model="queryParams.level" clearable placeholder="请选择申请类型">
-          <el-option 
-            v-for="item in levelOption"
-            :key="item.dictValue"
-            :label="item.dictLabel"
-            :value="item.dictValue">
-          </el-option>
-        </el-select>
-      </el-form-item> -->
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
-    </el-form>
-    <el-table v-loading="loading" :data="distributeList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <!-- <el-table-column label="编号" align="center" prop="code" /> -->
-      <el-table-column label="申请单号" align="center" prop="applyNumber" />
-      <el-table-column label="申请标题" align="center" prop="applyTitle" />
-      <el-table-column label="申请用途" align="center" prop="purpose" />
-      <el-table-column label="申请类型" align="center" prop="levelName" />
-      <!-- <el-table-column label="申请类型" align="center" prop="applyNumber" /> -->
-      <el-table-column label="申请人" align="center" prop="applicantName" />
-      <el-table-column label="经办人" align="center" prop="operators" />
-      <el-table-column label="预计申请时间" align="center" prop="distributeDate" />
-      <el-table-column label="状态" align="center" prop="stateName" >
-        <template slot-scope="{row}">
-          <div style="color: #07c854;">{{ row.stateName }}</div>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            @click="handleApprove(scope.row,'edit')"
-            v-hasPermi="['approves:distributeApprove:flow']"
-          >审批</el-button>
-          <el-button
-            v-if="userId == scope.row.applicant"
-            size="mini"
-            type="text"
-            @click="handleApprove(scope.row,'view')"
-          >详情</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+      </el-tab-pane>
+      <el-tab-pane label="审批历史" name="2">
+        <el-form :model="historyParams" ref="historyForm" size="small" :inline="true" label-width="68px">
+          <el-form-item label="申请单号" prop="applyNumber">
+            <el-input
+              v-model="historyParams.applyNumber"
+              placeholder="请输入申请单号"
+              clearable
+            />
+          </el-form-item>
+          <el-form-item label="申请人" prop="applicant">
+            <el-select
+            filterable
+            placeholder="请选择申请人"
+            v-model="historyParams.applicant"
+            clearable>
+              <el-option 
+              v-for="item in seletUser"
+              :key="item.userId"
+              :label="`${item.nickName} (${item.userName})`"
+              :value="item.userId">
+              </el-option>
+            </el-select>
+          </el-form-item>
+          <!-- <el-form-item label="申请类型" prop="level">
+            <el-select v-model="queryParams.level" clearable placeholder="请选择申请类型">
+              <el-option 
+                v-for="item in levelOption"
+                :key="item.dictValue"
+                :label="item.dictLabel"
+                :value="item.dictValue">
+              </el-option>
+            </el-select>
+          </el-form-item> -->
+          <el-form-item>
+            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+            <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+          </el-form-item>
+        </el-form>
+        <el-table v-loading="loading" :data="history.list">
+          <!-- <el-table-column type="selection" width="55" align="center" /> -->
+          <!-- <el-table-column label="编号" align="center" prop="code" /> -->
+          <el-table-column label="申请单号" align="center" prop="applyNumber" />
+          <el-table-column label="申请标题" align="center" prop="applyTitle" />
+          <el-table-column label="申请用途" align="center" prop="purpose" />
+          <el-table-column label="申请类型" align="center" prop="levelName" />
+          <el-table-column label="申请人" align="center" prop="applicantName" />
+          <!-- <el-table-column label="申请类型" align="center" prop="applyNumber" /> -->
+          <el-table-column label="经办人" align="center" prop="operators" />
+          <el-table-column label="预计申请时间" align="center" prop="distributeDate" />
+          <el-table-column label="状态" align="center" prop="stateName" >
+            <template slot-scope="{row}">
+              <div style="color: #07c854;">{{ row.stateName }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+            <template slot-scope="scope">
+              <!-- <el-button
+                size="mini"
+                type="text"
+                @click="handleApprove(scope.row,'edit')"
+                v-hasPermi="['approves:distributeApprove:flow']"
+              >审批</el-button> -->
+              <el-button
+                v-if="userId == scope.row.applicant"
+                size="mini"
+                type="text"
+                @click="handleApprove(scope.row,'view')"
+              >详情</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+        <pagination
+          v-show="history.total>0"
+          :total="history.total"
+          :page.sync="historyParams.pageNum"
+          :limit.sync="historyParams.pageSize"
+          @pagination="getHistoryList"
+        />
+      </el-tab-pane>
+    </el-tabs>
     
-    <pagination
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
 
     <!-- 添加或修改载体分发申请对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="60%" @close="cancel" append-to-body>
@@ -240,7 +336,7 @@
 </template>
 
 <script>
-import { postDistributeFlowList, getDistribute, delDistribute, addDistribute } from "@/api/carrier/distribute";
+import { postDistributeFlowList, getDistribute, delDistribute, addDistribute, postDistributeFlowReccordList } from "@/api/carrier/distribute";
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listData } from "@/api/system/dict/data";
 import { listUser } from "@/api/system/user";
@@ -249,6 +345,7 @@ export default {
   name: "DistributeApprove",
   data() {
     return {
+      activeName: "1",
       // 遮罩层
       loading: true,
       // 选中数组
@@ -274,7 +371,17 @@ export default {
         pageNum: 1,
         pageSize: 10,
         applyNumber: '',
-        // level:'',
+        applicant:'',
+      },
+      historyParams: {
+        pageNum: 1,
+        pageSize: 10,
+        applicant:'',
+        applyNumber: '',
+      },
+      history: {
+        list: [],
+        total: 0,
       },
       carrierOptions: [],
       secrecyLevel:[],
@@ -352,24 +459,31 @@ export default {
   },
   async created() {
     this.getList();
+    this.getHistoryList();
+    this.getlistUser();
     this.carrierOptions = await this.getlistData('carrier_type')
     this.secrecyLevel = await this.getlistData('secrecy_level')
     this.statusOption = await this.getlistData('borrow_status')
     this.levelOption = await this.getlistData('distribute_level')
   },
   methods: {
+    handleClick(tab, event) {
+      
+    },
     async getlistData(dictType) {
       let res = await listData({ dictType })
       return res.rows
     },
     async getlistUser() {
       let req = await listUser()
-      this.seletUser = req.rows.map(e=>{
-        return {
-          ...e,
-          copyUserName: `${e.nickName} (${e.userName})`
-        }
-      })
+      this.seletUser = req.rows
+    },
+    async getHistoryList() {
+      this.loading = true;
+      let res = await postDistributeFlowReccordList({ ...this.historyParams})
+      this.history.list = res.rows;
+      this.history.total = res.total;
+      this.loading = false;
     },
     /** 查询载体分发申请列表 */
     getList() {
@@ -402,12 +516,21 @@ export default {
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      if (this.activeName == '1') {
+        this.queryParams.pageNum = 1;
+        this.getList();
+      } else {
+        this.historyParams.pageNum = 1;
+        this.getHistoryList();
+      }
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
+      if (this.activeName == '1') {
+        this.resetForm("queryForm");
+      } else {
+        this.resetForm("historyForm");
+      }
       this.handleQuery();
     },
     // 多选框选中数据
@@ -451,7 +574,6 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.getlistUser();
       this.getOutDoors();
       this.getScopeCarrier();
       this.reset();
@@ -545,3 +667,9 @@ export default {
   }
 };
 </script>
+<style lang="scss" scoped>
+  ::v-deep .el-tabs__content{
+    overflow: visible;
+  }
+
+</style>
