@@ -153,3 +153,12 @@ export function getExamineBorrowRecords(params) {
   })
 }
 
+// 借阅审批历史记录查询
+export function getExamineBorrowCopys(params) {
+  return request({
+    url: '/carrier/borrow/examineBorrowCopys',
+    method: 'get',
+    params
+  })
+}
+

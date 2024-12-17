@@ -159,6 +159,69 @@
           @pagination="getHistoryList"
         />
       </el-tab-pane>
+      <el-tab-pane label="抄送我" name="3">
+        <el-form :model="makeCopyParams" ref="makeCopyForm" size="small" :inline="true" label-width="68px">
+          <el-form-item label="申请单号" prop="applyNumber">
+            <el-input
+              v-model="makeCopyParams.applyNumber"
+              placeholder="请输入申请单号"
+              clearable
+            />
+          </el-form-item>
+          <el-form-item label="申请人" prop="applicant">
+            <el-select
+            filterable
+            placeholder="请选择申请人"
+            v-model="makeCopyParams.applicant"
+            clearable>
+              <el-option 
+              v-for="item in seletUser"
+              :key="item.userId"
+              :label="`${item.nickName} (${item.userName})`"
+              :value="item.userId">
+              </el-option>
+            </el-select>
+          </el-form-item>
+          <!-- <el-form-item label="申请类型" prop="level">
+            <el-select v-model="queryParams.level" clearable placeholder="请选择申请类型">
+              <el-option 
+                v-for="item in levelOption"
+                :key="item.dictValue"
+                :label="item.dictLabel"
+                :value="item.dictValue">
+              </el-option>
+            </el-select>
+          </el-form-item> -->
+          <el-form-item>
+            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+            <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+          </el-form-item>
+        </el-form>
+        <el-table v-loading="loading" :data="makeCopy.list">
+          <!-- <el-table-column type="selection" width="55" align="center" /> -->
+          <!-- <el-table-column label="编号" align="center" prop="code" /> -->
+          <el-table-column label="申请单号" align="center" prop="applyNumber" />
+          <el-table-column label="申请标题" align="center" prop="applyTitle" />
+          <el-table-column label="申请用途" align="center" prop="purpose" />
+          <el-table-column label="申请类型" align="center" prop="levelName" />
+          <el-table-column label="申请人" align="center" prop="applicantName" />
+          <!-- <el-table-column label="申请类型" align="center" prop="applyNumber" /> -->
+          <el-table-column label="经办人" align="center" prop="operators" />
+          <el-table-column label="预计申请时间" align="center" prop="distributeDate" />
+          <el-table-column label="状态" align="center" prop="stateName" >
+            <template slot-scope="{row}">
+              <div style="color: #07c854;">{{ row.stateName }}</div>
+            </template>
+          </el-table-column>
+        </el-table>
+        <pagination
+          v-show="makeCopy.total>0"
+          :total="makeCopy.total"
+          :page.sync="makeCopyParams.pageNum"
+          :limit.sync="makeCopyParams.pageSize"
+          @pagination="getMakeCopyList"
+        />
+      </el-tab-pane>
     </el-tabs>
     
 
@@ -336,7 +399,7 @@
 </template>
 
 <script>
-import { postDistributeFlowList, getDistribute, delDistribute, addDistribute, postDistributeFlowReccordList } from "@/api/carrier/distribute";
+import { postDistributeFlowList, getDistribute, delDistribute, addDistribute, postDistributeFlowReccordList, getDistributeFlowCopyToReccordList } from "@/api/carrier/distribute";
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listData } from "@/api/system/dict/data";
 import { listUser } from "@/api/system/user";
@@ -441,6 +504,16 @@ export default {
         pageNum: 1,
         pageSize: 10,
         total:0
+      },
+      makeCopy: {
+        list: [],
+        total: 0,
+      },
+      makeCopyParams: {
+        pageNum: 1,
+        pageSize: 10,
+        applicant:'',
+        applyNumber: '',
       }
     };
   },
@@ -460,6 +533,7 @@ export default {
   async created() {
     this.getList();
     this.getHistoryList();
+    this.getMakeCopyList();
     this.getlistUser();
     this.carrierOptions = await this.getlistData('carrier_type')
     this.secrecyLevel = await this.getlistData('secrecy_level')
@@ -477,6 +551,13 @@ export default {
     async getlistUser() {
       let req = await listUser()
       this.seletUser = req.rows
+    },
+    async getMakeCopyList() {
+      this.loading = true;
+      let res = await getDistributeFlowCopyToReccordList({ ...this.makeCopyParams})
+      this.makeCopy.list = res.rows;
+      this.makeCopy.total = res.total;
+      this.loading = false;
     },
     async getHistoryList() {
       this.loading = true;
@@ -516,20 +597,33 @@ export default {
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      if (this.activeName == '1') {
-        this.queryParams.pageNum = 1;
-        this.getList();
-      } else {
-        this.historyParams.pageNum = 1;
-        this.getHistoryList();
+      switch (this.activeName) {
+        case '1':
+          this.queryParams.pageNum = 1;
+          this.getList();
+          break;
+        case '2':
+          this.historyParams.pageNum = 1;
+          this.getListHistory();
+          break;
+        case '3':
+          this.makeCopyParams.pageNum = 1;
+          this.getMakeCopyList();
+          break;
       }
     },
     /** 重置按钮操作 */
     resetQuery() {
-      if (this.activeName == '1') {
-        this.resetForm("queryForm");
-      } else {
-        this.resetForm("historyForm");
+      switch (this.activeName) {
+        case '1':
+          this.resetForm("queryForm");
+          break;
+        case '2':
+          this.resetForm("historyForm");
+          break;
+        case '3':
+        this.resetForm("makeCopyForm");
+          break;
       }
       this.handleQuery();
     },

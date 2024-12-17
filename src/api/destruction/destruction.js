@@ -79,3 +79,12 @@ export function postDestructionFlowReccordList(data) {
   })
 }
 
+// 审批管理_载体销毁_审批抄送记录查询
+export function postDestructionFlowCopyToReccordList(data) {
+  return request({
+    url: '/carrier/destruction/selectDestructionFlowCopyToReccordList',
+    method: 'post',
+    data,
+  })
+}
+

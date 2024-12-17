@@ -229,13 +229,111 @@
           @pagination="getListHistory"
         />
       </el-tab-pane>
+      <el-tab-pane label="抄送我" name="3">
+        <el-form :model="makeCopyParams" ref="makeCopyForm" size="small" :inline="true" label-width="110px">
+          <el-form-item label="载体名称" prop="name">
+            <el-input
+              v-model="makeCopyParams.name"
+              placeholder="请输入载体名称"
+              clearable
+            />
+          </el-form-item>
+          <el-form-item label="申请人" prop="applicant">
+            <el-select
+            filterable
+            placeholder="请选择申请人"
+            v-model="makeCopyParams.applicant"
+            clearable>
+              <el-option 
+              v-for="item in seletUser"
+              :key="item.userId"
+              :label="`${item.nickName} (${item.userName})`"
+              :value="item.userId">
+              </el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="载体类型" prop="type">
+            <el-select
+            placeholder="请选择载体类型"
+            v-model="makeCopyParams.type"
+            clearable>
+              <el-option 
+              v-for="item in carrierOptions"
+              :key="item.dictValue"
+              :label="item.dictLabel"
+              :value="item.dictValue">
+              </el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="密级" prop="securityLevel">
+            <el-select
+            placeholder="请选择密级"
+            v-model="makeCopyParams.securityLevel"
+            clearable>
+              <el-option 
+              v-for="item in secrecyLevel"
+              :key="item.dictValue"
+              :label="item.dictLabel"
+              :value="item.dictValue">
+              </el-option>
+            </el-select>
+          </el-form-item>
+          <!-- <el-form-item label="审批状态" prop="applyStatus">
+            <el-select
+            placeholder="请选择审批状态"
+            v-model="queryParams.applyStatus">
+              <el-option 
+              v-for="item in statusOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value">
+              </el-option>
+            </el-select>
+          </el-form-item> -->
+          <el-form-item label="创建时间" prop="date"></el-form-item>
+            <el-date-picker
+              v-model="makeCopyParams.date"
+              type="datetimerange"
+              range-separator="至"
+              value-format="yyyy-MM-dd HH:mm:ss"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期">
+            </el-date-picker>
+          <el-form-item style="margin-left: 12px;">
+            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+            <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+          </el-form-item>
+        </el-form>
+        <el-table v-loading="loading" :data="makeCopy.list">
+          <!-- <el-table-column type="selection" width="55" align="center" /> -->
+          <el-table-column type="index" label="序号" width="50" align="center" />
+          <el-table-column label="载体名称" align="center" prop="name" />
+          <el-table-column label="申请人" align="center" prop="applicantName" />
+          <!-- <el-table-column label="审批人" align="center" prop="responsiblePerson" /> -->
+          <el-table-column label="载体类型" align="center" prop="typeName" />
+          <el-table-column label="保密级别" align="center" prop="securityLevelName" />
+          <el-table-column label="状态" align="center" prop="applyStatus">
+            <template slot-scope="{row}">
+              <div style="color: #07c854;"> {{ row.applyStatus==0? '审批中' : '审批完成' }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column label="创建时间" align="center" prop="createTime" />
+        </el-table>
+        <pagination
+          v-show="makeCopy.total>0"
+          :total="makeCopy.total"
+          :page.sync="makeCopyParams.pageNum"
+          :limit.sync="makeCopyParams.pageSize"
+          @pagination="getMakeCopyList"
+        />
+      </el-tab-pane>
     </el-tabs>
     
   </div>
 </template>
 
 <script>
-import { listCheckin,getSelectCarrCheckinFlowList,getCarrCheckinFlowReccordList} from "@/api/carrier/checkin";
+import { listCheckin,getSelectCarrCheckinFlowList,getCarrCheckinFlowReccordList, getCarrCheckinCopyToReccordList } from "@/api/carrier/checkin";
 import { listData } from "@/api/system/dict/data";
 import { listUser } from "@/api/system/user";
 import { mapGetters } from "vuex";
@@ -290,12 +388,26 @@ export default {
       history: {
         list: [],
         total: 0,
+      },
+      makeCopy: {
+        list: [],
+        total: 0,
+      },
+      makeCopyParams: {
+        pageNum: 1,
+        pageSize: 10,
+        type: null,
+        name:null,
+        applicant: null,
+        securityLevel: null,
+        date:[],
       }
     };
   },
   created() {
     this.getList();
     this.getListHistory();
+    this.getMakeCopyList();
     this.listData();
     this.getlistUser();
   },
@@ -326,6 +438,19 @@ export default {
       this.carrierOptions = res.rows
       let req = await listData({ dictType: 'secrecy_level' })
       this.secrecyLevel = req.rows
+    },
+    async getMakeCopyList() {
+      this.loading = true;
+      let params = {
+        ...this.makeCopyParams,
+        startTime: this.makeCopyParams.date.length? this.makeCopyParams.date[0] : '',
+        endTime: this.makeCopyParams.date.length? this.makeCopyParams.date[1] : '',
+      }
+      delete params.date
+      let res = await getCarrCheckinCopyToReccordList(params)
+      this.makeCopy.list = res.rows
+      this.makeCopy.total = res.total
+      this.loading = false;
     },
     async getListHistory() {
       this.loading = true;
@@ -358,22 +483,36 @@ export default {
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      if (this.activeName == '1') {
-        this.queryParams.pageNum = 1;
-        this.getList();
-      } else {
-        this.historyParams.pageNum = 1;
-        this.getListHistory();
+      switch (this.activeName) {
+        case '1':
+          this.queryParams.pageNum = 1;
+          this.getList();
+          break;
+        case '2':
+          this.historyParams.pageNum = 1;
+          this.getListHistory();
+          break;
+        case '3':
+          this.makeCopyParams.pageNum = 1;
+          this.getMakeCopyList();
+          break;
       }
     },
     /** 重置按钮操作 */
     resetQuery() {
-      if (this.activeName == '1') {
-        this.resetForm("queryForm");
-        this.queryParams.date = []
-      } else {
-        this.resetForm("historyForm");
-        this.historyParams.date = []
+      switch (this.activeName) {
+        case '1':
+          this.resetForm("queryForm");
+          this.queryParams.date = []
+          break;
+        case '2':
+          this.resetForm("historyForm");
+          this.historyParams.date = []
+          break;
+        case '3':
+        this.resetForm("makeCopyForm");
+          this.makeCopyParams.date = [];
+          break;
       }
       this.handleQuery();
     },

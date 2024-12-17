@@ -209,13 +209,101 @@
             @pagination="getHistoryList"
           />
         </el-tab-pane>
+        <el-tab-pane label="抄送我" name="3">
+          <el-form :model="makeCopyParams" ref="makeCopyForm" size="small" :inline="true" label-width="68px">
+            <el-form-item label="申请单号" prop="borrowNumber">
+              <el-input
+                v-model="makeCopyParams.borrowNumber"
+                placeholder="请输入申请单号"
+                clearable
+              />
+            </el-form-item>
+            <el-form-item label="申请人" prop="applicant">
+              <el-select
+              filterable
+              placeholder="请选择申请人"
+              v-model="makeCopyParams.applicant"
+              clearable>
+                <el-option 
+                v-for="item in seletUser"
+                :key="item.userId"
+                :label="`${item.nickName} (${item.userName})`"
+                :value="item.userId">
+                </el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="申请类型" prop="level">
+              <el-select
+              filterable
+              placeholder="请选择申请类型"
+              v-model="makeCopyParams.level"
+              clearable>
+                <el-option 
+                v-for="item in levelOption"
+                :key="item.dictValue"
+                :label="item.dictLabel"
+                :value="item.dictValue">
+                </el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="借阅状态" prop="state">
+              <el-select v-model="makeCopyParams.state" clearable placeholder="请选择借阅状态">
+                <el-option 
+                v-for="item in statusOption" 
+                :key="item.dictValue" 
+                :label="item.dictLabel" 
+                :value="item.dictValue">
+                </el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+              <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+            </el-form-item>
+          </el-form>
+          <el-table v-loading="loading" :data="makeCopy.list">
+            <!-- <el-table-column label="编号" align="center" prop="number" /> -->
+            <el-table-column label="申请单号" align="center" prop="borrowNumber" />
+            <el-table-column label="申请标题" align="center" prop="borrowTitle" />
+            <el-table-column label="申请人" align="center" prop="applicantName" />
+            <el-table-column label="申请用途" align="center" prop="purpose" />
+            <el-table-column label="申请类型" align="center" prop="level" >
+              <template slot-scope="{row}">
+                <div>{{ row.level == '0'? '内部借阅' : '外部借阅' }}</div>
+              </template>
+            </el-table-column>
+            <!-- <el-table-column label="申请人" align="center" prop="applicant" /> -->
+            <el-table-column label="预计申领日期" align="center" prop="borrowDate" width="180">
+              <template slot-scope="scope">
+                <span>{{ parseTime(scope.row.borrowDate, '{y}-{m}-{d}') }}</span>
+              </template>
+            </el-table-column>
+            <!-- <el-table-column label="单据状态" align="center" prop="state" /> -->
+            <el-table-column label="状态" align="center" prop="state">
+              <template slot-scope="{row}">
+                <!-- 后端要求暂时写死 -->
+                <div style="color: #07c854;" v-if="statusOption.length">
+                  <!-- {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }} -->
+                    审批完成
+                </div>
+              </template>
+            </el-table-column>
+          </el-table>
+          <pagination
+            v-show="makeCopy.total>0"
+            :total="makeCopy.total"
+            :page.sync="makeCopyParams.pageNum"
+            :limit.sync="makeCopyParams.pageSize"
+            @pagination="getMakeCopyList"
+          />
+        </el-tab-pane>
     </el-tabs>
     
   </div>
 </template>
 
 <script>
-import { listBorrow, addBorrow, postBorrowSave,getExamineBorrowRecords } from "@/api/carrier/borrow";
+import { listBorrow, addBorrow, postBorrowSave,getExamineBorrowRecords,getExamineBorrowCopys } from "@/api/carrier/borrow";
 import { getExamineList } from "@/api/approve/index";
 import { listUser } from "@/api/system/user";
 import { listData } from "@/api/system/dict/data";
@@ -262,6 +350,18 @@ export default {
         level:'',
       },
       history: {
+        list: [],
+        total:0,
+      },
+      makeCopyParams: {
+        pageNum: 1,
+        pageSize: 10,
+        state: '',
+        applicant:'',
+        borrowNumber: '',
+        level:'',
+      },
+      makeCopy: {
         list: [],
         total:0,
       },
@@ -313,6 +413,7 @@ export default {
     this.getlistUser()
     this.getList();
     this.getHistoryList();
+    this.getMakeCopyList();
     // this.bizCodeOption = await this.getlistData('biz_code')
     this.carrierOptions = await this.getlistData('carrier_type')
     this.secrecyLevel = await this.getlistData('secrecy_level')
@@ -327,6 +428,13 @@ export default {
     async getlistData(dictType) {
       let res = await listData({ dictType })
       return res.rows
+    },
+    async getMakeCopyList() {
+      this.loading = true;
+      let res = await getExamineBorrowCopys(this.makeCopyParams)
+      this.makeCopy.list = res.rows;
+      this.makeCopy.total = res.total;
+      this.loading = false;
     },
     async getHistoryList() {
       this.loading = true;
@@ -365,20 +473,41 @@ export default {
     
     /** 搜索按钮操作 */
     handleQuery() {
-      if (this.activeName == '1') {
-        this.queryParams.pageNum = 1;
-        this.getList();
-      } else {
-        this.historyParams.pageNum = 1;
-        this.getHistoryList();
+      switch (this.activeName) {
+        case '1':
+          this.queryParams.pageNum = 1;
+          this.getList();
+          break;
+        case '2':
+          this.historyParams.pageNum = 1;
+          this.getHistoryList();
+          break;
+        case '3':
+          this.makeCopyParams.pageNum = 1;
+          this.getMakeCopyList();
+          break;
       }
+
+      // if (this.activeName == '1') {
+      //   this.queryParams.pageNum = 1;
+      //   this.getList();
+      // } else {
+      //   this.historyParams.pageNum = 1;
+      //   this.getHistoryList();
+      // }
     },
     /** 重置按钮操作 */
     resetQuery() {
-      if (this.activeName == '1') {
-        this.resetForm("queryForm");
-      } else {
-        this.resetForm("historyForm");
+      switch (this.activeName) {
+        case '1':
+          this.resetForm("queryForm");
+          break;
+        case '2':
+          this.resetForm("historyForm");
+          break;
+        case '3':
+        this.resetForm("makeCopyForm");
+          break;
       }
       this.handleQuery();
     },
