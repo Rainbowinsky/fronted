@@ -136,6 +136,7 @@
           <el-button
             size="mini"
             type="text"
+            v-if="scope.row.applyStatus !== null"
             @click="handleApprove(scope.row)"
           >详情</el-button>
         </template>
