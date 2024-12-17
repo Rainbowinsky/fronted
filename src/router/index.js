@@ -216,7 +216,7 @@ export const dynamicRoutes = [
         path: 'approve',
         component: () => import('@/views/approves/destructionApprove/approve'),
         name: 'Approve',
-        meta: { title: '载体出入审批', activeMenu: '/approves/destructionApprove' }
+        meta: { title: '载体销毁审批', activeMenu: '/approves/destructionApprove' }
       }
     ]
   },

@@ -113,7 +113,7 @@
           <el-button
             size="mini"
             type="text"
-            @click="handleUpdate(scope.row,'view')"
+            @click="handleApprove(scope.row,'page')"
           >详情</el-button>
         </template>
       </el-table-column>
@@ -417,12 +417,12 @@ export default {
       }
     }
   },
-  activated() {
-    let params = this.$route.params;
-    if (params.details) {
-      this.handleUpdate(params,'view')
-    }
-  },
+  // activated() {
+  //   let params = this.$route.params;
+  //   if (params.details) {
+  //     this.handleUpdate(params,'view')
+  //   }
+  // },
   async created() {
     this.getList();
     this.carrierOptions = await this.getlistData('carrier_type')
@@ -577,6 +577,15 @@ export default {
         if(type == 'onceMore') delete this.form.id
         this.title = type == 'view'? "查看" : type == 'onceMore'? "添加分发申请" : "修改";
       });
+    },
+    handleApprove(row,type) {
+      this.$router.push({
+        path:'/distribute/distributeDateils',
+        query:{
+          id:row.id,
+          viewType:type
+        }
+      })
     },
     /** 提交按钮 */
     submitForm() {

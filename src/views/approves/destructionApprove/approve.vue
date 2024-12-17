@@ -1,7 +1,7 @@
 <template>
   <div class="app-container container">
     <div class="left-container">
-      <el-descriptions title="" :column="2" size="medium">
+      <el-descriptions title="销毁申请" :column="2" size="medium">
         <el-descriptions-item label="申请单号">{{ form.destructionNumber }}</el-descriptions-item>
         <el-descriptions-item label="申请标题">{{ form.destructionNumber }}</el-descriptions-item>
         <el-descriptions-item label="用途">{{ form.purpose }}</el-descriptions-item>
@@ -12,7 +12,7 @@
         <el-descriptions-item label="备注" :span="3">{{ form.remark }}</el-descriptions-item>
       </el-descriptions>
       <h4>销毁载体</h4>
-      <el-table v-loading="loading" :data="columnList" >
+      <el-table v-loading="loading" height="280" :data="columnList" >
         <el-table-column label="载体编号" align="center" prop="carrierSn" />
         <el-table-column label="载体名称" align="center" prop="carrierName" />
         <el-table-column label="责任人" align="center" prop="responsiblePerson" />

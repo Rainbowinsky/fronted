@@ -85,7 +85,7 @@
           icon="el-icon-download"
           size="mini"
           @click="handleExport"
-          v-hasPermi="['carrier:CarrierInfo:export']"
+          v-hasPermi="['carrier:carrierInfo:export']"
         >导出</el-button>
       </el-col>
       <el-col :span="1.5">

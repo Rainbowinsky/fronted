@@ -549,11 +549,11 @@ export default {
     },
     handleClick(row, type) {
       let routers = [
-        { name: '载体登记', path: '/checkinApprove/approve',rt:'CarrierApply' },
-        { name: '载体借阅', path: '/borrowApprove/approve',rt:'Borrow' },
-        { name: '载体分发', path: '/distributeApprove/approve',rt:'Distribute' },
-        { name: '载体出入', path: '/inoutApprove/approve',rt:'Inout' },
-        { name: '载体销毁', path: '/destructionApprove/approve',rt:'Destruction' },
+        { name: '载体登记', path: '/checkinApprove/approve',rt:'CarrierapplyDateils' },
+        { name: '载体借阅', path: '/borrowApprove/approve',rt:'BorrowDateils' },
+        { name: '载体分发', path: '/distributeApprove/approve',rt:'DistributeDateils' },
+        { name: '载体出入', path: '/inoutApprove/approve',rt:'InoutDateils' },
+        { name: '载体销毁', path: '/destructionApprove/approve',rt:'DestructionDateils' },
       ]
       switch (type) {
         case 'approve':
@@ -572,9 +572,8 @@ export default {
           let rts = routers.find(item => item.name == row.type)
           this.$router.push({
             name: rts.rt,
-            params: {
+            query: {
               id: row.id,
-              details: true
             }
           })
           break;

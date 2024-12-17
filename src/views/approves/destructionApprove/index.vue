@@ -34,7 +34,7 @@
             <!-- <el-table-column label="编号" align="center" prop="number" /> -->
             <el-table-column label="申请单号" align="center" prop="destructionNumber" />
             <el-table-column label="申请标题" align="center" prop="destructionTitle" />
-            <el-table-column label="申请人" align="center" prop="applicant" />
+            <el-table-column label="申请人" align="center" prop="applicantName" />
             <el-table-column label="申请用途" align="center" prop="purpose" />
             <el-table-column label="预计销毁时间" align="center" prop="destructionDate" width="180"></el-table-column>
             <el-table-column label="状态" align="center" prop="stateName">
@@ -102,7 +102,7 @@
             <!-- <el-table-column label="编号" align="center" prop="number" /> -->
             <el-table-column label="申请单号" align="center" prop="destructionNumber" />
             <el-table-column label="申请标题" align="center" prop="destructionTitle" />
-            <el-table-column label="申请人" align="center" prop="applicant" />
+            <el-table-column label="申请人" align="center" prop="applicantName" />
             <el-table-column label="申请用途" align="center" prop="purpose" />
             <el-table-column label="预计销毁时间" align="center" prop="destructionDate" width="180"></el-table-column>
             <el-table-column label="状态" align="center" prop="stateName">

@@ -105,8 +105,9 @@
           <el-button
             size="mini"
             type="text"
-            @click="handleUpdate(scope.row,'view')"
-          >详情</el-button>
+            @click="handleApprove(scope.row)"
+            >详情</el-button>
+            <!-- v-hasPermi="['approves:destructionApprove:details']" -->
         </template>
       </el-table-column>
     </el-table>
@@ -273,7 +274,7 @@ import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listUser } from "@/api/system/user";
 
 export default {
-  name: "Inout",
+  name: "Destruction",
   data() {
     return {
       // 遮罩层
@@ -379,12 +380,12 @@ export default {
       }
     }
   },
-  activated() {
-    let params = this.$route.params;
-    if (params.details) {
-      this.handleUpdate(params,'view')
-    }
-  },
+  // activated() {
+  //   let params = this.$route.params;
+  //   if (params.details) {
+  //     this.handleUpdate(params,'view')
+  //   }
+  // },
   async created() {
     this.getList();
     this.getlistUser();
@@ -502,6 +503,14 @@ export default {
         //   }
         // })
       });
+    },
+    handleApprove(row) {
+      this.$router.push({
+        path: '/destruction/destructionDateils',
+        query: {
+          id: row.id,
+        }
+      })
     },
     /** 提交按钮 */
     submitForm() {
