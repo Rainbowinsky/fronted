@@ -113,6 +113,28 @@
               v-hasPermi="['system:user:remove']"
             >删除</el-button>
           </el-col>
+          <el-button
+            :disabled="isEndFingerPrintAction"
+            type="primary"
+            plain
+            icon="el-icon-setting"
+            size="mini"
+            v-hasPermi="['system:lock:addFingerPrint']"
+            @click="addFingerPrintAction"
+            >录入指纹
+          </el-button>
+
+          <el-button
+              v-hasPermi="['system:lock:keyAddFinger']"
+              :disabled="isEndAddFingerPrintToKeyAction"
+              type="primary"
+              plain
+              icon="el-icon-setting"
+              size="mini"
+              @click="addFingerPrintToKeyAction"
+          >分派钥匙权限
+          </el-button>
+          <el-button type="primary" size="mini" icon="el-icon-menu" @click="help = true">帮助</el-button>
           <el-col :span="1.5">
             <el-button
               type="info"
@@ -337,6 +359,24 @@
         <el-button @click="upload.open = false">取 消</el-button>
       </div>
     </el-dialog>
+
+    <!-- 帮助 -->
+    <el-dialog :close-on-click-modal="false" title="帮助" :visible.sync="help" width="80%" append-to-body>
+      <ul style="height: 60vh; overflow-y: auto; padding-right: 20px">
+        <li v-for="(item, index) in helpList" :key="index">
+          <p>
+            点击
+            <el-link :underline="false" style="margin-bottom: 3px" type="primary">{{ item.btnTitle }}</el-link>
+            按钮,
+            {{ item.title }}
+          </p>
+          <el-image class="helpImage" :src="item.imgUrl" :preview-src-list="[item.imgUrl]">
+          </el-image>
+          <!-- <img class="helpImage"  alt="" /> -->
+          <el-divider></el-divider>
+        </li>
+      </ul>
+    </el-dialog>
   </div>
 </template>
 
@@ -344,6 +384,7 @@
 import { listUser, getUser, delUser, addUser, updateUser, resetUserPwd, changeUserStatus, deptTreeSelect } from "@/api/system/user";
 import { getToken } from "@/utils/auth";
 import Treeselect from "@riophae/vue-treeselect";
+import {addFingerPrint, addFingerToKey} from "@/api/lock";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 
 export default {
@@ -352,6 +393,64 @@ export default {
   components: { Treeselect },
   data() {
     return {
+      isEndFingerPrintAction: false,
+      isEndAddFingerPrintToKeyAction: false,
+      help:false,
+      helpList: [
+        {
+          btnTitle: "搜索",
+          title: "在输入搜索条件后车查询用户",
+          imgUrl: require("@/assets/images/help/user/sousuo.png"),
+        },
+        {
+          btnTitle: "重置",
+          title: "可重置搜索条件",
+          imgUrl: require("@/assets/images/help/user/chongzhi.png"),
+        },
+        {
+          btnTitle: "新增",
+          title: "可手动添加用户信息",
+          imgUrl: require("@/assets/images/help/user/xinzeng.png"),
+        },
+        {
+          btnTitle: "删除",
+          title: "可批量删除用户",
+          imgUrl: require("@/assets/images/help/user/piliangshanchu.png"),
+        },
+        {
+          btnTitle: "导入",
+          title: "可导入xls,xlsx格式的文件中的用户信息(若无模板，可点击下载下载模板下载)",
+          imgUrl: require("@/assets/images/help/user/daoru.png"),
+        },
+        {
+          btnTitle: "导出",
+          title: "可批量导出用户信息",
+          imgUrl: require("@/assets/images/help/user/daochu.png"),
+        },
+        {
+          btnTitle: "状态",
+          title: "可更改用户状态",
+          imgUrl: require("@/assets/images/help/user/zhuangtai.png"),
+        },
+        {
+          btnTitle: "修改",
+          title: "可修改用户信息",
+          imgUrl: require("@/assets/images/help/user/xiugai.png"),
+        },
+        {
+          btnTitle: "删除",
+          title: "可单个删除用户信息",
+          imgUrl: require("@/assets/images/help/user/shanchu.png"),
+        }, {
+          btnTitle: "更多(重置密码)",
+          title: "可重置用户密码",
+          imgUrl: require("@/assets/images/help/user/chongzhimima.png"),
+        }, {
+          btnTitle: "更多(分配角色)",
+          title: "可重新分配用户角色",
+          imgUrl: require("@/assets/images/help/user/fenpeijuese.png"),
+        }
+      ],
       // 遮罩层
       loading: true,
       // 选中数组
@@ -412,6 +511,7 @@ export default {
         status: undefined,
         deptId: undefined
       },
+      fingerList:[],
       // 列信息
       columns: [
         { key: 0, label: `用户编号`, visible: true },
@@ -467,6 +567,100 @@ export default {
     });
   },
   methods: {
+    // 录入指纹
+    addFingerPrintAction() {
+      this.isEndFingerPrintAction = true;
+      if (this.ids.length === 0) {
+        this.$alert("请选择用户", "提示", {type: "warning"});
+        this.isEndFingerPrintAction = false;
+      } else if (this.ids.length > 1) {
+        this.$alert("请选择单个用户", "提示", {type: "warning"});
+        this.isEndFingerPrintAction = false;
+      } else {
+        let selectId = this.ids[0];
+        addFingerPrint(selectId).then(result => {
+          if (result.msg === "操作成功") {
+            this.$notify(
+                {
+                  title: "成功",
+                  message: "录入指纹成功",
+                  type: "success",
+                  duration: 2000
+                }
+            )
+            for (let item of this.userList) {
+              if (item.userId === selectId) {
+                item.fingerFea = 1;
+              }
+            }
+            this.$emit("closeFinger")
+          } else {
+            this.$notify(
+                {
+                  title: "失败",
+                  message: result.msg,
+                  type: "error",
+                  duration: 2000
+                }
+            )
+          }
+        }).finally(() => {
+          this.isEndFingerPrintAction = false;
+        });
+      }
+    },
+    //分配钥匙权限
+    addFingerPrintToKeyAction() {
+      this.isEndAddFingerPrintToKeyAction = true;
+
+      if (this.ids.length === 0) {
+        this.$alert("请选择用户", "提示", {type: "warning"});
+        this.isEndAddFingerPrintToKeyAction = false;
+      } else if (this.ids.length > 1) {
+        this.$alert("请选择单个用户", "提示", {type: "warning"});
+        this.isEndAddFingerPrintToKeyAction = false;
+      } else {
+        if (this.fingerList.some(item => {
+          return item.fingerFea === '0'
+        })) {
+          this.$notify(
+              {
+                title: "警告",
+                message: "该用户为录入指纹请先录入指纹",
+                type: "warning",
+              }
+          )
+          this.isEndAddFingerPrintToKeyAction = false;
+          return
+        }
+        addFingerToKey(this.ids[0]).then(result => {
+          if (result.msg == "操作成功") {
+            this.$notify(
+                {
+                  title: "成功",
+                  message: "人员权限分配成功",
+                  type: "success",
+                  duration: 2000
+                }
+            )
+            this.$emit("closeFinger")
+
+          } else {
+            this.$notify(
+                {
+                  title: "失败",
+                  message: result.msg,
+                  type: "error",
+                  duration: 2000
+                }
+            )
+          }
+        }).finally(() => {
+          this.isEndAddFingerPrintToKeyAction = false;
+        });
+      }
+
+    },
     /** 查询用户列表 */
     getList() {
       this.loading = true;
@@ -542,6 +736,7 @@ export default {
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
+      this.fingerList = selection
       this.ids = selection.map(item => item.userId);
       this.single = selection.length != 1;
       this.multiple = !selection.length;
