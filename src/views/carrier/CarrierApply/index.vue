@@ -43,7 +43,7 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-          v-hasPermi="['carrier:CarrierApply:add']"
+          v-hasPermi="['carrier:carrierApply:add']"
         >新增</el-button>
       </el-col>
       <!-- <el-col :span="1.5">
@@ -74,7 +74,7 @@
           plain
           icon="el-icon-upload2"
           size="mini"
-          v-hasPermi="['carrier:CarrierApply:import']"
+          v-hasPermi="['carrier:carrierApply:import']"
           @click="handleImport"
           >导入</el-button>
       </el-col>
@@ -123,20 +123,21 @@
             size="mini"
             type="text"
             @click="handleUpdate(scope.row,'edit')"
-            v-hasPermi="['carrier:CarrierApply:edit']"
+            v-hasPermi="['carrier:carrierApply:edit']"
             v-if="scope.row.applyStatus==null"
           >修改</el-button>
           <el-button
             size="mini"
             type="text"
             @click="handleDelete(scope.row)"
-            v-hasPermi="['carrier:CarrierApply:remove']"
+            v-hasPermi="['carrier:carrierApply:remove']"
             v-if="scope.row.status==null"
           >删除</el-button>
           <el-button
             size="mini"
             type="text"
-            @click="handleUpdate(scope.row,'view')"
+            v-if="scope.row.applyStatus !== null"
+            @click="handleApprove(scope.row)"
           >详情</el-button>
         </template>
       </el-table-column>
@@ -669,12 +670,12 @@ export default {
       this.$refs.tree.filter(val);
     }
   },
-  activated() {
-    let params = this.$route.params;
-    if (params.details) {
-      this.handleUpdate(params,'view')
-    }
-  },
+  // activated() {
+  //   let params = this.$route.params;
+  //   if (params.details) {
+  //     this.handleUpdate(params,'view')
+  //   }
+  // },
   created() {
     this.listData()
     this.getList();
@@ -870,6 +871,14 @@ export default {
           }
         })
       });
+    },
+    handleApprove(row) {
+      this.$router.push({
+        name: 'CarrierapplyDateils',
+        query: {
+          id: row.id,
+        }
+      })
     },
     /** 查询部门下拉树结构 */
     getDeptTree() {

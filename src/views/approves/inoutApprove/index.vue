@@ -1,87 +1,271 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="申请单号" prop="inoutNumber">
-        <el-input
-          v-model="queryParams.inoutNumber"
-          placeholder="请输入申请单号"
-          clearable
-        />
-      </el-form-item>
-      <!-- <el-form-item label="申请类型" prop="level">
-        <el-select
-        filterable
-        placeholder="请选择申请类型"
-        v-model="queryParams.level"
-        clearable>
-          <el-option 
-          v-for="item in levelOption"
-          :key="item.dictValue"
-          :label="item.dictLabel"
-          :value="item.dictValue">
-          </el-option>
-        </el-select>
-      </el-form-item> -->
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
-    </el-form>
-    <el-table v-loading="loading" :data="inoutList">
-      <el-table-column type="selection" width="55" align="center" />
-      <!-- <el-table-column label="编号" align="center" prop="number" /> -->
-      <el-table-column label="申请单号" align="center" prop="inoutNumber" />
-      <el-table-column label="申请标题" align="center" prop="inoutTitle" />
-      <el-table-column label="申请用途" align="center" prop="purpose" />
-      <!-- <el-table-column label="申请类型" align="center" prop="level" >
-        <template slot-scope="{row}">
-          <div>{{ row.level == '0'? '内部借阅' : '外部借阅' }}</div>
-        </template>
-      </el-table-column> -->
-      <!-- <el-table-column label="申请人" align="center" prop="applicant" /> -->
-      <el-table-column label="预计申领日期" align="center" prop="inoutDate" width="180"></el-table-column>
-      <el-table-column label="状态" align="center" prop="state">
-        <template slot-scope="{row}">
-          <div style="color: #07c854;" v-if="statusOption.length">
-            {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }}
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            @click="handleApprove(scope.row,'edit')"
-            v-hasPermi="['approves:inoutApprove:flow']"
-          >审批</el-button>
-          <el-button
-            v-if="userId == scope.row.applicant"
-            size="mini"
-            type="text"
-            @click="handleApprove(scope.row,'view')"
-          >详情</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-    <pagination
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <el-tabs v-model="activeName" @tab-click="handleClick">
+        <el-tab-pane label="待审批" name="1">
+          <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+            <el-form-item label="申请单号" prop="inoutNumber">
+              <el-input
+                v-model="queryParams.inoutNumber"
+                placeholder="请输入申请单号"
+                clearable
+              />
+            </el-form-item>
+            <el-form-item label="申请人" prop="applicant">
+              <el-select
+              filterable
+              placeholder="请选择申请人"
+              v-model="queryParams.applicant"
+              clearable>
+                <el-option 
+                v-for="item in seletUser"
+                :key="item.userId"
+                :label="`${item.nickName} (${item.userName})`"
+                :value="item.userId">
+                </el-option>
+              </el-select>
+            </el-form-item>
+            <!-- <el-form-item label="申请类型" prop="level">
+              <el-select
+              filterable
+              placeholder="请选择申请类型"
+              v-model="queryParams.level"
+              clearable>
+                <el-option 
+                v-for="item in levelOption"
+                :key="item.dictValue"
+                :label="item.dictLabel"
+                :value="item.dictValue">
+                </el-option>
+              </el-select>
+            </el-form-item> -->
+            <el-form-item>
+              <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+              <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+            </el-form-item>
+          </el-form>
+          <el-table v-loading="loading" :data="inoutList">
+            <el-table-column type="selection" width="55" align="center" />
+            <!-- <el-table-column label="编号" align="center" prop="number" /> -->
+            <el-table-column label="申请单号" align="center" prop="inoutNumber" />
+            <el-table-column label="申请标题" align="center" prop="inoutTitle" />
+            <el-table-column label="申请人" align="center" prop="applicantName" />
+            <el-table-column label="申请用途" align="center" prop="purpose" />
+            <!-- <el-table-column label="申请类型" align="center" prop="level" >
+              <template slot-scope="{row}">
+                <div>{{ row.level == '0'? '内部借阅' : '外部借阅' }}</div>
+              </template>
+            </el-table-column> -->
+            <!-- <el-table-column label="申请人" align="center" prop="applicant" /> -->
+            <el-table-column label="预计申领日期" align="center" prop="inoutDate" width="180"></el-table-column>
+            <el-table-column label="状态" align="center" prop="state">
+              <template slot-scope="{row}">
+                <div style="color: #07c854;" v-if="statusOption.length">
+                  {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }}
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+              <template slot-scope="scope">
+                <el-button
+                  size="mini"
+                  type="text"
+                  @click="handleApprove(scope.row,'edit')"
+                  v-hasPermi="['approves:inoutApprove:flow']"
+                >审批</el-button>
+                <el-button
+                  v-if="userId == scope.row.applicant"
+                  size="mini"
+                  type="text"
+                  @click="handleApprove(scope.row,'view')"
+                >详情</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+          <pagination
+            v-show="total>0"
+            :total="total"
+            :page.sync="queryParams.pageNum"
+            :limit.sync="queryParams.pageSize"
+            @pagination="getList"
+          />
+        </el-tab-pane>
+        <el-tab-pane label="历史审批" name="2">
+          <el-form :model="historyParams" ref="historyForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+            <el-form-item label="申请单号" prop="inoutNumber">
+              <el-input
+                v-model="historyParams.inoutNumber"
+                placeholder="请输入申请单号"
+                clearable
+              />
+            </el-form-item>
+            <el-form-item label="申请人" prop="applicant">
+              <el-select
+              filterable
+              placeholder="请选择申请人"
+              v-model="historyParams.applicant"
+              clearable>
+                <el-option 
+                v-for="item in seletUser"
+                :key="item.userId"
+                :label="`${item.nickName} (${item.userName})`"
+                :value="item.userId">
+                </el-option>
+              </el-select>
+            </el-form-item>
+            <!-- <el-form-item label="申请类型" prop="level">
+              <el-select
+              filterable
+              placeholder="请选择申请类型"
+              v-model="queryParams.level"
+              clearable>
+                <el-option 
+                v-for="item in levelOption"
+                :key="item.dictValue"
+                :label="item.dictLabel"
+                :value="item.dictValue">
+                </el-option>
+              </el-select>
+            </el-form-item> -->
+            <el-form-item>
+              <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+              <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+            </el-form-item>
+          </el-form>
+          <el-table v-loading="loading" :data="history.list">
+            <el-table-column type="selection" width="55" align="center" />
+            <!-- <el-table-column label="编号" align="center" prop="number" /> -->
+            <el-table-column label="申请单号" align="center" prop="inoutNumber" />
+            <el-table-column label="申请标题" align="center" prop="inoutTitle" />
+            <el-table-column label="申请人" align="center" prop="applicantName" />
+            <el-table-column label="申请用途" align="center" prop="purpose" />
+            <!-- <el-table-column label="申请类型" align="center" prop="level" >
+              <template slot-scope="{row}">
+                <div>{{ row.level == '0'? '内部借阅' : '外部借阅' }}</div>
+              </template>
+            </el-table-column> -->
+            <!-- <el-table-column label="申请人" align="center" prop="applicant" /> -->
+            <el-table-column label="预计申领日期" align="center" prop="inoutDate" width="180"></el-table-column>
+            <el-table-column label="状态" align="center" prop="state">
+              <template slot-scope="{row}">
+                <div style="color: #07c854;" v-if="statusOption.length">
+                  {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }}
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+              <template slot-scope="scope">
+                <el-button
+                  size="mini"
+                  type="text"
+                  @click="handleApprove(scope.row,'view')"
+                >详情</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+          <pagination
+            v-show="history.total>0"
+            :total="history.total"
+            :page.sync="historyParams.pageNum"
+            :limit.sync="historyParams.pageSize"
+            @pagination="getHistoryList"
+          />
+        </el-tab-pane>
+        <el-tab-pane label="抄送我" name="3">
+          <el-form :model="makeCopyParams" ref="makeCopyForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+            <el-form-item label="申请单号" prop="inoutNumber">
+              <el-input
+                v-model="makeCopyParams.inoutNumber"
+                placeholder="请输入申请单号"
+                clearable
+              />
+            </el-form-item>
+            <el-form-item label="申请人" prop="applicant">
+              <el-select
+              filterable
+              placeholder="请选择申请人"
+              v-model="makeCopyParams.applicant"
+              clearable>
+                <el-option 
+                v-for="item in seletUser"
+                :key="item.userId"
+                :label="`${item.nickName} (${item.userName})`"
+                :value="item.userId">
+                </el-option>
+              </el-select>
+            </el-form-item>
+            <!-- <el-form-item label="申请类型" prop="level">
+              <el-select
+              filterable
+              placeholder="请选择申请类型"
+              v-model="queryParams.level"
+              clearable>
+                <el-option 
+                v-for="item in levelOption"
+                :key="item.dictValue"
+                :label="item.dictLabel"
+                :value="item.dictValue">
+                </el-option>
+              </el-select>
+            </el-form-item> -->
+            <el-form-item>
+              <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+              <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+            </el-form-item>
+          </el-form>
+          <el-table v-loading="loading" :data="makeCopy.list">
+            <el-table-column type="selection" width="55" align="center" />
+            <!-- <el-table-column label="编号" align="center" prop="number" /> -->
+            <el-table-column label="申请单号" align="center" prop="inoutNumber" />
+            <el-table-column label="申请标题" align="center" prop="inoutTitle" />
+            <el-table-column label="申请人" align="center" prop="applicantName" />
+            <el-table-column label="申请用途" align="center" prop="purpose" />
+            <!-- <el-table-column label="申请类型" align="center" prop="level" >
+              <template slot-scope="{row}">
+                <div>{{ row.level == '0'? '内部借阅' : '外部借阅' }}</div>
+              </template>
+            </el-table-column> -->
+            <!-- <el-table-column label="申请人" align="center" prop="applicant" /> -->
+            <el-table-column label="预计申领日期" align="center" prop="inoutDate" width="180"></el-table-column>
+            <el-table-column label="状态" align="center" prop="state">
+              <template slot-scope="{row}">
+                <div style="color: #07c854;" v-if="statusOption.length">
+                  {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }}
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+              <template slot-scope="scope">
+                <el-button
+                  size="mini"
+                  type="text"
+                  @click="handleApprove(scope.row,'view')"
+                >详情</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+          <pagination
+            v-show="makeCopy.total>0"
+            :total="makeCopy.total"
+            :page.sync="makeCopyParams.pageNum"
+            :limit.sync="makeCopyParams.pageSize"
+            @pagination="getMakeCopyList"
+          />
+        </el-tab-pane>
+    </el-tabs>
+    
   </div>
 </template>
 
 <script>
-import { getExamineInoutList } from "@/api/carrier/inout";
+import { getExamineInoutList,getExamineInoutRecords, getExamineInoutCopys } from "@/api/carrier/inout";
+import { listUser } from "@/api/system/user";
 import { listData } from "@/api/system/dict/data";
 import { mapGetters } from "vuex";
 export default {
   name: "InoutApprove",
   data() {
     return {
+      activeName:'1',
       // 遮罩层
       loading: true,
       single: true,
@@ -101,7 +285,28 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        // code:'',
+        inoutNumber: '',
+        applicant:'',
+      },
+      historyParams: {
+        pageNum: 1,
+        pageSize: 10,
+        inoutNumber: '',
+        applicant:'',
+      },
+      history: {
+        list: [],
+        total:0
+      },
+      makeCopyParams: {
+        pageNum: 1,
+        pageSize: 10,
+        inoutNumber: '',
+        applicant:'',
+      },
+      makeCopy: {
+        list: [],
+        total:0
       },
       statusOption:[],
       carrierOptions: [],
@@ -161,15 +366,33 @@ export default {
     if (refresh) this.getList()
   },
   async created() {
+    this.getlistUser();
     this.getList();
+    this.getHistoryList();
+    this.getMakeCopyList();
     this.carrierOptions = await this.getlistData('carrier_type')
     this.secrecyLevel = await this.getlistData('secrecy_level')
     this.statusOption = await this.getlistData('borrow_status')
   },
   methods: {
+    handleClick(tab, event){},
     async getlistData(dictType) {
       let res = await listData({ dictType })
       return res.rows
+    },
+    async getMakeCopyList() {
+      this.loading = true;
+      let res = await getExamineInoutRecords(this.makeCopyParams)
+      this.makeCopy.list = res.rows;
+      this.makeCopy.total = res.total;
+      this.loading = false;
+    },
+    async getHistoryList() {
+      this.loading = true;
+      let res = await getExamineInoutRecords(this.historyParams)
+      this.history.list = res.rows;
+      this.history.total = res.total;
+      this.loading = false;
     },
     /** 查询载体出入申请列表 */
     getList() {
@@ -179,6 +402,10 @@ export default {
         this.total = response.total;
         this.loading = false;
       });
+    },
+    async getlistUser() {
+      let req = await listUser()
+      this.seletUser = req.rows
     },
     // 审批
     handleApprove(row,type) {
@@ -192,14 +419,42 @@ export default {
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      switch (this.activeName) {
+        case '1':
+          this.queryParams.pageNum = 1;
+          this.getList();
+          break;
+        case '2':
+          this.historyParams.pageNum = 1;
+          this.getHistoryList();
+          break;
+        case '3':
+          this.makeCopyParams.pageNum = 1;
+          this.getMakeCopyList();
+          break;
+      }
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.resetForm("queryForm");
+      switch (this.activeName) {
+        case '1':
+          this.resetForm("queryForm");
+          break;
+        case '2':
+          this.resetForm("historyForm");
+          break;
+        case '3':
+        this.resetForm("makeCopyForm");
+          break;
+      }
       this.handleQuery();
     },
   }
 };
 </script>
+<style lang="scss" scoped>
+  ::v-deep .el-tabs__content{
+    overflow: visible;
+  }
+
+</style>

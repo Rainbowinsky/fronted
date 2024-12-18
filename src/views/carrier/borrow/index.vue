@@ -138,7 +138,7 @@
           <el-button
             size="mini"
             type="text"
-            @click="handleUpdate(scope.row,'view')"
+            @click="handleApprove(scope.row)"
           >详情</el-button>
         </template>
       </el-table-column>
@@ -436,12 +436,12 @@ export default {
       }
     }
   },
-  activated() {
-    let params = this.$route.params;
-    if (params.details) {
-      this.handleUpdate(params,'view')
-    }
-  },
+  // activated() {
+  //   let params = this.$route.params;
+  //   if (params.details) {
+  //     this.handleUpdate(params,'view')
+  //   }
+  // },
   async created() {
     this.getList();
     // this.bizCodeOption = await this.getlistData('biz_code')
@@ -452,6 +452,9 @@ export default {
     this.levelOption = await this.getlistData('borrow_level')
   },
   methods: {
+    // selectable(row, index) {
+    //   return row.status == 1
+    // },
     async getlistData(dictType) {
       let res = await listData({ dictType })
       return res.rows
@@ -590,7 +593,14 @@ export default {
         this.title = type == 'view' ? "查看借阅申请" : type == 'onceMore'? '添加借阅申请' : "修改借阅申请";
       });
     },
-
+    handleApprove(row) {
+      this.$router.push({
+        path: '/borrow/borrowDateils',
+        query: {
+          id: row.id,
+        }
+      })
+    },
     handleWithdraw(row) {
       this.$modal.confirm('是否确认撤销').then(async ()=> {
         let params = {

@@ -69,3 +69,21 @@ export function postDistributeExamineWithdraw(data) {
     data
   })
 }
+
+// 审批管理_载体分发_审批历史记录查询
+export function postDistributeFlowReccordList(data) {
+  return request({
+    url: '/carrier/distribute/selectDistributeFlowReccordList',
+    method: 'post',
+    data
+  })
+}
+
+// 审批管理_载体分发_审批抄送记录查询
+export function getDistributeFlowCopyToReccordList(data) {
+  return request({
+    url: '/carrier/distribute/selectDistributeFlowCopyToReccordList',
+    method: 'post',
+    data
+  })
+}

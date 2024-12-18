@@ -212,7 +212,7 @@ export default {
     }
   },
   created() {
-    this.geLtist()
+    this.getList()
     this.getCollectionBoxStatus()
   },
   methods: {

@@ -60,3 +60,22 @@ export function listCheckinRecords(query) {
     params: query
   })
 }
+
+// 查询载体审核记录
+export function getCarrCheckinFlowReccordList(query) {
+  return request({
+    url: '/carrier/checkin/selectCarrCheckinFlowReccordList',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询载体审核抄送列表记录
+export function getCarrCheckinCopyToReccordList(query) {
+  return request({
+    url: '/carrier/checkin/selectCarrCheckinCopyToReccordList',
+    method: 'get',
+    params: query
+  })
+}
+

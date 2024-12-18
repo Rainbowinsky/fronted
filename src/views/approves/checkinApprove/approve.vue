@@ -1,7 +1,7 @@
 <template>
   <div class="app-container container">
     <div class="left-container">
-      <el-descriptions title="" :column="2" size="medium">
+      <el-descriptions title="登记申请" :column="3" size="medium">
         <el-descriptions-item label="载体名称">{{ form.name }}</el-descriptions-item>
         <el-descriptions-item label="rfid编码">{{ form.rfid }}</el-descriptions-item>
         <el-descriptions-item label="载体编号">{{ form.number }}</el-descriptions-item>

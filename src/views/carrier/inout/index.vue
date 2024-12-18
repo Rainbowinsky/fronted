@@ -108,7 +108,7 @@
           <el-button
             size="mini"
             type="text"
-            @click="handleUpdate(scope.row,'view')"
+            @click="handleApprove(scope.row)"
           >详情</el-button>
         </template>
       </el-table-column>
@@ -374,12 +374,12 @@ export default {
       }
     }
   },
-  activated() {
-    let params = this.$route.params;
-    if (params.details) {
-      this.handleUpdate(params,'view')
-    }
-  },
+  // activated() {
+  //   let params = this.$route.params;
+  //   if (params.details) {
+  //     this.handleUpdate(params,'view')
+  //   }
+  // },
   async created() {
     this.getList();
     this.carrierOptions = await this.getlistData('carrier_type')
@@ -493,6 +493,14 @@ export default {
         this.open = true;
         this.title = type=='view'? "修改载体出入申请" : '添加出入申请';
       });
+    },
+    handleApprove(row) {
+      this.$router.push({
+        path: '/inout/inoutDateils',
+        query: {
+          id: row.id,
+        }
+      })
     },
     /** 提交按钮 */
     submitForm() {

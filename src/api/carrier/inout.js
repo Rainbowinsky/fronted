@@ -89,3 +89,21 @@ export function postExamineRevoke(data) {
   })
 }
 
+// 借阅出入历史记录查询
+export function getExamineInoutRecords(params) {
+  return request({
+    url: '/carrier/inout/examineInoutRecords',
+    method: 'get',
+    params
+  })
+}
+
+// 借阅出入抄送历史记录查询
+export function getExamineInoutCopys(params) {
+  return request({
+    url: '/carrier/inout/examineInoutCopys',
+    method: 'get',
+    params
+  })
+}
+

@@ -1,17 +1,17 @@
 <template>
   <div class="app-container container">
     <div class="left-container">
-      <el-descriptions title="用户信息" :column="2" size="medium">
+      <el-descriptions title="借阅申请" :column="2" size="medium">
         <el-descriptions-item label="申请单号">{{ form.borrowNumber }}</el-descriptions-item>
         <el-descriptions-item label="申请标题">{{ form.borrowTitle }}</el-descriptions-item>
         <el-descriptions-item label="用途">{{ form.purpose }}</el-descriptions-item>
-        <el-descriptions-item label="申请类型">{{ form.level }}</el-descriptions-item>
+        <el-descriptions-item label="申请类型">{{ form.level == '0'? '内部借阅' : '外部借阅' }}</el-descriptions-item>
         <el-descriptions-item label="预计申领时间">{{ form.borrowDate }}</el-descriptions-item>
         <el-descriptions-item label="预计归还时间">{{ form.returnDate }}</el-descriptions-item>
         <el-descriptions-item label="备注">{{ form.remark }}</el-descriptions-item>
       </el-descriptions>
       <h4>借阅载体</h4>
-      <el-table v-loading="loading" :data="columnList" >
+      <el-table v-loading="loading" height="280" :data="columnList" >
         <el-table-column label="载体编号" align="center" prop="carrierSn" />
         <el-table-column label="载体名称" align="center" prop="carrierName" />
         <el-table-column label="责任人" align="center" prop="responsiblePerson" />
