@@ -45,8 +45,11 @@
           <el-table-column label="申请单号" align="center" prop="applyNumber" />
           <el-table-column label="申请标题" align="center" prop="applyTitle" />
           <el-table-column label="申请用途" align="center" prop="purpose" />
-          <el-table-column label="申请类型" align="center" prop="levelName" />
-          <!-- <el-table-column label="申请类型" align="center" prop="applyNumber" /> -->
+          <el-table-column label="申请类型" align="center" prop="level" >
+            <template slot-scope="{row}">
+              <div>{{ row.level == '0'? '内部借阅' : '外部借阅' }}</div>
+            </template>
+          </el-table-column>
           <el-table-column label="申请人" align="center" prop="applicantName" />
           <el-table-column label="经办人" align="center" prop="operators" />
           <el-table-column label="预计申请时间" align="center" prop="distributeDate" />
@@ -124,9 +127,13 @@
           <el-table-column label="申请单号" align="center" prop="applyNumber" />
           <el-table-column label="申请标题" align="center" prop="applyTitle" />
           <el-table-column label="申请用途" align="center" prop="purpose" />
-          <el-table-column label="申请类型" align="center" prop="levelName" />
+          <!-- <el-table-column label="申请类型" align="center" prop="levelName" /> -->
+          <el-table-column label="申请类型" align="center" prop="level" >
+            <template slot-scope="{row}">
+              <div>{{ row.level == '0'? '内部借阅' : '外部借阅' }}</div>
+            </template>
+          </el-table-column>
           <el-table-column label="申请人" align="center" prop="applicantName" />
-          <!-- <el-table-column label="申请类型" align="center" prop="applyNumber" /> -->
           <el-table-column label="经办人" align="center" prop="operators" />
           <el-table-column label="预计申请时间" align="center" prop="distributeDate" />
           <el-table-column label="状态" align="center" prop="stateName" >
@@ -143,7 +150,6 @@
                 v-hasPermi="['approves:distributeApprove:flow']"
               >审批</el-button> -->
               <el-button
-                v-if="userId == scope.row.applicant"
                 size="mini"
                 type="text"
                 @click="handleApprove(scope.row,'view')"
@@ -203,14 +209,26 @@
           <el-table-column label="申请单号" align="center" prop="applyNumber" />
           <el-table-column label="申请标题" align="center" prop="applyTitle" />
           <el-table-column label="申请用途" align="center" prop="purpose" />
-          <el-table-column label="申请类型" align="center" prop="levelName" />
+          <el-table-column label="申请类型" align="center" prop="level" >
+            <template slot-scope="{row}">
+              <div>{{ row.level == '0'? '内部借阅' : '外部借阅' }}</div>
+            </template>
+          </el-table-column>
           <el-table-column label="申请人" align="center" prop="applicantName" />
-          <!-- <el-table-column label="申请类型" align="center" prop="applyNumber" /> -->
           <el-table-column label="经办人" align="center" prop="operators" />
           <el-table-column label="预计申请时间" align="center" prop="distributeDate" />
           <el-table-column label="状态" align="center" prop="stateName" >
             <template slot-scope="{row}">
               <div style="color: #07c854;">{{ row.stateName }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+            <template slot-scope="scope">
+              <el-button
+                size="mini"
+                type="text"
+                @click="handleApprove(scope.row,'view')"
+              >详情</el-button>
             </template>
           </el-table-column>
         </el-table>

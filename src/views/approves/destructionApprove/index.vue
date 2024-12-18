@@ -121,7 +121,6 @@
                   v-hasPermi="['approves:destructionApprove:flow']"
                 >审批</el-button> -->
                 <el-button
-                  v-if="userId == scope.row.applicant"
                   size="mini"
                   type="text"
                   @click="handleApprove(scope.row,'view')"
@@ -178,6 +177,15 @@
                 <div style="color: #07c854;">
                   {{ row.stateName }}
                 </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+              <template slot-scope="scope">
+                <el-button
+                  size="mini"
+                  type="text"
+                  @click="handleApprove(scope.row,'view')"
+                >详情</el-button>
               </template>
             </el-table-column>
           </el-table>

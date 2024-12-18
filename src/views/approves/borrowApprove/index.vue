@@ -192,7 +192,6 @@
                   v-hasPermi="['approves:distributeApprove:flow']"
                 >审批</el-button> -->
                 <el-button
-                  v-if="userId == scope.row.applicant"
                   size="mini"
                   type="text"
                   @click="handleApprove(scope.row,'view')"
@@ -286,6 +285,15 @@
                   <!-- {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }} -->
                     审批完成
                 </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+              <template slot-scope="scope">
+                <el-button
+                  size="mini"
+                  type="text"
+                  @click="handleApprove(scope.row,'view')"
+                >详情</el-button>
               </template>
             </el-table-column>
           </el-table>

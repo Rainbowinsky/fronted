@@ -213,7 +213,6 @@
                 v-hasPermi="['approves:checkinApprove:flow']"
               >审批</el-button> -->
               <el-button
-                v-if="userId == scope.row.applicant"
                 size="mini"
                 type="text"
                 @click="handleApprove(scope.row,'view')"
@@ -318,6 +317,15 @@
             </template>
           </el-table-column>
           <el-table-column label="创建时间" align="center" prop="createTime" />
+          <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+            <template slot-scope="scope">
+              <el-button
+                size="mini"
+                type="text"
+                @click="handleApprove(scope.row,'view')"
+              >详情</el-button>
+            </template>
+          </el-table-column>
         </el-table>
         <pagination
           v-show="makeCopy.total>0"

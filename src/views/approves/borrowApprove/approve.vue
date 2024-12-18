@@ -5,7 +5,7 @@
         <el-descriptions-item label="申请单号">{{ form.borrowNumber }}</el-descriptions-item>
         <el-descriptions-item label="申请标题">{{ form.borrowTitle }}</el-descriptions-item>
         <el-descriptions-item label="用途">{{ form.purpose }}</el-descriptions-item>
-        <el-descriptions-item label="申请类型">{{ form.level }}</el-descriptions-item>
+        <el-descriptions-item label="申请类型">{{ form.level == '0'? '内部借阅' : '外部借阅' }}</el-descriptions-item>
         <el-descriptions-item label="预计申领时间">{{ form.borrowDate }}</el-descriptions-item>
         <el-descriptions-item label="预计归还时间">{{ form.returnDate }}</el-descriptions-item>
         <el-descriptions-item label="备注">{{ form.remark }}</el-descriptions-item>
