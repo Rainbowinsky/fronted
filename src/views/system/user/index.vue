@@ -125,13 +125,13 @@
           </el-button>
 
           <el-button
-              v-hasPermi="['system:lock:keyAddFinger']"
-              :disabled="isEndAddFingerPrintToKeyAction"
-              type="primary"
-              plain
-              icon="el-icon-setting"
-              size="mini"
-              @click="addFingerPrintToKeyAction"
+            v-hasPermi="['system:lock:keyAddFinger']"
+            :disabled="isEndAddFingerPrintToKeyAction"
+            type="primary"
+            plain
+            icon="el-icon-setting"
+            size="mini"
+            @click="addFingerPrintToKeyAction"
           >分派钥匙权限
           </el-button>
           <el-button type="primary" size="mini" icon="el-icon-menu" @click="help = true">帮助</el-button>
@@ -165,7 +165,14 @@
           <el-table-column label="姓名" align="center" key="nickName" prop="nickName" v-if="columns[2].visible" :show-overflow-tooltip="true" />
           <el-table-column label="部门" align="center" key="deptName" prop="dept.deptName" v-if="columns[3].visible" :show-overflow-tooltip="true" />
           <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber" v-if="columns[4].visible" width="120" />
-          <el-table-column label="状态" align="center" key="status" v-if="columns[5].visible">
+          <el-table-column label="指纹信息" align="center" width="120">
+            <template slot-scope="scope">
+              <span :style="{color: !!scope.row.fingerFea && scope.row.fingerFea!=='0'  ? 'green':'red'}"> {{
+                  !!scope.row.fingerFea && scope.row.fingerFea !== '0' ? `已录入` : '未录入'
+                }}</span>
+            </template>
+          </el-table-column>
+              <el-table-column label="状态" align="center" key="status" v-if="columns[5].visible">
             <template slot-scope="scope">
               <el-switch
                 v-model="scope.row.status"

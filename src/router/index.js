@@ -221,6 +221,20 @@ export const dynamicRoutes = [
     ]
   },
   {
+    path: '/collectionApprove',
+    component: Layout,
+    hidden: true,
+    permissions: ['approves:collectionApprove:list'],
+    children: [
+      {
+        path: 'approve',
+        component: () => import('@/views/approves/collectionApprove/approve'),
+        name: 'Approve',
+        meta: { title: '载体收缴审批', activeMenu: '/approves/collectionApprove' }
+      }
+    ]
+  },
+  {
     path: '/screen',
     component: screen,
     hidden: false,

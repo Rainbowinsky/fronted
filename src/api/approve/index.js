@@ -46,6 +46,15 @@ export function postDestructionExamine(data) {
   })
 }
 
+//收缴申请_根据流程实例ID审批
+export function postCaptureExamine(data) {
+  return request({
+    url: `/carrier/capture/captureExamine`,
+    method: 'POST',
+    data
+  })
+}
+
 
 
 

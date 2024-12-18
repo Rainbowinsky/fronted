@@ -238,3 +238,72 @@ export function carrierType() {
   })
 }
 
+//新增载体收缴申请
+export function postAddCapture(data) {
+  return request({
+    url: `/carrier/capture`,
+    method: 'POST',
+    data
+  })
+}
+
+//查询载体收缴申请列表
+export function getCaptureList(params) {
+  return request({
+    url: `/carrier/capture/list`,
+    method: 'get',
+    params
+  })
+}
+
+//删除载体收缴申请
+export function deleteCapture(id) {
+  return request({
+    url: `/carrier/capture/${id}`,
+    method: 'delete',
+  })
+}
+
+//收缴申请_审批单撤回
+export function postCaptureExamineWithdraw(data) {
+  return request({
+    url: `/carrier/capture/captureExamineWithdraw`,
+    method: 'POST',
+    data
+  })
+}
+
+//获取载体收缴申请详细信息
+export function getcaptureInfo(id) {
+  return request({
+    url: `/carrier/capture/${id}`,
+    method: 'get',
+  })
+}
+
+//审批管理_载体收繳_列表查询
+export function postCaptureFlowList(data) {
+  return request({
+    url: `/carrier/capture/selectCaptureFlowList`,
+    method: 'POST',
+    data
+  })
+}
+
+//审批管理_载体收繳_审批抄送记录查询
+export function postCaptureFlowCopyToReccordList(data) {
+  return request({
+    url: `/carrier/capture/selectCaptureFlowCopyToReccordList`,
+    method: 'POST',
+    data
+  })
+}
+
+//审批管理_载体收繳_审批历史记录查询
+export function postCaptureFlowReccordList(data) {
+  return request({
+    url: `/carrier/capture/selectCaptureFlowReccordList`,
+    method: 'POST',
+    data
+  })
+}
