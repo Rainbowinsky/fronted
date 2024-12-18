@@ -53,7 +53,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -178,7 +178,7 @@ export default {
         pageSize: 10,
         total: 0,
       },
-      
+
     };
   },
   computed: {
@@ -206,7 +206,7 @@ export default {
     },
     selectAll() {
       this.$refs.multipleTable.toggleAllSelection();
-    }, 
+    },
     handleSelectionChange(rows) {
       this.borrowDetails = rows
     },
@@ -274,7 +274,7 @@ export default {
         if (res.code == 200) {
           this.$modal.msgSuccess("归还成功");
           this.cancel()
-          this.postBorrowLogLogs(params.borrowDetails)
+          //this.postBorrowLogLogs(params.borrowDetails)
         }
       }).catch(() => {});
     },
@@ -293,9 +293,9 @@ export default {
           });
         }
       }).catch(() => {});
-      
+
     },
-    
+
     async postBorrowLogLogs(borrowList) {
       let list = borrowList.map(item => {
         return {

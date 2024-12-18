@@ -52,7 +52,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -267,7 +267,7 @@ export default {
     },
     selectAll() {
       this.$refs.multipleTable.toggleAllSelection();
-    }, 
+    },
     handleSelectionChange(rows) {
       this.borrowDetails = rows
     },
@@ -302,7 +302,7 @@ export default {
         if (res.code == 200) {
           this.cancel()
           this.getList()
-          this.postBorrowLogLogs(params.borrowDetails)
+          //this.postBorrowLogLogs(params.borrowDetails)
         }
       }).catch(() => {});
     },
