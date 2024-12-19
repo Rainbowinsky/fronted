@@ -148,18 +148,18 @@ let uploadUrl = ""
 if(process.env.NODE_ENV === 'development'){
   uploadUrl ="/api/files/upload"
 }else{
-  var fs = require("fs");
-  const path = require('path')
-  const BASEURL = fs.readFileSync(
-  	path.join(__dirname, "./static/api.json"),
-  	"utf8",
-  	(err, data) => {
-  		if (err) {
-  			console.log("asynchronous-reply", "读取失败");
-  		}
-  	}
-  );
-  uploadUrl =`${JSON.parse(BASEURL).baseApi}/files/upload`
+  // var fs = require("fs");
+  // const path = require('path')
+  // const BASEURL = fs.readFileSync(
+  // 	path.join(__dirname, "./static/api.json"),
+  // 	"utf8",
+  // 	(err, data) => {
+  // 		if (err) {
+  // 			console.log("asynchronous-reply", "读取失败");
+  // 		}
+  // 	}
+  // );
+  uploadUrl =`http://127.0.0.1:9201/base-api/files/upload`
 }
 
 import invoicesDialog from "./components/invoicesDialog.vue";
