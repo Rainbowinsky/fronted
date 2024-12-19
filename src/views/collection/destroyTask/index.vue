@@ -4,7 +4,7 @@
       <el-tab-pane label="送销任务" name="1">
         <deliveryTask ref="deliveryTask"></deliveryTask>
       </el-tab-pane>
-      <el-tab-pane label="收缴袋登记" name="2">
+      <el-tab-pane label="异常任务" name="2">
         <abnormal ref="abnormal"></abnormal>
       </el-tab-pane>
     </el-tabs>

@@ -202,7 +202,7 @@ export default {
           let flage = this.receiptsForm.desCarrierList.some(item => {
             return item.containerTypeName === '收缴箱'
           })
-          exportWord(flage ? "./static/documentTemplate.docx" : "./static/documentTemplate1.docx", data, "送销任务单据.docx");
+          exportWord(flage ? "/static/documentTemplate.docx" : "/static/documentTemplate1.docx", data, "送销任务单据.docx");
         }
       })
 
@@ -220,7 +220,7 @@ export default {
     },
     // 刻录光盘
     wirtleCd() {
-      this.download('/api/delivery/printCD', {id: this.receiptsForm.id}, this.receiptsForm.number + `.hsdr`)
+      this.download('capture/delivery/printCD', {id: this.receiptsForm.id}, this.receiptsForm.number + `.hsdr`)
       // printCD({ id: this.receiptsForm.id }).then((res) => {
       //   if (res.code === 200) {
       //     this.$message({
@@ -232,7 +232,7 @@ export default {
     },
     //导出excel
     exportExcel() {
-      this.download('/api/delivery/export-excel/' + this.receiptsForm.id, {}, this.receiptsForm.number + `.xlsx`)
+      this.download('capture/delivery/export-excel/' + this.receiptsForm.id, {}, this.receiptsForm.number + `.xlsx`)
     },
     // 格式化时间
     formatMoment(e) {
