@@ -554,6 +554,7 @@ export default {
         { name: '载体分发', path: '/distributeApprove/approve',rt:'DistributeDateils' },
         { name: '载体出入', path: '/inoutApprove/approve',rt:'InoutDateils' },
         { name: '载体销毁', path: '/destructionApprove/approve',rt:'DestructionDateils' },
+        { name: '载体收缴', path: '/collectionApprove/approve',rt:'CollectionapplyDateils' },
       ]
       switch (type) {
         case 'approve':
