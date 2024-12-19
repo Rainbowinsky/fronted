@@ -36,7 +36,7 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-          v-hasPermi="['carrier:borrow:add']"
+          v-hasPermi="['collection:collectionapply:add']"
         >收缴申请</el-button>
       </el-col>
       <!-- <el-col :span="1.5">
@@ -58,7 +58,7 @@
           size="mini"
           :disabled="multiple"
           @click="handleDelete"
-          v-hasPermi="['carrier:borrow:remove']"
+          v-hasPermi="['collection:collectionapply:remove']"
         >删除</el-button>
       </el-col>
       <!-- <el-col :span="1.5">
@@ -109,7 +109,7 @@
             size="mini"
             type="text"
             @click="handleDelete(scope.row)"
-            v-hasPermi="['carrier:borrow:remove']"
+            v-hasPermi="['collection:collectionapply:remove']"
           >删除</el-button>
           <el-button
             size="mini"

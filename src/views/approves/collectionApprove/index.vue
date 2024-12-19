@@ -64,7 +64,7 @@
                 size="mini"
                 type="text"
                 @click="handleApprove(scope.row,'edit')"
-                v-hasPermi="['approves:distributeApprove:flow']"
+                v-hasPermi="['approves:collectionApprove:flow']"
               >审批</el-button>
               <el-button
                 v-if="userId == scope.row.applicant"
@@ -147,7 +147,7 @@
                 size="mini"
                 type="text"
                 @click="handleApprove(scope.row,'edit')"
-                v-hasPermi="['approves:distributeApprove:flow']"
+                v-hasPermi="['approves:collectionApprove:flow']"
               >审批</el-button> -->
               <el-button
                 size="mini"
