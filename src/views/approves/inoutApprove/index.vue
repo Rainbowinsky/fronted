@@ -375,7 +375,19 @@ export default {
     this.statusOption = await this.getlistData('borrow_status')
   },
   methods: {
-    handleClick(tab, event){},
+    handleClick(tab, event) {
+      switch (tab.name) {
+        case '1':
+        this.getList();
+          break;
+        case '2':
+          this.getHistoryList();
+          break;
+        case '3':
+          this.getMakeCopyList();
+          break;
+      }
+    },
     async getlistData(dictType) {
       let res = await listData({ dictType })
       return res.rows

@@ -431,7 +431,17 @@ export default {
   },
   methods: {
     handleClick(tab, event) {
-      
+      switch (tab.name) {
+        case '1':
+        this.getList();
+          break;
+        case '2':
+          this.getHistoryList();
+          break;
+        case '3':
+          this.getMakeCopyList();
+          break;
+      }
     },
     async getlistData(dictType) {
       let res = await listData({ dictType })
