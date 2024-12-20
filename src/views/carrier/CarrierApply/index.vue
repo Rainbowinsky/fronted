@@ -1,17 +1,24 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="rfid" prop="rfid">
+      <el-form-item label="载体名称" prop="name">
+        <el-input
+          v-model="queryParams.name"
+          placeholder="请输入载体名称"
+          clearable
+        />
+      </el-form-item>
+      <!-- <el-form-item label="rfid" prop="rfid">
         <el-input
           v-model="queryParams.rfid"
           placeholder="请输rfid信息"
           clearable
         />
-      </el-form-item>
-      <el-form-item label="载体编码" prop="number">
+      </el-form-item> -->
+      <el-form-item label="载体编号" prop="number">
         <el-input
           v-model="queryParams.number"
-          placeholder="请输入载体编码信息"
+          placeholder="请输入载体编号信息"
           clearable
         />
       </el-form-item>
@@ -95,7 +102,7 @@
       <el-table-column type="index" label="唯一标识"  width="85" align="center" />
       <el-table-column label="载体名称" align="center" prop="name" />
       <el-table-column label="载体编号" align="center" prop="number" />
-      <el-table-column label="rfid" align="center" prop="rfid" width="260"/>
+      <!-- <el-table-column label="rfid" align="center" prop="rfid" width="260"/> -->
       <el-table-column label="责任人" align="center" prop="responsiblePerson" />
       <el-table-column label="载体类型" align="center" prop="typeName" />
       <el-table-column label="保密级别" align="center" prop="securityLevelName" />

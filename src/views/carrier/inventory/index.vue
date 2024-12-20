@@ -140,6 +140,7 @@
           <el-button
             size="mini"
             type="text"
+            v-if="scope.row.status !== 1"
             @click="handleUpdate(scope.row,'edit',)"
             v-hasPermi="['carrier:inventory:edit']"
           >手动盘点</el-button>
@@ -238,45 +239,101 @@
         </el-form-item>
       </el-form>
       <h2>盘点载体</h2>
-      <div>
-      <el-row :gutter="20">
-        <el-table v-loading="loading" :data="carrierColumn">
-          <el-table-column type="index" label="唯一标识"  width="85" align="center" />
-          <el-table-column label="载体名称" align="center" prop="name" v-if="!disabled" />
-          <el-table-column label="载体名称" align="center" prop="carrierName" v-else />
-          <el-table-column label="frid" align="center" prop="rfid" />
+      <div v-if="viewType !=='edit'">
+        <el-row :gutter="20">
+          <el-table v-loading="loading" :data="carrierColumn">
+            <el-table-column type="index" label="唯一标识"  width="85" align="center" />
+            <el-table-column label="载体名称" align="center" prop="name" v-if="!disabled" />
+            <el-table-column label="载体名称" align="center" prop="carrierName" v-else />
+            <!-- <el-table-column label="frid" align="center" prop="rfid" /> -->
+            <el-table-column label="载体编号" align="center" prop="carrierNumber" />
+            <el-table-column label="责任人" align="center" prop="responsiblePerson" />
+            <el-table-column label="载体类型" align="center" prop="typeName" />
+            <el-table-column label="保密级别" align="center" prop="securityLevelName" />
+            <el-table-column label="状态" align="center" prop="statusName" >
+              <template slot-scope="{row}">
+                <div v-if="viewType=='edit'">
+                  <el-select v-model="row.status" @change="changeStatus(row)">
+                    <el-option
+                    v-for="item in inventoryStatus"
+                    :key="item.dictValue"
+                    :label="item.dictLabel"
+                    :value="item.dictValue">
+                    </el-option>
+                  </el-select></div>
+                <div v-else>
+                  {{ row.statusName }}
+                </div>
+              </template>
+            </el-table-column>
+          </el-table>
+          <pagination
+            v-show="carrier.total>0"
+            :total="carrier.total"
+            :page.sync="carrier.pageNum"
+            :limit.sync="carrier.pageSize"
+            @pagination="pagination"
+          />
+        </el-row>
+      </div>
+      <div v-else>
+        <el-button type="primary" size="mini" @click="getStartPhobe">开始盘点</el-button>
+        <el-button type="primary" size="mini" @click="getEndPhobe">结束盘点</el-button>
+        <el-table v-loading="loading" :data="inventoryDetailList">
+          <el-table-column label="唯一标识" type="index"  width="85" align="center" />
+          <el-table-column label="载体名称" align="center" prop="carrierName" />
+          <el-table-column label="载体编号" align="center" prop="carrierNumber" />
           <el-table-column label="责任人" align="center" prop="responsiblePerson" />
           <el-table-column label="载体类型" align="center" prop="typeName" />
           <el-table-column label="保密级别" align="center" prop="securityLevelName" />
           <el-table-column label="状态" align="center" prop="statusName" >
             <template slot-scope="{row}">
-              <div v-if="viewType=='edit'">
-                <el-select v-model="row.status" @change="changeStatus(row)">
-                  <el-option
-                  v-for="item in inventoryStatus"
-                  :key="item.dictValue"
-                  :label="item.dictLabel"
-                  :value="item.dictValue">
-                  </el-option>
-                </el-select></div>
+              <div :style="{color: row.status == '0'? 'red' : ''}">{{ row.statusName }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" align="center" >
+            <template slot-scope="{row}">
+              <el-button v-if="row.status !== -4" type="text" size="mini" @click="yichang(row,1)">处理</el-button>
               <div v-else>
-                {{ row.statusName }}
+                <el-button type="text" size="mini" @click="yichang(row,2)">放错位置</el-button>
+                <el-button type="text" size="mini" @click="yichang(row,3)">位置调整</el-button>
               </div>
             </template>
           </el-table-column>
         </el-table>
-        <pagination
+        <!-- <pagination
           v-show="carrier.total>0"
           :total="carrier.total"
           :page.sync="carrier.pageNum"
           :limit.sync="carrier.pageSize"
           @pagination="pagination"
-        />
-      </el-row>
+        /> -->
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm" v-if="viewType!=='view'">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
+      </div>
+    </el-dialog>
+    <!-- 异常报备弹窗 -->
+    <el-dialog :close-on-click-modal="false" title="异常处理" :visible.sync="open2" width="500px" append-to-body>
+      <el-form ref="form2" :model="form2" label-width="80px">
+        <el-form-item label="状态" prop="locationIds" v-if="open2Type == 1">
+          <el-select v-model="form2.status" @change="changeCarrierStatus">
+            <el-option
+            v-for="item in inventoryStatus"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="parseInt(item.dictValue)">
+            </el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="异常说明" prop="directions">
+          <el-input v-model="form2.directions" placeholder="请输入异常说明"></el-input>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitForm2">确 定</el-button>
+        <el-button @click="open2 = false">取 消</el-button>
       </div>
     </el-dialog>
     <pint-inventory ref="pintView"></pint-inventory>
@@ -285,16 +342,19 @@
 
 <script>
 import { listData } from "@/api/system/dict/data";
-import { listInventory, getInventory, delInventory, addInventory,updateInventory,getSelectResultPrint } from "@/api/carrier/inventory";
+import { listInventory, getInventory, delInventory, addInventory, updateInventory, getSelectResultPrint, getStartInventory, postStopInventory } from "@/api/carrier/inventory";
+import { listInventoryDetail,updateInventoryDetail,postlocalhostAdjust } from "@/api/carrier/InventoryDetail";
 import { getSelectAreaCarrCabinetList } from "@/api/carrier/CarrierInfo";
 import { listUser,deptTreeSelect } from "@/api/system/user";
 import { listLocation } from "@/api/carrier/location";
 import { getParentsById } from "@/utils/ruoyi.js";
 import pintInventory from "./pintInventory.vue";
+import { color } from "echarts";
 export default {
   name: "Inventory",
   data() {
     return {
+      activeName:'1',
       // 遮罩层
       loading: true,
       // 选中数组
@@ -340,7 +400,7 @@ export default {
         inventoryStaffId: '',
         inventoryStaff:'',
         planStartDate: '',
-        locationIds:'',
+        locationIds:[],
         responsiblePersonId: '',
         responsiblePerson:'',
         planEndDate:'',
@@ -350,6 +410,10 @@ export default {
       seletUser: [],
       areaOptions:[],
       inventoryStatus: [],
+      carrierStatus: [
+        {label:'损坏',value:'-2'},
+        {label:'缺失',value:'-1'}
+      ],
       viewType:"",
       carrierForm: {
         number: '',
@@ -362,7 +426,10 @@ export default {
         total: 0,
         list: []
       },
-      Pintform:{},
+      Pintform: {},
+      open2: false,
+      open2Type:null,
+      form2: {},
       // 表单校验
       rules: {
         title: [
@@ -409,6 +476,62 @@ export default {
     this.getlistUser();
   },
   methods: {
+    yichang(row,type) {
+      this.open2Type = type
+      this.form2 = JSON.parse(JSON.stringify(row))
+      this.open2 = true
+    },
+    async submitForm2() {
+      if (this.open2Type !== 3) {
+        let res = await updateInventoryDetail(this.form2)
+        if (res.code == 200) {
+          this.$message.success('已处理')
+          this.getlistInventoryDetail()
+          this.open2 = false
+        }
+      } else {
+        let res = await postlocalhostAdjust(this.form2)
+        if (res.code == 200) {
+          this.$message.success('已处理')
+          this.getlistInventoryDetail()
+          this.open2 = false
+        }
+      }
+      
+    },
+    changeCarrierStatus(value) {
+      this.form2.statusName = this.inventoryStatus.find(e => e.dictValue == value).dictLabel
+    },
+    async getStartPhobe() {
+      let res = await getStartInventory(this.form.id)
+      if (res.code == 200) {
+        this.$message({
+          message: '开始盘点成功',
+          type: 'success'
+        })
+        this.startPhoneAInvat = setInterval(() => {
+          this.getlistInventoryDetail();
+        }, 2000)
+      }
+    },
+    async getlistInventoryDetail() {
+      let res = await listInventoryDetail({ inventoryId: this.form.id })
+      if (res.code == 200) {
+        this.inventoryDetailList = res.rows
+        console.log(this.inventoryDetailList,'inventoryDetailList')
+      }
+    },
+    async getEndPhobe() {
+      let res = await postStopInventory()
+      if (res.code == 200) {
+        this.$message({
+          message: '结束盘点',
+          type: 'success'
+        })
+        this.getlistInventoryDetail();
+      }
+    },
+    
     async getlistUser() {
       let req = await listUser()
       this.seletUser = req.rows
@@ -438,6 +561,11 @@ export default {
     cancel() {
       this.disabled = false
       this.open = false;
+      if (this.startPhoneAInvat) {
+        this.clearInterval(this.startPhoneAInvat)
+        this.startPhoneAInvat = null;
+        this.getEndPhobe();
+      }
       this.reset();
     },
     // 表单重置
@@ -509,8 +637,8 @@ export default {
           e.status =  String(e.status)
           return e
         })
-        console.log(response.data.inventoryDetailList,'response.data.inventoryDetailList')
         this.form = response.data;
+        if(type == 'edit') this.getlistInventoryDetail()
         this.open = true;
         this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId,'regionCode')
         this.carrierCode = this.form.locationId
@@ -567,7 +695,7 @@ export default {
             }
             updateInventory(params).then(response => {
               this.$modal.msgSuccess("修改成功");
-              this.open = false;
+              this.cancel();
               this.getList();
             });
           } else {

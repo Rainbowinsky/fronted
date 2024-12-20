@@ -306,7 +306,7 @@
 <script>
 // import { listBorrow, getBorrow, delBorrow, addBorrow, postBorrowSave,getExamineRevoke } from "@/api/carrier/borrow";
 import { postAddCapture, getCaptureList, deleteCapture, postCaptureExamineWithdraw,carrierlist } from "@/api/capture";
-
+import { getcaptureInfo } from "@/api/capture/index";
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listUser } from "@/api/system/user";
 import { listData } from "@/api/system/dict/data";
@@ -543,12 +543,13 @@ export default {
     async handleUpdate(row, type) {
       this.disabled = type == 'view'
       this.draft = row.state
+      await this.carrierlist();
       this.getOutDoors();
       if (type !== 'view') {
         await this.getScopeCarrier();
       }
       const id = row.id
-      getBorrow(id).then(response => {
+      getcaptureInfo(id).then(response => {
         this.form = response.data;
         // if (type !== 'view') {
         //   this.$nextTick(() => {
@@ -560,7 +561,7 @@ export default {
           this.form.carrCaptureDetailList = []
         }
         this.open = true;
-        this.title = type == 'view' ? "查看借阅申请" : type == 'onceMore'? '添加借阅申请' : "修改借阅申请";
+        this.title = type == 'view' ? "查看收缴申请" : type == 'onceMore'? '添加收缴申请' : "修改收缴申请";
       });
     },
     handleApprove(row) {

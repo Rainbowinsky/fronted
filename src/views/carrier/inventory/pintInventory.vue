@@ -31,22 +31,26 @@
         </ul>
         <div>盘点统计：</div>
         <ul class="statisstic">
-          <li>登记总数：</li>
-          <li>{{ form.djTotal }}</li>
           <li>盘点总数：</li>
           <li>{{ form.pdTotal }}</li>
-          <li>在位数：</li>
-          <li>{{ form.zwNum }}</li>
-          <li>离岗数：</li>
-          <li>{{  form.lgNum }}</li>
-          <li>异常数：</li>
-          <li>{{ form.ycNum }}</li>
+          <li>盘盈数：</li>
+          <li>{{ form.pyNum }}</li>
+          <li>载体损坏数：</li>
+          <li>{{ form.ztshNum }}</li>
+          <li>标签损坏数：</li>
+          <li>{{ form.bqshNum }}</li>
+          <li>载体缺失数：</li>
+          <li>{{ form.ztqsNum }}</li>
+          <li>未盘点数：</li>
+          <li>{{ form.wpNum }}</li>
+          <li>已盘点数：</li>
+          <li>{{ form.ypNum }}</li>
         </ul>
       <div>异常详情：</div>
       <table class="table" border="1" border-collapse collapse cellspacing="0" cellpadding="0">
         <tr>
           <th>载体名称</th>
-          <th>户籍编码</th>
+          <th>载体编码</th>
           <th>类型</th>
           <th>密级</th>
           <th>责任人</th>
@@ -56,13 +60,13 @@
         </tr>
         <tr v-for="(item,idx) in form.inventoryDetailList" :key="idx">
           <td>{{ item.carrierName }}</td>
-          <td>{{ item.plaintextRegistrationCode }}</td>
+          <td>{{ item.carrierNumber }}</td>
           <td>{{ item.typeName }}</td>
           <td>{{ item.securityLevelName }}</td>
           <td>{{ item.responsiblePerson }}</td>
           <td>{{ item.carrierStatusName }}</td>
           <td>{{ item.statusName }}</td>
-          <td>{{ item.remark }}</td>
+          <td>{{ item.directions }}</td>
         </tr>
       </table>
     </div>
@@ -200,7 +204,8 @@ export default {
       }
       &:nth-child(1),
       &:nth-child(5),
-      &:nth-child(9){
+      &:nth-child(9),
+      &:nth-child(13){
         border-left: 1px solid #000;
       }
     }

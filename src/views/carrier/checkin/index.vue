@@ -1,10 +1,17 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="80px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="100px">
       <el-form-item label="载体名称" prop="name">
         <el-input
           v-model="queryParams.name"
           placeholder="请输入载体名称"
+          clearable
+        />
+      </el-form-item>
+      <el-form-item label="载体编号" prop="number">
+        <el-input
+          v-model="queryParams.number"
+          placeholder="请输入载体编号信息"
           clearable
         />
       </el-form-item>
@@ -79,6 +86,7 @@
       <!-- <el-table-column type="selection" width="55" align="center" /> -->
       <el-table-column type="index" label="序号" width="50" align="center" />
       <el-table-column label="载体名称" align="center" prop="name" />
+      <el-table-column label="载体编号" align="center" prop="number" />
       <el-table-column label="申请人" align="center" prop="applicantName" />
       <!-- <el-table-column label="审批人" align="center" prop="responsiblePerson" /> -->
       <el-table-column label="载体类型" align="center" prop="typeName" />
@@ -112,7 +120,7 @@
       <div class="left-container">
       <el-descriptions title="登记详情" :column="3" size="medium">
         <el-descriptions-item label="载体名称">{{ form.name }}</el-descriptions-item>
-        <el-descriptions-item label="rfid编码">{{ form.rfid }}</el-descriptions-item>
+        <!-- <el-descriptions-item label="rfid编码">{{ form.rfid }}</el-descriptions-item> -->
         <el-descriptions-item label="载体编号">{{ form.number }}</el-descriptions-item>
         <el-descriptions-item label="密级">{{ form.securityLevelName }}</el-descriptions-item>
         <el-descriptions-item label="负责人">{{ form.responsiblePerson }}</el-descriptions-item>
@@ -189,6 +197,7 @@ export default {
         pageNum: 1,
         pageSize: 10,
         name: null,
+        number:null,
         applyNumber: null,
         applyTitle: null,
         purpose: null,

@@ -1,6 +1,13 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="载体名称" prop="name">
+        <el-input
+          v-model="queryParams.name"
+          placeholder="请输入载体名称"
+          clearable
+        />
+      </el-form-item>
       <el-form-item label="rfid" prop="rfid">
         <el-input
           v-model="queryParams.rfid"
@@ -8,10 +15,10 @@
           clearable
         />
       </el-form-item>
-      <el-form-item label="载体编码" prop="number">
+      <el-form-item label="载体编号" prop="number">
         <el-input
           v-model="queryParams.number"
-          placeholder="请输入载体编码信息"
+          placeholder="请输入载体编号信息"
           clearable
         />
       </el-form-item>

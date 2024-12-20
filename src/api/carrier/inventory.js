@@ -59,3 +59,20 @@ export function getSelectResultPrint(id) {
     method: 'get',
   })
 }
+
+// 盘点任务_开始盘点
+export function getStartInventory(id) {
+  return request({
+    url: `/carrier/inventory/startInventory/${id}`,
+    method: 'get',
+  })
+}
+
+// 盘点任务_结束盘点
+export function postStopInventory(data) {
+  return request({
+    url: '/carrier/inventory/stopInventory',
+    method: 'post',
+    data
+  })
+}

@@ -42,3 +42,12 @@ export function delInventoryDetail(id) {
     method: 'delete'
   })
 }
+
+// 盘点-位置调整
+export function postlocalhostAdjust(data) {
+  return request({
+    url: '/carrier/InventoryDetail/localhostAdjust',
+    method: 'post',
+    data
+  })
+}
