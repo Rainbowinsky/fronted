@@ -87,6 +87,7 @@
     </el-row>
 
     <el-table v-loading="loading" :data="templateList" @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="序号" align="center" type="index" />
       <el-table-column label="模板名称" align="center" prop="name" />
       <el-table-column label="业务类型" align="center" prop="bizName" />
