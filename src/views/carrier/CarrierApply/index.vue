@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="70px">
       <el-form-item label="载体名称" prop="name">
         <el-input
           v-model="queryParams.name"
@@ -30,6 +30,20 @@
         clearable>
           <el-option 
           v-for="item in carrierOptions"
+          :key="item.dictValue"
+          :label="item.dictLabel"
+          :value="item.dictValue">
+          </el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="密级" prop="securityLevel">
+        <el-select
+        placeholder="请选择密级"
+        v-model="queryParams.securityLevel"
+        :disabled="disabled"
+        clearable>
+          <el-option 
+          v-for="item in secrecyLevel"
           :key="item.dictValue"
           :label="item.dictLabel"
           :value="item.dictValue">
@@ -115,10 +129,10 @@
       <!-- <el-table-column label="rfid" align="center" prop="rfid" width="260"/> -->
       <el-table-column label="责任人" align="center" prop="responsiblePerson" />
       <el-table-column label="载体类型" align="center" prop="typeName" />
-      <el-table-column label="保密级别" align="center" prop="securityLevelName" />
+      <el-table-column label="密级" align="center" prop="securityLevelName" />
       <el-table-column label="状态" align="center" prop="applyStatus">
         <template slot-scope="{row}">
-          <div>{{ row.applyStatus == -1? '已撤销' : row.applyStatus == 0? '审批中' : row.applyStatus == null? '草稿' : '审批通过' }}</div>
+          <div>{{ row.applyStatus == -1? '已撤销' : row.applyStatus == 0? '审批中' : row.applyStatus == 1? '审批通过' : row.applyStatus == 2? '驳回' : '草稿'}}</div>
         </template>
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="createTime" />
@@ -278,10 +292,10 @@
             </el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="生产单位" prop="companyName">
+        <el-form-item label="生产单位" prop="companyId">
           <el-select
           placeholder="请选择生产单位"
-          v-model="form.companyName"
+          v-model="form.companyId"
           :disabled="disabled"
           @change="companyChange"
           clearable>
@@ -537,6 +551,7 @@ export default {
         rfid: null,
         type:null,
         type: null,
+        securityLevel:null,
         date:[],
       },
       disabled:false,
@@ -545,7 +560,7 @@ export default {
         cabinetGroupName: '',
         deviceSerialNumber: '',
         documentNumber: '',
-        departmentId:'',
+        departmentId: '',
         departmentName:'',
         uniqueCode:'',
         name:'',
@@ -555,7 +570,8 @@ export default {
         responsiblePersonId:'',
         secrecyPeriod: '',
         securityLevel:'',
-        securityLevelName:'',
+        securityLevelName: '',
+        companyId:'',
         companyName:'',
         type: '',
         typeName:'',
@@ -651,7 +667,7 @@ export default {
         holderNameId:[
           { required: true, message: "当前持有者不能为空", trigger: "chang" }
         ],
-        companyName:[
+        companyId:[
           { required: true, message: "生产单位不能为空", trigger: "chang" }
         ],
         departmentId:[
@@ -727,13 +743,15 @@ export default {
     async listData() {
       let res = await listData({ dictType: 'carrier_type' })
       this.carrierOptions = res.rows
+      let req = await listData({ dictType: 'secrecy_level' })
+      this.secrecyLevel = req.rows
     },
     /** 查询载体信息列表 */
     getList() {
       this.loading = true;
       let params = {
         ...this.queryParams,
-        createTime: this.queryParams.date.length? this.queryParams.date[0] : '',
+        startTime: this.queryParams.date.length? this.queryParams.date[0] : '',
         endTime: this.queryParams.date.length? this.queryParams.date[1] : '',
       }
       getCheckinList(params).then(response => {
@@ -832,8 +850,7 @@ export default {
     /** 新增按钮操作 */
     async handleAdd() {
       this.disabled = false;
-      let res = await listData({ dictType: 'secrecy_level' })
-      this.secrecyLevel = res.rows
+      
       this.getlistUser()
       this.cabinetList = await this.getSelectCarrCabinet()
       this.getlistDept()
@@ -863,8 +880,6 @@ export default {
       const id = row.id || this.ids
       this.getDeptTree()
       this.getuserList(9999)
-      let res = await listData({ dictType: 'secrecy_level' })
-      this.secrecyLevel = res.rows
       this.getlistUser()
       this.getlistDept()
       this.cabinetList = await this.getSelectCarrCabinet()
@@ -954,14 +969,17 @@ export default {
       this.form.holderName = this.seletUser.find(e=>e.userId == value).nickName
     },
     companyChange(value) {
-      let form = this.companyOptions.find(item => item.deptName == value)
+      let form = this.companyOptions.find(item => item.deptId == value)
       if (form) { 
-        this.form.companyId = form.deptId
+        this.form.companyName = form.deptName
+        console.log(this.form,'this.form')
       }
     },
     departChange(value) {
-      let form = this.departOptions.find(item => item.parentId == value)
-      if (form) { 
+      console.log(this.departOptions,'departOptionsdepartOptions')
+      let form = this.departOptions.find(item => item.deptId == value)
+      if (form) {
+        console.log(form,'formform')
         this.form.departmentName = form.deptName
       }
     },

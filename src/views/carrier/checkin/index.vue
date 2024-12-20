@@ -92,7 +92,7 @@
       <el-table-column label="申请人" align="center" prop="applicantName" />
       <!-- <el-table-column label="审批人" align="center" prop="responsiblePerson" /> -->
       <el-table-column label="载体类型" align="center" prop="typeName" />
-      <el-table-column label="保密级别" align="center" prop="securityLevelName" />
+      <el-table-column label="密级" align="center" prop="securityLevelName" />
       <el-table-column label="状态" align="center" prop="processFlag">
         <template slot-scope="{row}">
           <div> {{ row.applyStatus==0? '审批中' : '审批完成' }}</div>
@@ -276,7 +276,7 @@ export default {
       this.loading = true;
       let params = {
         ...this.queryParams,
-        createTime: this.queryParams.date.length? this.queryParams.date[0] : '',
+        startTime: this.queryParams.date.length? this.queryParams.date[0] : '',
         endTime: this.queryParams.date.length? this.queryParams.date[1] : '',
       }
       listCheckinRecords(params).then(response => {

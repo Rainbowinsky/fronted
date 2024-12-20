@@ -22,7 +22,6 @@
           clearable
         />
       </el-form-item>
-
       <el-form-item label="载体类型" prop="type">
         <el-select
         placeholder="请选择载体类型"
@@ -30,6 +29,20 @@
         clearable>
           <el-option
           v-for="item in carrierOptions"
+          :key="item.dictValue"
+          :label="item.dictLabel"
+          :value="item.dictValue">
+          </el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="密级" prop="securityLevel">
+        <el-select
+        placeholder="请选择密级"
+        v-model="queryParams.securityLevel"
+        :disabled="disabled"
+        clearable>
+          <el-option 
+          v-for="item in secrecyLevel"
           :key="item.dictValue"
           :label="item.dictLabel"
           :value="item.dictValue">
@@ -120,7 +133,7 @@
       <el-table-column label="rfid" align="center" prop="rfid" />
       <el-table-column label="责任人" align="center" prop="responsiblePerson" />
       <el-table-column label="载体类型" align="center" prop="typeName" />
-      <el-table-column label="保密级别" align="center" prop="securityLevelName" />
+      <el-table-column label="密级" align="center" prop="securityLevelName" />
       <el-table-column label="状态" align="center" prop="statusName" />
       <el-table-column label="创建时间" align="center" prop="createTime" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -545,6 +558,7 @@ export default {
         number: null,
         rfid: null,
         type: null,
+        securityLevel:'',
         date:[],
       },
       disabled:false,
@@ -728,13 +742,15 @@ export default {
     async listData() {
       let res = await listData({ dictType: 'carrier_type' })
       this.carrierOptions = res.rows
+      let req = await listData({ dictType: 'secrecy_level' })
+      this.secrecyLevel = req.rows
     },
     /** 查询载体信息列表 */
     getList() {
       this.loading = true;
       let params = {
         ...this.queryParams,
-        createTime: this.queryParams.date.length? this.queryParams.date[0] : '',
+        startTime: this.queryParams.date.length? this.queryParams.date[0] : '',
         endTime: this.queryParams.date.length? this.queryParams.date[1] : '',
       }
       listCarrierInfo(params).then(response => {
@@ -814,8 +830,7 @@ export default {
     async handleAdd() {
       this.disabled = false;
       this.reset();
-      let res = await listData({ dictType: 'secrecy_level' })
-      this.secrecyLevel = res.rows
+      
       this.getlistUser()
       this.cabinetList = await this.getSelectCarrCabinet()
       this.getlistDept()
@@ -831,8 +846,6 @@ export default {
       const id = row.id || this.ids
       this.getDeptTree()
       this.getuserList()
-      let res = await listData({ dictType: 'secrecy_level' })
-      this.secrecyLevel = res.rows
       this.getlistUser()
       this.getlistDept()
       this.cabinetList = await this.getSelectCarrCabinet()

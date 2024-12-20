@@ -8,7 +8,7 @@
           clearable
         />
       </el-form-item>
-      <el-form-item label="盘点负责人" prop="inventoryStaffId">
+      <el-form-item label="负责人" prop="inventoryStaffId">
         <el-select
           filterable
           placeholder="请选择负责人"
@@ -35,7 +35,7 @@
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="创建时间" prop="date">
+      <el-form-item label="计划结束日期" prop="date">
         <el-date-picker
           v-model="queryParams.date"
           type="datetimerange"
@@ -114,7 +114,7 @@
       </el-table-column>
       <el-table-column label="负责人" align="center" prop="inventoryStaff" />
       <!-- <el-table-column label="盘点柜组" align="center" prop="cabinetId" /> -->
-      <el-table-column label="开始日期" align="center" prop="planStartDate"></el-table-column>
+      <el-table-column label="计划开始日期" align="center" prop="planStartDate"></el-table-column>
       <!-- <el-table-column label="实际开始日期" align="center" prop="actualStartDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.actualStartDate, '{y}-{m}-{d}') }}</span>
@@ -383,6 +383,7 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
+      startPhoneAInvat:null,
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -538,6 +539,8 @@ export default {
           message: '结束盘点',
           type: 'success'
         })
+        clearInterval(this.startPhoneAInvat)
+        this.startPhoneAInvat = null
         this.getlistInventoryDetail();
       }
     },
@@ -562,7 +565,7 @@ export default {
       this.loading = true;
       let params = {
         ...this.queryParams,
-        createTime: this.queryParams.date.length? this.queryParams.date[0] : '',
+        startTime: this.queryParams.date.length? this.queryParams.date[0] : '',
         endTime: this.queryParams.date.length? this.queryParams.date[1] : '',
       }
       listInventory(params).then(response => {
@@ -759,6 +762,12 @@ export default {
       this.download('carrier/inventory/export', {
         ...this.queryParams,inventoryIds:this.ids
       }, `盘点任务_${new Date().getTime()}.xlsx`)
+    }
+  },
+  destroyed() {
+    if (this.startPhoneAInvat) {
+      clearInterval(this.startPhoneAInvat)
+      this.startPhoneAInvat = null
     }
   }
 };
