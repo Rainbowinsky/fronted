@@ -62,7 +62,7 @@
               </el-option>
             </el-select>
           </el-form-item> -->
-          <el-form-item label="创建时间" prop="date"></el-form-item>
+          <el-form-item label="创建时间" prop="date">
             <el-date-picker
               v-model="queryParams.date"
               type="datetimerange"
@@ -71,6 +71,7 @@
               start-placeholder="开始日期"
               end-placeholder="结束日期">
             </el-date-picker>
+          </el-form-item>
           <el-form-item style="margin-left: 12px;">
             <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
             <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -176,15 +177,16 @@
               </el-option>
             </el-select>
           </el-form-item> -->
-          <el-form-item label="创建时间" prop="date"></el-form-item>
+          <el-form-item label="创建时间" prop="date">
             <el-date-picker
-              v-model="historyParams.date"
+              v-model="queryParams.date"
               type="datetimerange"
               range-separator="至"
               value-format="yyyy-MM-dd HH:mm:ss"
               start-placeholder="开始日期"
               end-placeholder="结束日期">
             </el-date-picker>
+          </el-form-item>
           <el-form-item style="margin-left: 12px;">
             <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
             <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -289,15 +291,16 @@
               </el-option>
             </el-select>
           </el-form-item> -->
-          <el-form-item label="创建时间" prop="date"></el-form-item>
+          <el-form-item label="创建时间" prop="date">
             <el-date-picker
-              v-model="makeCopyParams.date"
+              v-model="queryParams.date"
               type="datetimerange"
               range-separator="至"
               value-format="yyyy-MM-dd HH:mm:ss"
               start-placeholder="开始日期"
               end-placeholder="结束日期">
             </el-date-picker>
+          </el-form-item>
           <el-form-item style="margin-left: 12px;">
             <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
             <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>

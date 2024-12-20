@@ -36,6 +36,16 @@
           </el-option>
         </el-select>
       </el-form-item>
+      <el-form-item label="创建时间" prop="date">
+        <el-date-picker
+          v-model="queryParams.date"
+          type="datetimerange"
+          range-separator="至"
+          value-format="yyyy-MM-dd HH:mm:ss"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期">
+        </el-date-picker>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -399,10 +409,7 @@
                   <div>{{ scope.row.status === "0" ? "启用" : "停用" }}</div>
                 </template>
               </el-table-column>
-              <el-table-column label="创建时间" align="center" prop="createTime" v-if="columns[6].visible" width="160">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.createTime) }}</span>
-                </template>
+              <el-table-column label="创建时间" align="center" prop="createTime" width="160">
               </el-table-column>
             </el-table>
             <pagination
@@ -530,6 +537,7 @@ export default {
         rfid: null,
         type:null,
         type: null,
+        date:[],
       },
       disabled:false,
       // 表单参数
@@ -723,7 +731,12 @@ export default {
     /** 查询载体信息列表 */
     getList() {
       this.loading = true;
-      getCheckinList(this.queryParams).then(response => {
+      let params = {
+        ...this.queryParams,
+        createTime: this.queryParams.date.length? this.queryParams.date[0] : '',
+        endTime: this.queryParams.date.length? this.queryParams.date[1] : '',
+      }
+      getCheckinList(params).then(response => {
         this.CarrierInfoList = response.rows;
         this.total = response.total;
         this.loading = false;

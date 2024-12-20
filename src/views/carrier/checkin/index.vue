@@ -55,14 +55,16 @@
             </el-option>
           </el-select>
       </el-form-item>
-      <el-form-item label="创建时间" prop="createTime"></el-form-item>
+      <el-form-item label="创建时间" prop="date">
         <el-date-picker
-          v-model="queryParams.createTime"
-          type="datetime"
+          v-model="queryParams.date"
+          type="datetimerange"
           range-separator="至"
           value-format="yyyy-MM-dd HH:mm:ss"
-          placeholder="创建时间">
+          start-placeholder="开始日期"
+          end-placeholder="结束日期">
         </el-date-picker>
+      </el-form-item>
       <el-form-item style="margin-left: 12px;">
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -176,6 +178,7 @@ export default {
   name: "Checkin",
   data() {
     return {
+      loading:false,
       // 选中数组
       ids: [],
       // 非单个禁用
@@ -196,6 +199,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
+        date:[],
         name: null,
         number:null,
         applyNumber: null,
@@ -204,7 +208,6 @@ export default {
         level: null,
         applicant:null,
         applyType: null,
-        applyDate: null,
         state: null,
         processFlag: null,
         applicantDeptName: null,
@@ -271,7 +274,12 @@ export default {
     /** 查询载体登记申请列表 */
     getList() {
       this.loading = true;
-      listCheckinRecords(this.queryParams).then(response => {
+      let params = {
+        ...this.queryParams,
+        createTime: this.queryParams.date.length? this.queryParams.date[0] : '',
+        endTime: this.queryParams.date.length? this.queryParams.date[1] : '',
+      }
+      listCheckinRecords(params).then(response => {
         this.checkinList = response.rows;
         this.total = response.total;
         this.loading = false;

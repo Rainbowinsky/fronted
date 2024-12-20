@@ -35,6 +35,16 @@
           </el-option>
         </el-select>
       </el-form-item>
+      <el-form-item label="创建时间" prop="date">
+        <el-date-picker
+          v-model="queryParams.date"
+          type="datetimerange"
+          range-separator="至"
+          value-format="yyyy-MM-dd HH:mm:ss"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期">
+        </el-date-picker>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -140,7 +150,7 @@
           <el-button
             size="mini"
             type="text"
-            v-if="scope.row.status !== 1"
+            v-if="scope.row.status !== 2"
             @click="handleUpdate(scope.row,'edit',)"
             v-hasPermi="['carrier:inventory:edit']"
           >手动盘点</el-button>
@@ -380,6 +390,7 @@ export default {
         title: '',
         inventoryStaffId:'',
         status: '',
+        date:[],
       },
       printObj: {
         id: 'printForm',
@@ -518,7 +529,6 @@ export default {
       let res = await listInventoryDetail({ inventoryId: this.form.id })
       if (res.code == 200) {
         this.inventoryDetailList = res.rows
-        console.log(this.inventoryDetailList,'inventoryDetailList')
       }
     },
     async getEndPhobe() {
@@ -544,14 +554,18 @@ export default {
       // this.secrecyLevel = res.rows || []
       let res = await listData({ dictType: 'inventory_status' })
       this.inventoryStatus = res.rows || []
-      console.log(this.inventoryStatus,'inventoryStatusinventoryStatus')
       let req = await listData({ dictType: 'carrier_type' })
       this.carrierOptions = req.rows || []
     },
     /** 查询盘点任务列表 */
     getList() {
       this.loading = true;
-      listInventory(this.queryParams).then(response => {
+      let params = {
+        ...this.queryParams,
+        createTime: this.queryParams.date.length? this.queryParams.date[0] : '',
+        endTime: this.queryParams.date.length? this.queryParams.date[1] : '',
+      }
+      listInventory(params).then(response => {
         this.inventoryList = response.rows;
         this.total = response.total;
         this.loading = false;

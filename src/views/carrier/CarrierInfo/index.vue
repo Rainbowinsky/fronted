@@ -36,6 +36,16 @@
           </el-option>
         </el-select>
       </el-form-item>
+      <el-form-item label="创建时间" prop="date">
+        <el-date-picker
+          v-model="queryParams.date"
+          type="datetimerange"
+          range-separator="至"
+          value-format="yyyy-MM-dd HH:mm:ss"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期">
+        </el-date-picker>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -112,6 +122,7 @@
       <el-table-column label="载体类型" align="center" prop="typeName" />
       <el-table-column label="保密级别" align="center" prop="securityLevelName" />
       <el-table-column label="状态" align="center" prop="statusName" />
+      <el-table-column label="创建时间" align="center" prop="createTime" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <!-- <el-button
@@ -533,7 +544,8 @@ export default {
         name: null,
         number: null,
         rfid: null,
-        type:null,
+        type: null,
+        date:[],
       },
       disabled:false,
       // 表单参数
@@ -720,7 +732,12 @@ export default {
     /** 查询载体信息列表 */
     getList() {
       this.loading = true;
-      listCarrierInfo(this.queryParams).then(response => {
+      let params = {
+        ...this.queryParams,
+        createTime: this.queryParams.date.length? this.queryParams.date[0] : '',
+        endTime: this.queryParams.date.length? this.queryParams.date[1] : '',
+      }
+      listCarrierInfo(params).then(response => {
         this.CarrierInfoList = response.rows;
         this.total = response.total;
         this.loading = false;
