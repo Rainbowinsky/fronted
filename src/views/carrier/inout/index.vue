@@ -169,80 +169,7 @@
       </el-form>
       <h2>外出载体</h2>
       <div v-if="!disabled">
-        <el-form class="class_form" :model="dialogForm" ref="dialogForm" size="small" :inline="true" label-width="68px">
-          <el-form-item label="载体编号" prop="number">
-            <el-input v-model="dialogForm.number" placeholder="请输入载体编号"></el-input>
-          </el-form-item>
-          <el-form-item label="载体名称" prop="name">
-            <el-input v-model="dialogForm.name" placeholder="请输入载体名称"></el-input>
-          </el-form-item>
-          <el-form-item label="载体类型" prop="type">
-            <el-select
-            placeholder="请选择载体类型"
-            v-model="dialogForm.type"
-            clearable>
-              <el-option 
-              v-for="item in carrierOptions"
-              :key="item.dictValue"
-              :label="item.dictLabel"
-              :value="item.dictValue">
-              </el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item label="密级" prop="securityLevel">
-            <el-select
-            placeholder="请选择密级"
-            v-model="dialogForm.securityLevel"
-            @change="selectChange"
-            clearable>
-              <el-option 
-              v-for="item in secrecyLevel"
-              :key="item.dictValue"
-              :label="item.dictLabel"
-              :value="item.dictValue">
-              </el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleCarrierQuery">搜索</el-button>
-            <el-button icon="el-icon-refresh" size="mini" @click="resetCarrierQuery(true)">重置</el-button>
-          </el-form-item>
-        </el-form>
-        <el-row :gutter="20">
-          <el-table v-loading="dataLoading" :data="carrier.list" ref="userTable" >
-            <el-table-column label="载体编号" align="center" prop="number" />
-            <el-table-column label="载体名称" align="center" prop="name" />
-            <el-table-column label="责任人" align="center" prop="responsiblePerson" />
-            <el-table-column label="载体类型" align="center" prop="typeName" />
-            <el-table-column label="保密级别" align="center" prop="securityLevelName" />
-            <el-table-column label="状态" align="center" prop="statusName" ></el-table-column>
-            <el-table-column label="外带人" align="center" prop="userName" >
-              <template slot-scope="{row}">
-                <el-select
-                  filterable
-                  placeholder="请选择"
-                  v-model="row.inoutTo"
-                  @change="selectUserChange($event, row)"
-                  :disabled="disabled"
-                  clearable>
-                    <el-option 
-                    v-for="item in seletUser"
-                    :key="item.userId"
-                    :label="item.copyUserName"
-                    :value="item.userId">
-                    </el-option>
-                  </el-select>
-              </template>
-            </el-table-column>
-          </el-table>
-          <pagination
-            v-show="carrier.total>0"
-            :total="carrier.total"
-            :page.sync="carrier.pageNum"
-            :limit.sync="carrier.pageSize"
-            @pagination="getScopeCarrier"
-          />
-        </el-row>
+        <select-carrier :userField="'inoutTo'" :seletUser="seletUser" ref="seltCarrier"/>
       </div>
       <div v-else>
         <el-table v-loading="loading" :data="columnList" >
@@ -275,6 +202,7 @@ import { listInout, getInout, delInout, addInout, updateInout,postExamineRevoke 
 import { listData } from "@/api/system/dict/data";
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listUser } from "@/api/system/user";
+import SelectCarrier from "@/components/SelectCarrier/index.vue";
 
 export default {
   name: "Inout",
@@ -365,6 +293,9 @@ export default {
       },
     };
   },
+  components: {
+    SelectCarrier
+  },
   computed: {
     columnList() {
       console.log(this.form.inoutDetails,'inoutDetails')
@@ -428,7 +359,14 @@ export default {
     },
     // 取消按钮
     cancel() {
-      if(!this.disabled) this.resetCarrierQuery();
+      this.$refs.seltCarrier.resetCarrierQuery()
+      this.$refs.seltCarrier.carrier= {
+        list: [],
+        total: 0,
+        pageNum: 1,
+        pageSize: 10,
+      },
+      this.$refs.seltCarrier.selectList = []
       this.open = false;
       this.reset();
     },
@@ -463,7 +401,7 @@ export default {
       this.multiple = !selection.length
     },
     async getlistUser() {
-      let req = await listUser()
+      let req = await listUser({ pageNum: 1, pageSize: 99999 })
       this.seletUser = req.rows.map(e=>{
         return {
           ...e,
@@ -475,9 +413,10 @@ export default {
     handleAdd() {
       this.getlistUser();
       this.getOutDoors();
-      this.getScopeCarrier();
-      this.reset();
       this.open = true;
+      this.$nextTick(() => {
+        this.$refs.seltCarrier.init()
+      })
       this.title = "添加出入申请";
     },
     /** 修改按钮操作 */
@@ -486,12 +425,16 @@ export default {
       const id = row.id || this.ids
       await this.getlistUser();
       await this.getOutDoors();
-      await this.getScopeCarrier();
       getInout(id).then(response => {
         this.form = response.data;
-        if(type == 'onceMore') delete this.form.id
-        this.open = true;
         this.title = type=='view'? "修改载体出入申请" : '添加出入申请';
+        this.open = true;
+        if (type == 'onceMore') {
+          delete this.form.id
+          this.$nextTick(() => {
+            this.$refs.seltCarrier.init()
+          })
+        }
       });
     },
     handleApprove(row) {
@@ -506,9 +449,10 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
+          let selectList = this.$refs.seltCarrier.selectList
           let params = {
             ...this.form,
-            inoutDetails: this.carrier.list.filter(e => e.inoutTo).map(key => {
+            inoutDetails: selectList.filter(e => e.inoutTo).map(key => {
               return {
                 ...key,
                 carrierSn: key.number,

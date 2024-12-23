@@ -128,7 +128,7 @@
     />
 
     <!-- 添加或修改载体分发申请对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="60%" :before-close="cancel" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="70%" :before-close="cancel" append-to-body>
       <el-row :gutter="10">
         <el-form id="printForm" ref="form" class="class_form" :model="form" :rules="rules" label-width="110px" :inline="true">
           <el-form-item label="申请单号" prop="applyNumber" v-if="disabled">
@@ -183,101 +183,7 @@
       </el-row>
       <h2>分发载体</h2>
       <div v-if="!disabled">
-        <el-form class="class_form" :model="dialogForm" ref="dialogForm" size="small" :inline="true" label-width="68px">
-          <el-form-item label="载体编号" prop="number">
-            <el-input v-model="dialogForm.number" placeholder="请输入载体编号"></el-input>
-          </el-form-item>
-          <el-form-item label="载体名称" prop="name">
-            <el-input v-model="dialogForm.name" placeholder="请输入载体名称"></el-input>
-          </el-form-item>
-          <el-form-item label="载体类型" prop="type">
-            <el-select
-            placeholder="请选择载体类型"
-            v-model="dialogForm.type"
-            clearable>
-              <el-option 
-              v-for="item in carrierOptions"
-              :key="item.dictValue"
-              :label="item.dictLabel"
-              :value="item.dictValue">
-              </el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item label="密级" prop="securityLevel">
-            <el-select
-            placeholder="请选择密级"
-            v-model="dialogForm.securityLevel"
-            @change="selectChange"
-            clearable>
-              <el-option 
-              v-for="item in secrecyLevel"
-              :key="item.dictValue"
-              :label="item.dictLabel"
-              :value="item.dictValue">
-              </el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleCarrierQuery">搜索</el-button>
-            <el-button icon="el-icon-refresh" size="mini" @click="resetCarrierQuery(true)">重置</el-button>
-          </el-form-item>
-        </el-form>
-        <el-row :gutter="20">
-          <el-table v-loading="dataLoading" :data="carrier.list" >
-            <el-table-column label="载体编号" align="center" prop="number" />
-            <el-table-column label="载体名称" align="center" prop="name" />
-            <el-table-column label="责任人" align="center" prop="responsiblePerson" />
-            <el-table-column label="载体类型" align="center" prop="typeName" />
-            <el-table-column label="保密级别" align="center" prop="securityLevelName" />
-            <el-table-column label="状态" align="center" prop="statusName" ></el-table-column>
-            <el-table-column label="分发人(领用人)" align="center" prop="userName" >
-              <template slot-scope="{row}">
-                <el-select
-                  filterable
-                  placeholder="请选择"
-                  v-model="row.distributeTo"
-                  @change="selectUserChange($event, row)"
-                  :disabled="disabled"
-                  clearable>
-                    <el-option 
-                    v-for="item in seletUser"
-                    :key="item.userId"
-                    :label="item.copyUserName"
-                    :value="item.userId">
-                    </el-option>
-                  </el-select>
-              </template>
-            </el-table-column>
-          </el-table>
-          <pagination
-            v-show="carrier.total>0"
-            :total="carrier.total"
-            :page.sync="carrier.pageNum"
-            :limit.sync="carrier.pageSize"
-            @pagination="getScopeCarrier"
-          />
-          <!-- <el-form ref="form1" style="margin-top: 55px;" :model="form" :rules="rules" label-width="110px" :inline="true">
-            <el-form-item label="是否允许外出" prop="allowInout">
-              <el-switch
-                :disabled="disabled"
-                v-model="form.allowInout"
-                active-color="#13ce66"
-                :active-value="1"
-                :inactive-value="0">
-              </el-switch>
-            </el-form-item>
-            <el-form-item label="外出通道门" v-if="form.allowInout == '1'" prop="doorId">
-              <el-select v-model="form.doorId" :disabled="disabled" placeholder="请选择">
-                  <el-option
-                  v-for="item in outDoorsOption"
-                  :key="item.id"
-                  :label="item.name"
-                  :value="item.id">
-                  </el-option>
-              </el-select>
-            </el-form-item>
-          </el-form> -->
-        </el-row>
+        <select-carrier :userField="'distributeTo'" :seletUser="seletUser" ref="seltCarrier"/>
       </div>
       <div v-else>
         <el-table v-loading="loading" :data="columnList" >
@@ -310,6 +216,7 @@ import { listDistribute, getDistribute, delDistribute, addDistribute, updateDist
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listData } from "@/api/system/dict/data";
 import { listUser } from "@/api/system/user";
+import SelectCarrier from "@/components/SelectCarrier/index.vue";
 
 
 export default {
@@ -409,6 +316,9 @@ export default {
       }
     };
   },
+  components: {
+    SelectCarrier
+  },
   computed: {
     columnList() {
       if (this.form.distributeDetailList.length > 0) {
@@ -462,7 +372,7 @@ export default {
       }
     },
     async getlistUser() {
-      let req = await listUser()
+      let req = await listUser({ pageNum: 1, pageSize: 99999 })
       this.seletUser = req.rows.map(e=>{
         return {
           ...e,
@@ -481,7 +391,14 @@ export default {
     },
     // 取消按钮
     cancel() {
-      if(!this.disabled) this.resetCarrierQuery()
+      this.$refs.seltCarrier.resetCarrierQuery()
+      this.$refs.seltCarrier.carrier= {
+        list: [],
+        total: 0,
+        pageNum: 1,
+        pageSize: 10,
+      },
+      this.$refs.seltCarrier.selectList = []
       this.open = false;
       this.reset();
     },
@@ -545,21 +462,14 @@ export default {
       }
       this.dataLoading = false
     },
-    settoggleRowSelection() {
-      this.form.distributeDetailList.forEach(item => {
-        let idx = this.carrier.list.findIndex(e => e.id == item.id || e.id == item.carrierId)
-        if (idx > -1) {
-          this.$refs.userTable.toggleRowSelection(this.carrier.list[idx], true)
-        }
-      })
-    },
     /** 新增按钮操作 */
     handleAdd() {
       this.getlistUser();
       // this.getOutDoors();
-      this.getScopeCarrier();
-      this.reset();
       this.open = true;
+      this.$nextTick(() => {
+        this.$refs.seltCarrier.init()
+      })
       this.title = "添加分发申请";
     },
     /** 修改按钮操作 */
@@ -567,14 +477,16 @@ export default {
       this.disabled = type == 'view'
       this.getlistUser();
       // this.getOutDoors();
-      if (type !== 'view') {
-        await this.getScopeCarrier();
-      }
       const id = row.id || this.ids
       getDistribute(id).then(response => {
         this.form = response.data;
         this.open = true;
-        if(type == 'onceMore') delete this.form.id
+        if (type == 'onceMore') {
+          delete this.form.id
+          this.$nextTick(() => {
+            this.$refs.seltCarrier.init()
+          })
+        }
         this.title = type == 'view'? "查看" : type == 'onceMore'? "添加分发申请" : "修改";
       });
     },
@@ -591,9 +503,10 @@ export default {
     submitForm() {
       this.$refs.form.validate(valid => {
         if (valid) {
+          let selectList = this.$refs.seltCarrier.selectList
           let params = {
             ...this.form,
-            distributeDetailList: this.carrier.list.filter(e => e.distributeTo).map(key => {
+            distributeDetailList:selectList.filter(e => e.distributeTo).map(key => {
               return {
                 ...key,
                 carrierSn: key.number,
@@ -605,7 +518,7 @@ export default {
           if(params.distributeDetailList.length == 0) return this.$modal.msgError("请选择分发人")
           addDistribute(params).then(response => {
             this.$modal.msgSuccess("新增成功");
-            this.open = false;
+            this.cancel()
             this.getList();
           });
         }

@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-row :gutter="10">
-      <el-form class="class_form" :model="dialogForm" ref="dialogForm" size="small" :inline="true" label-width="68px">
+      <el-form class="class_form" :model="dialogForm" ref="dialogForm" size="small" :inline="true" label-width="78px">
         <el-form-item label="载体编号" prop="number">
           <el-input v-model="dialogForm.number" placeholder="请输入载体编号"></el-input>
         </el-form-item>
@@ -41,10 +41,10 @@
         </el-form-item>
       </el-form>
       <el-col :span="12">
-        <div>
-          <el-button type="primary" size="mini" @click="handleAdd">全选</el-button>
+        <div class="fr">
+          <el-button type="primary" size="mini" :disabled="!carrier.list.length" @click="handleAdd">全选</el-button>
         </div>
-        <el-table v-loading="loading" :data="carrier.list" ref="carrierTable">
+        <el-table v-loading="loading" border :data="carrier.list" ref="carrierTable">
           <el-table-column label="载体编号" align="center" prop="number" />
           <el-table-column label="载体名称" align="center" prop="name" />
           <el-table-column label="责任人" align="center" prop="responsiblePerson" />
@@ -86,13 +86,33 @@
         />
       </el-col>
       <el-col :span="12">
-        <el-table v-loading="dataLoading" :data="selectList" ref="selectTable">
+        <div class="fr">
+          <el-button type="primary" size="mini" :disabled="!selectList.length" @click="handleDelete">全部移除</el-button>
+        </div>
+        <el-table border :data="seltCarrier" ref="selectTable">
           <el-table-column label="载体编号" align="center" prop="number" />
           <el-table-column label="载体名称" align="center" prop="name" />
           <!-- <el-table-column label="责任人" align="center" prop="responsiblePerson" />
           <el-table-column label="载体类型" align="center" prop="typeName" />
           <el-table-column label="保密级别" align="center" prop="securityLevelName" />
           <el-table-column label="状态" align="center" prop="statusName" ></el-table-column> -->
+          <el-table-column width="220" v-if="userField" :label="userField=='distributeTo'? '分发人':'外带人'" align="center" prop="userName" >
+            <template slot-scope="{row}">
+              <el-select
+                filterable
+                placeholder="请选择"
+                v-model="row[userField]"
+                @change="selectUserChange($event, row)"
+                clearable>
+                  <el-option 
+                  v-for="item in seletUser"
+                  :key="item.userId"
+                  :label="item.copyUserName"
+                  :value="item.userId">
+                  </el-option>
+                </el-select>
+            </template>
+          </el-table-column>
           <el-table-column label="操作" align="center">
             <template slot-scope="scope">
               <el-button
@@ -104,13 +124,12 @@
             </template>
           </el-table-column>
         </el-table>
-        <!-- <pagination
-          v-show="carrier.total>0"
-          :total="carrier.total"
-          :page.sync="carrier.pageNum"
-          :limit.sync="carrier.pageSize"
-          @pagination="getScopeCarrier"
-        /> -->
+        <pagination
+          v-show="pages.total>0"
+          :total="pages.total"
+          :page.sync="pages.pageNum"
+          :limit.sync="pages.pageSize"
+        />
       </el-col>
     </el-row>
   </div>
@@ -120,12 +139,21 @@ import { listData } from "@/api/system/dict/data";
 import { getScopeCarrier } from "@/api/carrier/CarrierInfo";
 
 export default {
+  props: {
+    userField: {
+      type: String,
+      default: ''
+    },
+    seletUser: {
+      type: Array,
+      default: []
+    }
+  },
   data() {
     return {
       list: [],
       selectList: [],
       loading: false,
-      dataLoading: false,
       dialogForm: {
         number: '',
         name: '',
@@ -140,15 +168,25 @@ export default {
         pageNum: 1,
         pageSize: 10,
       },
+      pages: {
+        pageSize:10,
+        pageNum:1,
+        total:0,
+      },
     }
   },
-
-  async mounted() {
-    this.getScopeCarrier()
-    this.carrierOptions = await this.getlistData('carrier_type')
-    this.secrecyLevel = await this.getlistData('secrecy_level')
+  computed: {
+    seltCarrier() {
+      this.pages.total = this.selectList.length
+      return this.selectList.slice((this.pages.pageNum - 1) * this.pages.pageSize , this.pages.pageNum * this.pages.pageSize)
+    }
   },
   methods: {
+    async init() {
+      this.getScopeCarrier()
+      this.carrierOptions = await this.getlistData('carrier_type')
+      this.secrecyLevel = await this.getlistData('secrecy_level')
+    },
     selectCarrier(row) {
       this.$set(row,'selectState',true)
       this.selectList.push(row)
@@ -164,21 +202,31 @@ export default {
         if(idx < 0) this.selectList.push(item)
         this.$set(item,'selectState',true)
       })
-      console.log(this.carrier.list,'this.carrier.list')
+    },
+    handleDelete() {
+      this.selectList.forEach(item => {
+        let idx = this.carrier.list.findIndex(i => i.id == item.id)
+        if(idx > -1) this.$set(this.carrier.list[idx],'selectState',false)
+      })
+      this.selectList = []
     },
     async getlistData(dictType) {
       let res = await listData({ dictType })
       return res.rows
     },
     async getScopeCarrier() {
-      this.dataLoading = true
+      this.loading = true
       let { pageNum, pageSize } = this.carrier
       let res = await getScopeCarrier({pageNum, pageSize,...this.dialogForm})
       if (res.code == 200) {
         this.carrier.list = res.rows
         this.carrier.total = res.total
+        this.carrier.list.forEach(item => {
+          let idx = this.selectList.findIndex(i => i.id == item.id)
+          if(idx > -1) this.$set(item,'selectState',true)
+        })
       }
-      this.dataLoading = false
+      this.loading = false
     },
     selectChange(value) {
       this.dialogForm.securityLevelName = this.secrecyLevel.find(item => item.dictValue == value).dictLabel
@@ -190,6 +238,10 @@ export default {
     resetCarrierQuery(refresh) {
       this.resetForm("dialogForm");
       if(refresh) this.handleCarrierQuery()
+    },
+    selectUserChange(value,row) {
+      let inoutToName = this.seletUser.find(e=> e.userId == value).nickName
+      this.$set(row,this.userField=='distributeTo'? 'distributeToName' : 'inoutToName' ,inoutToName)
     },
   }
 }

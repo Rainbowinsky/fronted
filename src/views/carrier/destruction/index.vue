@@ -183,63 +183,7 @@
       </el-form>
       <h2>销毁载体</h2>
       <div v-if="!disabled">
-        <el-form class="class_form" :model="dialogForm" ref="dialogForm" size="small" :inline="true" label-width="68px">
-          <el-form-item label="载体编号" prop="number">
-            <el-input v-model="dialogForm.number" placeholder="请输入载体编号"></el-input>
-          </el-form-item>
-          <el-form-item label="载体名称" prop="name">
-            <el-input v-model="dialogForm.name" placeholder="请输入载体名称"></el-input>
-          </el-form-item>
-          <el-form-item label="载体类型" prop="type">
-            <el-select
-            placeholder="请选择载体类型"
-            v-model="dialogForm.type"
-            clearable>
-              <el-option 
-              v-for="item in carrierOptions"
-              :key="item.dictValue"
-              :label="item.dictLabel"
-              :value="item.dictValue">
-              </el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item label="密级" prop="securityLevel">
-            <el-select
-            placeholder="请选择密级"
-            v-model="dialogForm.securityLevel"
-            @change="selectChange"
-            clearable>
-              <el-option 
-              v-for="item in secrecyLevel"
-              :key="item.dictValue"
-              :label="item.dictLabel"
-              :value="item.dictValue">
-              </el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleCarrierQuery">搜索</el-button>
-            <el-button icon="el-icon-refresh" size="mini" @click="resetCarrierQuery(true)">重置</el-button>
-          </el-form-item>
-        </el-form>
-        <el-row :gutter="20">
-          <el-table v-loading="dataLloading" :data="carrier.list" row-key="id" ref="carrierTable"  @selection-change="selectionChange">
-            <el-table-column :reserve-selection="true" type="selection" width="50" align="center" />
-            <el-table-column label="载体编号" align="center" prop="number" />
-            <el-table-column label="载体名称" align="center" prop="name" />
-            <el-table-column label="责任人" align="center" prop="responsiblePerson" />
-            <el-table-column label="载体类型" align="center" prop="typeName" />
-            <el-table-column label="保密级别" align="center" prop="securityLevelName" />
-            <el-table-column label="状态" align="center" prop="statusName" ></el-table-column>
-          </el-table>
-          <pagination
-            v-show="carrier.total>0"
-            :total="carrier.total"
-            :page.sync="carrier.pageNum"
-            :limit.sync="carrier.pageSize"
-            @pagination="getScopeCarrier"
-          />
-        </el-row>
+        <select-carrier ref="seltCarrier" />
       </div>
       <div v-else>
         <el-table v-loading="loading" :data="columnList" >
@@ -272,6 +216,7 @@ import { listDestruction,getDestruction,addDestruction,delDestruction, postDestr
 import { listData } from "@/api/system/dict/data";
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listUser } from "@/api/system/user";
+import SelectCarrier from "@/components/SelectCarrier/index.vue";
 
 export default {
   name: "Destruction",
@@ -372,6 +317,9 @@ export default {
       },
     };
   },
+  components: {
+    SelectCarrier
+  },
   computed: {
     columnList() {
       if (this.form.destructionDetailList.length > 0) {
@@ -410,10 +358,14 @@ export default {
     },
     // 取消按钮
     cancel() {
-      if (!this.disabled) {
-        this.resetCarrierQuery();
-        this.$refs.carrierTable.clearSelection()
-      } 
+      this.$refs.seltCarrier.resetCarrierQuery()
+      this.$refs.seltCarrier.carrier= {
+        list: [],
+        total: 0,
+        pageNum: 1,
+        pageSize: 10,
+      },
+      this.$refs.seltCarrier.selectList = []
       this.open = false;
       this.reset();
     },
@@ -464,7 +416,7 @@ export default {
       }
     },
     async getlistUser() {
-      let req = await listUser()
+      let req = await listUser({ pageNum: 1, pageSize: 99999 })
       this.seletUser = req.rows.map(e=>{
         return {
           ...e,
@@ -478,30 +430,25 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.getScopeCarrier();
       this.open = true;
+      this.$nextTick(() => {
+        this.$refs.seltCarrier.init()
+      })
       this.title = "添加销毁申请";
     },
     /** 修改按钮操作 */
     async handleUpdate(row,type) {
       this.disabled = type == 'view'
-      await this.getScopeCarrier();
       const id = row.id || this.ids
       getDestruction(id).then(response => {
         this.form = response.data;
-        if(type == 'onceMore') delete this.form.id
         this.title = type == 'view' ? "查看销毁申请" : "添加销毁申请";
         this.open = true;
-        // this.$nextTick(() => {
-        //   if (this.form.destructionDetailList.length) {
-        //     this.carrier.list.forEach(item => {
-        //       let idx = this.form.destructionDetailList.findIndex(e => e.carrierId == item.id)
-        //       if (idx > -1) {
-        //         this.$refs.carrierTable.toggleRowSelection(item, true)
-        //       }
-        //     })
-        //   }
-        // })
+        if (type == 'onceMore') {
+          delete this.form.id
+          this.form.borrowDetails = []
+          this.$refs.seltCarrier.init()
+        } 
       });
     },
     handleApprove(row) {
@@ -516,18 +463,19 @@ export default {
     submitForm() {
       this.$refs.form.validate(valid => {
         if (valid) {
-          if(!this.destructionDetailList.length) return this.$message.error('请选择销毁载体')
+          let destructionDetailList = this.$refs.seltCarrier.selectList
+          if(!destructionDetailList.length) return this.$message.error('请选择销毁载体')
           let params = {
             ...this.form,
-            allowInout: this.form.doorId? 1 : 0,
+            allowInout: this.form.doorId ? 1 : 0,
+            destructionDetailList:destructionDetailList.map(e=>{
+              return {
+                carrierId: e.id,
+                carrierSn: e.number,
+                carrierName: e.name,
+              }
+            })
           }
-          params.destructionDetailList = this.destructionDetailList.map(e=>{
-            return {
-              carrierId: e.id,
-              carrierSn: e.number,
-              carrierName: e.name,
-            }
-          })
           addDestruction(params).then(response => {
             this.$modal.msgSuccess("新增成功");
             this.cancel();

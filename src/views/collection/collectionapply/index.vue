@@ -214,63 +214,7 @@
       </el-row>
       <h2>收缴载体</h2>
       <div v-if="!disabled">
-        <el-form class="class_form" :model="dialogForm" ref="dialogForm" size="small" :inline="true" label-width="68px">
-          <el-form-item label="载体编号" prop="number">
-            <el-input v-model="dialogForm.number" placeholder="请输入载体编号"></el-input>
-          </el-form-item>
-          <el-form-item label="载体名称" prop="name">
-            <el-input v-model="dialogForm.name" placeholder="请输入载体名称"></el-input>
-          </el-form-item>
-          <el-form-item label="载体类型" prop="type">
-            <el-select
-            placeholder="请选择载体类型"
-            v-model="dialogForm.type"
-            clearable>
-              <el-option
-              v-for="item in carrierOptions"
-              :key="item.dictValue"
-              :label="item.dictLabel"
-              :value="item.dictValue">
-              </el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item label="密级" prop="securityLevel">
-            <el-select
-            placeholder="请选择密级"
-            v-model="dialogForm.securityLevel"
-            @change="selectChange"
-            clearable>
-              <el-option
-              v-for="item in secrecyLevel"
-              :key="item.dictValue"
-              :label="item.dictLabel"
-              :value="item.dictValue">
-              </el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleCarrierQuery">搜索</el-button>
-            <el-button icon="el-icon-refresh" size="mini" @click="resetCarrierQuery(true)">重置</el-button>
-          </el-form-item>
-        </el-form>
-        <el-row :gutter="20">
-          <el-table v-loading="dataLoading" :data="carrier.list" ref="carrierTable" @selection-change="selectionChange" row-key="id">
-            <el-table-column :reserve-selection="true" type="selection" width="55" align="center" />
-            <el-table-column label="载体编号" align="center" prop="number" />
-            <el-table-column label="载体名称" align="center" prop="name" />
-            <el-table-column label="责任人" align="center" prop="responsiblePerson" />
-            <el-table-column label="载体类型" align="center" prop="typeName" />
-            <el-table-column label="保密级别" align="center" prop="securityLevelName" />
-            <el-table-column label="状态" align="center" prop="statusName" ></el-table-column>
-          </el-table>
-          <pagination
-            v-show="carrier.total>0"
-            :total="carrier.total"
-            :page.sync="carrier.pageNum"
-            :limit.sync="carrier.pageSize"
-            @pagination="getScopeCarrier"
-          />
-        </el-row>
+        <select-carrier ref="seltCarrier"/>
       </div>
       <div v-else>
         <el-table v-loading="loading" :data="borrowColumn" >
@@ -310,6 +254,7 @@ import { getcaptureInfo } from "@/api/capture/index";
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listUser } from "@/api/system/user";
 import { listData } from "@/api/system/dict/data";
+import SelectCarrier from "@/components/SelectCarrier/index.vue";
 
 export default {
   name: "Borrow",
@@ -419,6 +364,9 @@ export default {
       }
     };
   },
+  components: {
+    SelectCarrier
+  },
   computed: {
     borrowColumn() {
       if (this.form.carrCaptureDetailList.length > 0) {
@@ -464,10 +412,14 @@ export default {
     },
     // 取消按钮
     cancel() {
-      if (!this.disabled) {
-        this.resetCarrierQuery()
-        this.$refs.carrierTable.clearSelection()
-      } 
+      this.$refs.seltCarrier.resetCarrierQuery()
+      this.$refs.seltCarrier.carrier= {
+        list: [],
+        total: 0,
+        pageNum: 1,
+        pageSize: 10,
+      },
+      this.$refs.seltCarrier.selectList = []
       this.draft = null;
       this.open = false;
       this.reset();
@@ -533,11 +485,12 @@ export default {
       // this.getlistUser();
       // this.listCarrierInfo();
       this.getOutDoors();
-      this.getScopeCarrier();
       this.carrierlist();
-      this.reset();
       this.open = true;
-      this.title = "添加借阅申请";
+      this.$nextTick(() => {
+        this.$refs.seltCarrier.init()
+      })
+      this.title = "添加收缴申请";
     },
     /** 修改按钮操作 */
     async handleUpdate(row, type) {
@@ -551,17 +504,13 @@ export default {
       const id = row.id
       getcaptureInfo(id).then(response => {
         this.form = response.data;
-        // if (type !== 'view') {
-        //   this.$nextTick(() => {
-        //     this.settoggleRowSelection()
-        //   })
-        // }
+        this.title = type == 'view' ? "查看收缴申请" : type == 'onceMore'? '添加收缴申请' : "修改收缴申请";
+        this.open = true;
         if (type == 'onceMore') {
           delete this.form.id
           this.form.carrCaptureDetailList = []
+          this.$refs.seltCarrier.init()
         }
-        this.open = true;
-        this.title = type == 'view' ? "查看收缴申请" : type == 'onceMore'? '添加收缴申请' : "修改收缴申请";
       });
     },
     handleApprove(row) {
@@ -631,10 +580,11 @@ export default {
     submitForm() {
       this.$refs.form.validate(valid => {
         if (valid) {
-          if(this.carrCaptureDetailList.length == 0) return this.$modal.msgError("请选择收缴载体")
+          let carrCaptureDetailList = this.$refs.seltCarrier.selectList
+          if(carrCaptureDetailList.length == 0) return this.$modal.msgError("请选择收缴载体")
           let params = {
             ...this.form,
-            carrCaptureDetailList: this.carrCaptureDetailList.map(item => {
+            carrCaptureDetailList: carrCaptureDetailList.map(item => {
               return {
                 ...item,
                 carrierSn: item.number,

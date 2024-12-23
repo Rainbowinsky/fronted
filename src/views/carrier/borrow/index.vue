@@ -153,136 +153,73 @@
     />
 
     <!-- 添加或修改借阅申请对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="60%" :before-close="cancel" append-to-body>
-      <el-form id="printForm" ref="form" class="class_form" :model="form" :rules="rules" label-width="110px" :inline="true">
-        <el-form-item label="申请单号" prop="borrowNumber">
-          <el-input v-model="form.borrowNumber" :disabled="disabled" placeholder="请输入申请单号" />
-        </el-form-item>
-        <el-form-item label="申请标题" prop="borrowTitle">
-          <el-input v-model="form.borrowTitle" :disabled="disabled" placeholder="请输入任务标题" />
-        </el-form-item>
-        <el-form-item label="用途" prop="purpose">
-          <el-input v-model="form.purpose" :disabled="disabled" placeholder="请输申请用途" />
-        </el-form-item>
-        <el-form-item label="申请类型" prop="level">
-          <el-select
-          filterable
-          placeholder="请选择申请类型"
-          v-model="form.level"
-          :disabled="disabled"
-          clearable>
-            <el-option
-            v-for="item in levelOption"
-            :key="item.dictValue"
-            :label="item.dictLabel"
-            :value="item.dictValue">
-            </el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="预计申领时间" prop="borrowDate">
-          <el-date-picker clearable
-            v-model="form.borrowDate"
-            type="date"
-            value-format="yyyy-MM-dd"
+    <el-dialog :title="title" :visible.sync="open" width="65%" :before-close="cancel" append-to-body>
+      <el-row :gutter="10">
+        <el-form id="printForm" ref="form" class="class_form" :model="form" :rules="rules" label-width="110px" :inline="true">
+          <el-form-item label="申请单号" prop="borrowNumber">
+            <el-input v-model="form.borrowNumber" :disabled="disabled" placeholder="请输入申请单号" />
+          </el-form-item>
+          <el-form-item label="申请标题" prop="borrowTitle">
+            <el-input v-model="form.borrowTitle" :disabled="disabled" placeholder="请输入任务标题" />
+          </el-form-item>
+          <el-form-item label="用途" prop="purpose">
+            <el-input v-model="form.purpose" :disabled="disabled" placeholder="请输申请用途" />
+          </el-form-item>
+          <el-form-item label="申请类型" prop="level">
+            <el-select
+            filterable
+            placeholder="请选择申请类型"
+            v-model="form.level"
             :disabled="disabled"
-            :picker-options="pickerStartDate"
-            placeholder="请选择">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="预计归还时间" prop="returnDate">
-          <el-date-picker clearable
-            v-model="form.returnDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            :picker-options="pickerEndDate"
-            :disabled="disabled"
-            placeholder="请选择">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input style="width: 550px;" type="textarea" :rows="3" v-model="form.remark" :disabled="disabled" placeholder="请输入备注" />
-        </el-form-item>
-      </el-form>
+            clearable>
+              <el-option
+              v-for="item in levelOption"
+              :key="item.dictValue"
+              :label="item.dictLabel"
+              :value="item.dictValue">
+              </el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="外出通道门" v-if="form.level == '1'" prop="doorId">
+            <el-select v-model="form.doorId" :disabled="disabled" placeholder="请选择">
+              <el-option
+              v-for="item in outDoorsOption"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id">
+              </el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="预计申领时间" prop="borrowDate">
+            <el-date-picker clearable
+              v-model="form.borrowDate"
+              type="date"
+              value-format="yyyy-MM-dd"
+              :disabled="disabled"
+              :picker-options="pickerStartDate"
+              placeholder="请选择">
+            </el-date-picker>
+          </el-form-item>
+          <el-form-item label="预计归还时间" prop="returnDate">
+            <el-date-picker clearable
+              v-model="form.returnDate"
+              type="date"
+              value-format="yyyy-MM-dd"
+              :picker-options="pickerEndDate"
+              :disabled="disabled"
+              placeholder="请选择">
+            </el-date-picker>
+          </el-form-item>
+          <el-col :span="24">
+            <el-form-item label="备注" prop="remark">
+              <el-input style="width: 550px;" type="textarea" :rows="3" v-model="form.remark" :disabled="disabled" placeholder="请输入备注" />
+            </el-form-item>
+          </el-col>
+        </el-form>
+      </el-row>
       <h2>借阅载体</h2>
       <div v-if="!disabled">
-        <el-form class="class_form" :model="dialogForm" ref="dialogForm" size="small" :inline="true" label-width="68px">
-          <el-form-item label="载体编号" prop="number">
-            <el-input v-model="dialogForm.number" placeholder="请输入载体编号"></el-input>
-          </el-form-item>
-          <el-form-item label="载体名称" prop="name">
-            <el-input v-model="dialogForm.name" placeholder="请输入载体名称"></el-input>
-          </el-form-item>
-          <el-form-item label="载体类型" prop="type">
-            <el-select
-            placeholder="请选择载体类型"
-            v-model="dialogForm.type"
-            clearable>
-              <el-option
-              v-for="item in carrierOptions"
-              :key="item.dictValue"
-              :label="item.dictLabel"
-              :value="item.dictValue">
-              </el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item label="密级" prop="securityLevel">
-            <el-select
-            placeholder="请选择密级"
-            v-model="dialogForm.securityLevel"
-            @change="selectChange"
-            clearable>
-              <el-option
-              v-for="item in secrecyLevel"
-              :key="item.dictValue"
-              :label="item.dictLabel"
-              :value="item.dictValue">
-              </el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleCarrierQuery">搜索</el-button>
-            <el-button icon="el-icon-refresh" size="mini" @click="resetCarrierQuery(true)">重置</el-button>
-          </el-form-item>
-        </el-form>
-        <el-row :gutter="20">
-          <el-table v-loading="dataLoading" :data="carrier.list" ref="carrierTable" @selection-change="selectionChange" row-key="id">
-            <el-table-column :reserve-selection="true" type="selection" width="55" align="center" />
-            <el-table-column label="载体编号" align="center" prop="number" />
-            <el-table-column label="载体名称" align="center" prop="name" />
-            <el-table-column label="责任人" align="center" prop="responsiblePerson" />
-            <el-table-column label="载体类型" align="center" prop="typeName" />
-            <el-table-column label="保密级别" align="center" prop="securityLevelName" />
-            <el-table-column label="状态" align="center" prop="statusName" ></el-table-column>
-          </el-table>
-          <pagination
-            v-show="carrier.total>0"
-            :total="carrier.total"
-            :page.sync="carrier.pageNum"
-            :limit.sync="carrier.pageSize"
-            @pagination="getScopeCarrier"
-          />
-          <el-form ref="form1" style="margin-top: 55px;" :model="form" :rules="rules" label-width="110px" :inline="true">
-            <!-- <el-form-item label="是否允许外出" prop="allowInout">
-              <el-switch
-                :disabled="disabled"
-                v-model="form.allowInout"
-                active-color="#13ce66"
-                :active-value=1
-                :inactive-value=0>
-              </el-switch>
-            </el-form-item> -->
-            <el-form-item label="外出通道门" v-if="form.level == '1'" prop="doorId">
-              <el-select v-model="form.doorId" :disabled="disabled" placeholder="请选择">
-                <el-option
-                v-for="item in outDoorsOption"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id">
-                </el-option>
-              </el-select>
-            </el-form-item>
-          </el-form>
-        </el-row>
+        <select-carrier ref="seltCarrier"/>
       </div>
       <div v-else>
         <el-table v-loading="loading" :data="borrowColumn" >
@@ -320,7 +257,7 @@ import { listBorrow, getBorrow, delBorrow, addBorrow, postBorrowSave,getExamineR
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listUser } from "@/api/system/user";
 import { listData } from "@/api/system/dict/data";
-
+import SelectCarrier from "@/components/SelectCarrier/index.vue";
 export default {
   name: "Borrow",
   data() {
@@ -428,6 +365,9 @@ export default {
       }
     };
   },
+  components: {
+    SelectCarrier
+  },
   computed: {
     borrowColumn() {
       if (this.form.borrowDetails.length > 0) {
@@ -494,16 +434,16 @@ export default {
         this.loading = false;
       });
     },
-    resetCarrierQuery(refresh) {
-      this.resetForm("dialogForm");
-      if(refresh) this.handleCarrierQuery()
-    },
     // 取消按钮
     cancel() {
-      if (!this.disabled) {
-        this.resetCarrierQuery()
-        this.$refs.carrierTable.clearSelection()
-      } 
+      this.$refs.seltCarrier.resetCarrierQuery()
+      this.$refs.seltCarrier.carrier= {
+        list: [],
+        total: 0,
+        pageNum: 1,
+        pageSize: 10,
+      },
+      this.$refs.seltCarrier.selectList = []
       this.draft = null;
       this.open = false;
       this.reset();
@@ -564,9 +504,11 @@ export default {
       // this.getlistUser();
       // this.listCarrierInfo();
       this.getOutDoors();
-      this.getScopeCarrier();
-      this.reset();
       this.open = true;
+      this.$nextTick(() => {
+        this.$refs.seltCarrier.init()
+      })
+      this.reset();
       this.title = "添加借阅申请";
     },
     /** 修改按钮操作 */
@@ -574,23 +516,16 @@ export default {
       this.disabled = type == 'view'
       this.draft = row.state
       this.getOutDoors();
-      if (type !== 'view') {
-        await this.getScopeCarrier();
-      }
       const id = row.id
       getBorrow(id).then(response => {
         this.form = response.data;
-        // if (type !== 'view') {
-        //   this.$nextTick(() => {
-        //     this.settoggleRowSelection()
-        //   })
-        // }
+        this.open = true;
+        this.title = type == 'view' ? "查看借阅申请" : type == 'onceMore'? '添加借阅申请' : "修改借阅申请";
         if (type == 'onceMore') {
           delete this.form.id
           this.form.borrowDetails = []
+          this.$refs.seltCarrier.init()
         }
-        this.open = true;
-        this.title = type == 'view' ? "查看借阅申请" : type == 'onceMore'? '添加借阅申请' : "修改借阅申请";
       });
     },
     handleApprove(row) {
@@ -625,10 +560,6 @@ export default {
         }
       })
     },
-    handleCarrierQuery() {
-      this.carrier.pageNum = 1;
-      this.getScopeCarrier()
-    },
     async getScopeCarrier() {
       this.dataLoading = true
       let { pageNum, pageSize } = this.carrier
@@ -636,11 +567,6 @@ export default {
       if (res.code == 200) {
         this.carrier.list = res.rows
         this.carrier.total = res.total
-        // if (this.form.borrowDetails.length) {
-        //   this.$nextTick(() => {
-        //     this.settoggleRowSelection()
-        //   })
-        // }
       }
       this.dataLoading = false
     },
@@ -671,28 +597,31 @@ export default {
     },
     /** 提交按钮 */
     submitForm() {
-      Promise.all(["form", "form1"].map(item => this.validForm(item))).then(() => {
-        if(this.borrowDetails.length == 0) return this.$modal.msgError("请选择借阅载体")
-        let params = {
-          ...this.form,
-          borrowDetails: this.borrowDetails.map(item => {
-            return {
-              ...item,
-              carrierId: item.id,
-              carrierName: item.name,
-              carrierSn: item.number,
-              stateName:item.statusName,
-              id:'',
-            }
-          }),
-          allowInout:this.form.level == '0' ? 0 : 1
+      this.$refs.form.validate(valid => {
+        if (valid) {
+          let borrowDetails = this.$refs.seltCarrier.selectList
+          if(borrowDetails.length == 0) return this.$modal.msgError("请选择借阅载体")
+          let params = {
+            ...this.form,
+            borrowDetails: borrowDetails.map(item => {
+              return {
+                ...item,
+                carrierId: item.id,
+                carrierName: item.name,
+                carrierSn: item.number,
+                stateName:item.statusName,
+                id:'',
+              }
+            }),
+            allowInout:this.form.level == '0' ? 0 : 1
+          }
+          addBorrow(params).then(response => {
+            this.$modal.msgSuccess("新增成功");
+            this.cancel();
+            this.getList();
+          });
         }
-        addBorrow(params).then(response => {
-          this.$modal.msgSuccess("新增成功");
-          this.cancel();
-          this.getList();
-        });
-      }).catch(() => { })
+      })
     },
     /** 删除按钮操作 */
     handleDelete(row) {
