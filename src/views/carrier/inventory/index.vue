@@ -546,7 +546,7 @@ export default {
     },
     
     async getlistUser() {
-      let req = await listUser()
+      let req = await listUser({ pageNum: 1, pageSize: 9999 })
       this.seletUser = req.rows
     },
     pagination(e) { 
