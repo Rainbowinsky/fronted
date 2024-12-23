@@ -313,7 +313,7 @@
         boxLockForm.carrierIds = [],
         $refs.tableCom.cancelSelection()
         " append-to-body>
-      <el-form label-width="100px" :model="boxLockForm">
+      <el-form class="class_form" label-width="100px" :model="boxLockForm">
         <el-row>
           <el-col>
             <el-form-item label="开始时间: "
@@ -384,7 +384,7 @@
     <el-dialog @close="chooseUser = false" :close-on-click-modal="false" title="选择人员" :visible="true"
                v-if="chooseUser"
                width="60%" append-to-body>
-      <!-- <user :isSHow="false" @closeFinger="closeFinger"></user> -->
+      <user @closeFinger="closeFinger"></user>
     </el-dialog>
 
     <el-dialog
@@ -452,8 +452,7 @@ import {
   setReadLock,
 } from "@/api/lock";
 // import {printQrCode} from "@/api/print";
-// import user from "../../system/user/index.vue"
-import {} from "../../../api/lock";
+import user from "./user.vue"
 
 export default {
   name:'container',
@@ -715,9 +714,9 @@ export default {
       }
     };
   },
-  // components: {
-  //   user
-  // },
+  components: {
+    user
+  },
   mounted() {
 
     //容器类型
@@ -849,6 +848,7 @@ export default {
                   duration: 2000
                 }
             )
+            console.log('123123')
           }
         })
       }
