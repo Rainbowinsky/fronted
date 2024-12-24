@@ -157,10 +157,10 @@
           <el-button
             size="mini"
             type="text"
-            @click="handleUpdate(scope.row,'auto',)"
-            v-hasPermi="['carrier:inventory:edit']"
-          >自动盘点</el-button>
-        </template>
+            @click="handleInventoryCabinet(scope.row)"
+            >自动盘点</el-button>
+            <!-- v-hasPermi="['carrier:inventory:edit']" -->
+          </template>
       </el-table-column>
     </el-table>
     
@@ -352,7 +352,7 @@
 
 <script>
 import { listData } from "@/api/system/dict/data";
-import { listInventory, getInventory, delInventory, addInventory, updateInventory, getSelectResultPrint, getStartInventory, postStopInventory } from "@/api/carrier/inventory";
+import { listInventory, getInventory, delInventory, addInventory, updateInventory, getStartInventoryCabinet, getSelectResultPrint, getStartInventory, postStopInventory } from "@/api/carrier/inventory";
 import { listInventoryDetail,updateInventoryDetail,postlocalhostAdjust } from "@/api/carrier/InventoryDetail";
 import { getSelectAreaCarrCabinetList } from "@/api/carrier/CarrierInfo";
 import { listUser,deptTreeSelect } from "@/api/system/user";
@@ -662,6 +662,12 @@ export default {
         // this.getSelectAreaCarrCabinetList();
         this.carrier.list = response.data.inventoryDetailList || []
       });
+    },
+    async handleInventoryCabinet(row) {
+      let res = await getStartInventoryCabinet(row.id)
+      if (res.code == 200) {
+        
+      }
     },
     async getlistLocation() {
       let res = await listLocation()

@@ -76,3 +76,11 @@ export function postStopInventory(data) {
     data
   })
 }
+
+// 盘点任务_自动盘点柜子下发任务
+export function getStartInventoryCabinet(id) {
+  return request({
+    url: `/carrier/inventory/startInventoryCabinet/${id}`,
+    method: 'get',
+  })
+}

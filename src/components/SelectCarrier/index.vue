@@ -96,7 +96,7 @@
           <el-table-column label="载体类型" align="center" prop="typeName" />
           <el-table-column label="保密级别" align="center" prop="securityLevelName" />
           <el-table-column label="状态" align="center" prop="statusName" ></el-table-column> -->
-          <el-table-column width="220" v-if="userField" :label="userField=='distributeTo'? '分发人':'外带人'" align="center" prop="userName" >
+          <el-table-column width="220" v-if="userField" :label="userField=='distributeTo'? '接收人':'外带人'" align="center" prop="userName" >
             <template slot-scope="{row}">
               <el-select
                 filterable

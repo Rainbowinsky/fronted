@@ -335,96 +335,124 @@
         </el-form-item>
       </el-form>
       <h2>知悉范围</h2>
-      <div>
-        <el-row :gutter="20">
-          <!--部门数据-->
-          <el-col :span="4" :xs="24">
-            <div class="left-tree">
-              <div class="head-container">
-                <el-input
-                  v-model="deptName"
-                  placeholder="请输入部门名称"
-                  clearable
-                  size="small"
-                  prefix-icon="el-icon-search"
-                  style="margin-bottom: 20px"
-                />
-              </div>
-              <div class="detp-tree">
-                <el-tree
-                  :data="deptOptions"
-                  :props="defaultProps"
-                  :expand-on-click-node="false"
-                  :filter-node-method="filterNode"
-                  ref="tree"
-                  node-key="id"
-                  default-expand-all
-                  highlight-current
-                  @node-click="handleNodeClick"
-                />
-              </div>
-            </div>
-          </el-col>
-          <!--用户数据-->
-          <el-col :span="20" :xs="24">
-            <el-form :model="userParams" ref="userForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-              <el-form-item label="用户名称" prop="userName">
-                <el-input
-                  v-model="userParams.userName"
-                  placeholder="请输入用户名称"
-                  clearable
-                  style="width: 240px"
-                  @keyup.enter.native="handleQuery"
-                />
-              </el-form-item>
-              <el-form-item label="状态" prop="status">
-                <el-select
-                  v-model="userParams.status"
-                  placeholder="用户状态"
-                  clearable
-                  style="width: 240px"
-                >
-                  <el-option
-                    v-for="dict in dict.type.sys_normal_disable"
-                    :key="dict.value"
-                    :label="dict.label"
-                    :value="dict.value"
+      <div v-if="!disabled">
+        <div>
+          <el-row :gutter="20">
+            <!--部门数据-->
+            <el-col :span="4" :xs="24">
+              <div class="left-tree">
+                <div class="head-container">
+                  <el-input
+                    v-model="deptName"
+                    placeholder="请输入部门名称"
+                    clearable
+                    size="small"
+                    prefix-icon="el-icon-search"
+                    style="margin-bottom: 20px"
                   />
-                </el-select>
-              </el-form-item>
-              <el-form-item>
-                <el-button type="primary" icon="el-icon-search" size="mini" @click="deptQuery">搜索</el-button>
-                <el-button icon="el-icon-refresh" size="mini" @click="deptReset('curr')">重置</el-button>
-              </el-form-item>
-            </el-form>
-            <el-table v-loading="loading" row-key="userId" height="280" ref="userTable" :data="userList"
-            @selection-change="selectionUserChange">
-              <el-table-column :reserve-selection="true" type="selection" :selectable="checkSelectable" width="50" align="center" />
-              <el-table-column label="用户编号" align="center" key="userId" prop="userId" v-if="columns[0].visible" />
-              <el-table-column label="用户名称" align="center" key="userName" prop="userName" v-if="columns[1].visible" :show-overflow-tooltip="true" />
-              <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName" v-if="columns[2].visible" :show-overflow-tooltip="true" />
-              <el-table-column label="单位部门" align="center" key="deptName" prop="dept.deptName" v-if="columns[3].visible" :show-overflow-tooltip="true" />
-              <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber" v-if="columns[4].visible" width="120" />
-              <el-table-column label="状态" align="center" key="status" v-if="columns[5].visible">
-                <template slot-scope="scope">
-                  <div>{{ scope.row.status === "0" ? "启用" : "停用" }}</div>
-                </template>
-              </el-table-column>
-              <el-table-column label="创建时间" align="center" prop="createTime" v-if="columns[6].visible" width="160">
-                <template slot-scope="scope">
-                  <span>{{ parseTime(scope.row.createTime) }}</span>
-                </template>
-              </el-table-column>
-            </el-table>
-            <pagination
-              v-show="userPages.total>0"
-              :total="userPages.total"
-              :page.sync="userPages.pageNum"
-              :limit.sync="userPages.pageSize"
-              @pagination="getuserList('curr')"
-            />
-          </el-col>
-        </el-row>
+                </div>
+                <div class="detp-tree">
+                  <el-tree
+                    :data="deptOptions"
+                    :props="defaultProps"
+                    :expand-on-click-node="false"
+                    :filter-node-method="filterNode"
+                    ref="tree"
+                    node-key="id"
+                    default-expand-all
+                    highlight-current
+                    @node-click="handleNodeClick"
+                  />
+                </div>
+              </div>
+            </el-col>
+            <!--用户数据-->
+            <el-col :span="20" :xs="24">
+              <el-form :model="userParams" ref="userForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+                <el-form-item label="用户名称" prop="userName">
+                  <el-input
+                    v-model="userParams.userName"
+                    placeholder="请输入用户名称"
+                    clearable
+                    style="width: 240px"
+                    @keyup.enter.native="handleQuery"
+                  />
+                </el-form-item>
+                <el-form-item label="状态" prop="status">
+                  <el-select
+                    v-model="userParams.status"
+                    placeholder="用户状态"
+                    clearable
+                    style="width: 240px"
+                  >
+                    <el-option
+                      v-for="dict in dict.type.sys_normal_disable"
+                      :key="dict.value"
+                      :label="dict.label"
+                      :value="dict.value"
+                    />
+                  </el-select>
+                </el-form-item>
+                <el-form-item>
+                  <el-button type="primary" icon="el-icon-search" size="mini" @click="deptQuery">搜索</el-button>
+                  <el-button icon="el-icon-refresh" size="mini" @click="deptReset('curr')">重置</el-button>
+                </el-form-item>
+              </el-form>
+              <el-table v-loading="loading" row-key="userId" height="280" ref="userTable" :data="userList"
+              @selection-change="selectionUserChange">
+                <el-table-column :reserve-selection="true" type="selection" :selectable="checkSelectable" width="50" align="center" />
+                <el-table-column label="用户编号" align="center" key="userId" prop="userId" v-if="columns[0].visible" />
+                <el-table-column label="用户名称" align="center" key="userName" prop="userName" v-if="columns[1].visible" :show-overflow-tooltip="true" />
+                <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName" v-if="columns[2].visible" :show-overflow-tooltip="true" />
+                <el-table-column label="单位部门" align="center" key="deptName" prop="dept.deptName" v-if="columns[3].visible" :show-overflow-tooltip="true" />
+                <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber" v-if="columns[4].visible" width="120" />
+                <el-table-column label="状态" align="center" key="status" v-if="columns[5].visible">
+                  <template slot-scope="scope">
+                    <div>{{ scope.row.status === "0" ? "启用" : "停用" }}</div>
+                  </template>
+                </el-table-column>
+                <el-table-column label="创建时间" align="center" prop="createTime" v-if="columns[6].visible" width="160">
+                  <template slot-scope="scope">
+                    <span>{{ parseTime(scope.row.createTime) }}</span>
+                  </template>
+                </el-table-column>
+              </el-table>
+              <pagination
+                v-show="userPages.total>0"
+                :total="userPages.total"
+                :page.sync="userPages.pageNum"
+                :limit.sync="userPages.pageSize"
+                @pagination="getuserList('curr')"
+              />
+            </el-col>
+          </el-row>
+        </div>
+      </div>
+      <div v-else>
+        <el-table v-loading="loading" row-key="userId" height="280" ref="userTable" :data="form.scopeList">
+        <el-table-column label="用户编号" align="center" key="userId" prop="userId" v-if="columns[0].visible" />
+        <el-table-column label="用户名称" align="center" key="userName" prop="userName" v-if="columns[1].visible" :show-overflow-tooltip="true" />
+        <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName" v-if="columns[2].visible" :show-overflow-tooltip="true" />
+        <el-table-column label="单位部门" align="center" key="deptName" prop="dept.deptName" v-if="columns[3].visible" :show-overflow-tooltip="true" />
+        <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber" v-if="columns[4].visible" width="120" />
+        <el-table-column label="状态" align="center" key="status" v-if="columns[5].visible">
+          <template slot-scope="scope">
+            <div>{{ scope.row.status === "0" ? "启用" : "停用" }}</div>
+          </template>
+        </el-table-column>
+        <el-table-column label="创建时间" align="center" prop="createTime" v-if="columns[6].visible" width="160">
+          <template slot-scope="scope">
+            <span>{{ parseTime(scope.row.createTime) }}</span>
+          </template>
+        </el-table-column>
+        </el-table>
+        <pagination
+          v-show="userPages.total>0"
+          :total="userPages.total"
+          :page.sync="userPages.pageNum"
+          :limit.sync="userPages.pageSize"
+          @pagination="getuserList('curr')"
+        />
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm" v-if="!disabled">提交</el-button>
@@ -701,6 +729,7 @@ export default {
       },
     };
   },
+  
   watch: {
     // 根据名称筛选部门树
     deptName(val) {
