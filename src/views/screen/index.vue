@@ -110,15 +110,15 @@
       </div>
       <div class="right-shadow sidebar">
         <div class="right-tag">
-          <div class="tag" :style="{ background: alarmData.carrierNum>0? 'url('+backgroundImageUrl+') no-repeat 0/100% 100%'  : ''}">
+          <div class="tag" :style="{ background: carrierAlarmCount>0? 'url('+backgroundImageUrl+') no-repeat 0/100% 100%'  : ''}">
             <div>
-              <span>{{ alarmData.carrierNum }}</span>
+              <span>{{ carrierAlarmCount }}</span>
               <span>载体告警</span>
             </div>
           </div>
-          <div class="tag" :style="{ background: alarmData.deviceNum>0? 'url('+backgroundImageUrl+') no-repeat 0/100% 100%'  : ''}">
+          <div class="tag" :style="{ background: aeviceAlarmCount>0? 'url('+backgroundImageUrl+') no-repeat 0/100% 100%'  : ''}">
             <div>
-              <span>{{ alarmData.deviceNum }}</span>
+              <span>{{ aeviceAlarmCount }}</span>
               <span>设备告警</span>
             </div>
           </div>
@@ -143,6 +143,7 @@
 <script>
 import { getStatisticsAlarm, getStatisticsBorrow, getStatisticsCarrier, getStatisticsCarrierType, getStatisticsDeviceType, getStatisticsDeviceTypeDateil, getStatisticsInOut } from "@/api/screen/index"
 import { postStatisticsBorrow } from "@/api/dataAnalysis/index"
+import { getDeviceAlarmCount,getCarrierAlarmCount} from "@/api/home/index"
 import lineChart from "./components/Linechart"
 import pieChart from "./components/Piecharts"
 import barChart from "./components/BarChart"
@@ -160,6 +161,8 @@ export default {
       carrierTypeData: [],
       deviceTypeData: {},
       deviceTypeDateilData: [],
+      aeviceAlarmCount: 0,
+      carrierAlarmCount:0,
       inOutData: [],
       tdm: {},
       sxt: {},
@@ -167,13 +170,15 @@ export default {
     }
   },
   created() {
-    this.getAlarm()
+    // this.getAlarm()
     this.getBorrow()
     this.getCarrier()
     this.getCarrierType()
     // this.getDeviceType()
     this.getDeviceTypeDateil()
     this.getInOut()
+    this.getCarrierAlarmCount()
+    this.getDeviceAlarmCount()
   },
   components: {
     lineChart,
@@ -188,12 +193,15 @@ export default {
   watch: {
     'msgNum': {
       handler(oldVal,newVal) {
-        this.getAlarm()
+        // this.getAlarm()
+        this.getCarrierAlarmCount()
+        this.getDeviceAlarmCount()
       },
       deep: true
     }
   },
   methods: {
+    
     bgColors() {
       if(this.alarmData.carrierNum < 1) return
       let styles = {
@@ -204,12 +212,27 @@ export default {
     goBack() {
       this.$router.go(-1)
     },
-    async getAlarm() {
-      let res = await getStatisticsAlarm()
+
+    // 载体告警数
+    async getCarrierAlarmCount(){
+      let res = await getCarrierAlarmCount()
       if (res.code == 200) {
-        this.alarmData = res.data
+        this.carrierAlarmCount = res.data || 0
       }
     },
+    // 设备告警数
+    async getDeviceAlarmCount() {
+      let res = await getDeviceAlarmCount()
+      if (res.code == 200) {
+        this.aeviceAlarmCount = res.data || 0
+      }
+    },
+    // async getAlarm() {
+    //   let res = await getStatisticsAlarm()
+    //   if (res.code == 200) {
+    //     this.alarmData = res.data
+    //   }
+    // },
     async getBorrow() {
       let res = await postStatisticsBorrow({...this.getNextDate(),timeType:3})
       if (res.code == 200) {

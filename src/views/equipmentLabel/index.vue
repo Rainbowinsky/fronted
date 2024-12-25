@@ -1,8 +1,8 @@
 <template>
-  <div class="app-container">
+  <div class="app-container content-box">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px">
-      <el-form-item label="标签尺寸">
-        <el-select v-model="queryParams.specification" placeholder="请选择标签尺寸">
+      <el-form-item label="标签尺寸" prop="specification">
+        <el-select v-model="queryParams.specification" clearable placeholder="请选择标签尺寸">
           <el-option
           v-for="item in specifications"
           :key="item.dictValue"
@@ -11,9 +11,9 @@
           </el-option> 
         </el-select>
       </el-form-item>
-      <el-form-item label="字段数量" prop="fieldsNum">
-        <el-select v-model="queryParams.fieldsNum" placeholder="请选择数量">
-          <el-option v-for="item in 5" :key="item" :label="item" :value="item">
+      <el-form-item label="字段" prop="fieldsNum">
+        <el-select v-model="queryParams.fieldsNum" clearable placeholder="请选择数量">
+          <el-option v-for="item in templateFields" :key="item.dictLabel" :label="item.dictLabel" :value="item.dictValue">
           </el-option>
         </el-select>
       </el-form-item>
@@ -22,37 +22,48 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAddTemplate"
-        >新增模板</el-button>
-      </el-col>
-    </el-row>
-    <div class="card-box">
-      <div class="card-item" v-for="(item,index) in cardList" :key="item.id">
-        <el-card class="box-card">
-          <div class="card-content">
-            <div class="img-box">
-              <img :src="item.imageData" alt="">
+    <div class="card-content-box">
+      <el-row :gutter="10" class="mb8">
+        <el-col :span="1.5">
+          <el-button
+            type="primary"
+            plain
+            icon="el-icon-plus"
+            size="mini"
+            @click="handleAddTemplate"
+          >新增模板</el-button>
+        </el-col>
+      </el-row>
+      <div class="card-box">
+        <div class="card-item" v-for="(item,index) in cardList" :key="item.id">
+          <el-card class="box-card">
+            <div class="card-content">
+              <div class="img-box">
+                <img :src="item.imageData" alt="">
+              </div>
+              <div class="text-content">
+                <div>模板名称：<span>{{ item.title }}</span></div>
+                <div>标签尺寸：<span>{{ item.specification }}</span></div>
+                <div>描述：<span>{{ item.description }}</span></div>
+              </div>
+              <div class="hover-btn">
+                <el-button type="primary" size="mini" @click="handleUseTemplate(item)">立即使用</el-button>
+                <!-- <el-button type="danger" size="mini">查看详情</el-button> -->
+              </div>
             </div>
-            <div class="text-content">
-              <div>模板名称：<span>{{ item.title }}</span></div>
-              <div>标签尺寸：<span>{{ item.specification }}</span></div>
-              <div>描述：<span>{{ item.description }}</span></div>
-            </div>
-            <div class="hover-btn">
-              <el-button type="primary" size="mini" @click="handleUseTemplate(item)">立即使用</el-button>
-              <!-- <el-button type="danger" size="mini">查看详情</el-button> -->
-            </div>
-          </div>
-        </el-card>
+          </el-card>
+        </div>
       </div>
+      <pagination
+        class=""
+        v-show="cardTotal>0"
+        :total="cardTotal"
+        :page.sync="queryParams.pageNum"
+        :limit.sync="queryParams.pageSize"
+        @pagination="getTemplateList"
+        />
     </div>
+    
     <el-dialog title="新增模板" :visible.sync="uploadVisible" width="width" :before-close="uploadBeforeClose">
       <div>
         <el-upload
@@ -78,14 +89,14 @@
           <el-table-column width="150px" label="操作">
               <template slot-scope="scope">
                 <el-button size="small" type="text" @click="handleSetFieId(scope.row)">设置字段</el-button>
-                <el-button :loading="uploadLoading" size="small" type="text" @click="handleRemove(scope.row,scope.$index)">删除</el-button>
+                <el-button size="small" type="text" @click="handleRemove(scope.row,scope.$index)">删除</el-button>
               </template>
           </el-table-column>
         </el-table>
       </div>
       <div slot="footer">
         <el-button @click="uploadBeforeClose">取 消</el-button>
-        <el-button type="primary" @click="handleSubmit">确 定</el-button>
+        <el-button type="primary" :loading="uploadLoading" @click="handleSubmit">确 定</el-button>
       </div>
     </el-dialog>
 
@@ -175,10 +186,13 @@ export default {
   data() {
     return {
       queryParams: {
+        pageNum: 1,
+        pageSize: 10,
         specification: '',
         fieldsNum:'',
       },
       cardList: [],
+      cardTotal:0,
       uploadLoading:false,
       uploadVisible: false,
       dialogFie: false,
@@ -260,11 +274,11 @@ export default {
       }
     },
     async getTemplateList() {
-      let res = await getTemplateList()
+      let res = await getTemplateList(this.queryParams)
       if (res.code == 200) {
         this.uploadVisible = false
         this.cardList = res.rows
-        console.log(this.cardList, 'cardList')
+        this.cardTotal = res.total
       }
     },
     async postTemplate() {
@@ -278,10 +292,13 @@ export default {
       this.getTemplateList()
     },
     resetQuery() {
+      this.queryParams.pageNum = 1
       this.resetForm("queryForm");
+      this.handleQuery();
     },
     uploadBeforeClose() {
       this.uploadVisible = false
+      this.loadLoading = false
       // this.tableList = []
     },
     
@@ -544,9 +561,20 @@ export default {
 }
 </script>
 <style lang="scss" scoped>
+.content-box{
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 84px);
+  .card-content-box{
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+}
 .card-box{
   display: flex;
   flex-wrap: wrap;
+  flex: 1;
   // justify-content: space-around;
   .card-item{
     // width: 280px;

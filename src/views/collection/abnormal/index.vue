@@ -339,6 +339,7 @@ import {
   abnormalitylist,
   abnormalityupdateProcessDetail,
   enumsexceptionType,
+  getSelectVesselList
 } from "@/api/deliveryTask";
 
 import moment from "moment";
@@ -445,65 +446,65 @@ export default {
       columnList2: {
         simple: [
           {
-            prop: "rfid",
-            label: "RFID",
+            prop: "carrierSn",
+            label: "载体编号",
           },
           {
-            prop: "typeName",
-            label: "载体类型",
-            //sortable: true
-          },
-          {
-            prop: "mediaName",
+            prop: "carrierName",
             label: "载体名称",
             //sortable: true
           },
           {
-            prop: "docNumber",
-            label: "文号",
-          },
-          {
-            prop: "originalName",
-            label: "是否原件",
-          },
-          {
-            prop: "equSerialNumber",
-            label: "设备序列号",
+            prop: "responsiblePerson",
+            label: "责任人",
             //sortable: true
+          },
+          {
+            prop: "typeName",
+            label: "载体类型",
           },
           {
             prop: "securityLevelName",
-            label: "密级",
+            label: "保密级别",
+          },
+          {
+            prop: "stateName",
+            label: "状态",
             //sortable: true
           },
-          {
-            prop: "baomiStartTime",
-            label: "保密开始时间",
-            formatter: function (row, column) {
-              return moment(row.confiscationTime).format("YYYY-MM-DD");
-            },
-            width: 120,
-          },
-          {
-            prop: "baomiPeriod",
-            label: "保密期限",
-          },
-          {
-            prop: "confiscationTime",
-            label: "收缴时间",
-            formatter: function (row, column) {
-              return moment(row.confiscationTime).format("YYYY-MM-DD");
-            },
-            //sortable: true,
-          },
-          {
-            prop: "remark",
-            label: "备注",
-          },
-          {
-            prop: "quantity",
-            label: "份数",
-          },
+          // {
+          //   prop: "securityLevelName",
+          //   label: "密级",
+          //   //sortable: true
+          // },
+          // {
+          //   prop: "baomiStartTime",
+          //   label: "保密开始时间",
+          //   formatter: function (row, column) {
+          //     return moment(row.confiscationTime).format("YYYY-MM-DD");
+          //   },
+          //   width: 120,
+          // },
+          // {
+          //   prop: "baomiPeriod",
+          //   label: "保密期限",
+          // },
+          // {
+          //   prop: "confiscationTime",
+          //   label: "收缴时间",
+          //   formatter: function (row, column) {
+          //     return moment(row.confiscationTime).format("YYYY-MM-DD");
+          //   },
+          //   //sortable: true,
+          // },
+          // {
+          //   prop: "remark",
+          //   label: "备注",
+          // },
+          // {
+          //   prop: "quantity",
+          //   label: "份数",
+          // },
         ],
       },
       tableData: [],
@@ -557,12 +558,13 @@ export default {
       console.log(row.exceptionType);
       this.open = true;
     },
-    xiangqing(obj) {
-      console.log(JSON.parse(obj));
+    async xiangqing(obj) {
+      let obj2 = JSON.parse(obj);
       if (obj != null) {
-        let obj2 = JSON.parse(obj);
+        let res = await getSelectVesselList(obj2.identifierCode)
+        this.tableData2 = res.rows
         this.tableform = obj2;
-        this.tableData2 = obj2.desCarrierDetailsList;
+        // this.tableData2 = obj2.desCarrierDetailsList;
       }
       this.deopen = true;
     },

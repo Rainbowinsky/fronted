@@ -100,7 +100,9 @@
 import {receipt, printCD, sendReceipt, printReceipt} from "@/api/deliveryTask";
 import moment from "moment";
 import {exportWord} from "@/utils/exportWord.js";
-
+import {
+  getSelectVesselList
+} from "@/api/deliveryTask";
 export default {
   data() {
     return {
@@ -109,64 +111,32 @@ export default {
       columnList: {
         border: true,
         simple: [
-          {
-            type: "index",
-            label: "序号",
-            width: "55",
+        {
+            prop: "carrierSn",
+            label: "载体编号",
           },
           {
-            prop: "rfid",
-            label: "RFID",
+            prop: "carrierName",
+            label: "载体名称",
+            //sortable: true
+          },
+          {
+            prop: "responsiblePerson",
+            label: "责任人",
+            //sortable: true
           },
           {
             prop: "typeName",
             label: "载体类型",
           },
           {
-            prop: "typeUnitName",
-            label: "载体单位",
-          },
-          {
-            prop: "mediaName",
-            label: "载体名称",
-          },
-          {
-            prop: "docNumber",
-            label: "文号",
-          },
-          {
-            prop: "originalName",
-            label: "是否原件",
-          },
-          {
-            prop: "equSerialNumber",
-            label: "设备序列号",
-          },
-          {
             prop: "securityLevelName",
-            label: "密级",
-          },
-          // {
-          //   prop: "baomiStartTime",
-          //   label: "保密开始时间",
-          //   width: 200,
-          // },
-          // {
-          //   prop: "baomiPeriod",
-          //   label: "保密期限",
-          // },
-          {
-            prop: "confiscationTime",
-            label: "收缴时间",
-            width: 200,
+            label: "保密级别",
           },
           {
-            prop: "remark",
-            label: "载体备注",
-          },
-          {
-            prop: "quantity",
-            label: "份数",
+            prop: "stateName",
+            label: "状态",
+            //sortable: true
           },
         ],
       },
@@ -238,15 +208,21 @@ export default {
     formatMoment(e) {
       return e ? moment(e).format("YYYY-MM-DD") : "";
     },
+    async getSelectVesselList(identifierCode) {
+      let res = await getSelectVesselList(identifierCode)
+      return res.rows
+    },
     // 打开弹窗
-    openDialog(row) {
-      receipt({id: row.id}).then((res) => {
+    async openDialog(row) {
+      receipt({id: row.id}).then(async(res) => {
         for (let item in res.data) {
           if (res.data[item] === null) {
             res.data[item] = "";
           }
         }
-        res.data.desCarrierList.forEach((item) => {
+        res.data.desCarrierList.forEach(async (item) => {
+          let result = await this.getSelectVesselList(item.identifierCode)
+          item.desCarrierDetailsList = result
           for (let it in item) {
             if (item[it] === null) {
               item[it] = "";

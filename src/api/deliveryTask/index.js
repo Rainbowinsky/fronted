@@ -125,3 +125,11 @@ export function abnormalitylist(data) {
   })
 }
 
+export function getSelectVesselList(id) {
+  return request({
+    url: `/carrier/capture/selectVesselList/${id}`,
+    method: 'get',
+  })
+}
+
+
