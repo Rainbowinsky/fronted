@@ -28,13 +28,23 @@ export function getCarrierLabelList(params) {
 }
 
 // 根据模版-载体信息重组json
-export function getlabelJson(params) {
+export function postLabelJson(data) {
   return request({
     url: '/system/label/labelJson',
-    method: 'get',
-    params
+    method: 'post',
+    data
   })
 }
+
+// 更新载体-标签关联（存在则修改，反之新增）
+export function postLabelUpdate(data) {
+  return request({
+    url: '/system/label/update',
+    method: 'post',
+    data
+  })
+}
+
 
 
 

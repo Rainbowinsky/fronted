@@ -357,7 +357,7 @@ $textCol:linear-gradient(to bottom,#e0f0fe, #80ceff);
       justify-content: space-around;
       .card-number{
         width: 28%;
-        height: 80px;
+        height: 100%;
         display: flex;
         justify-content: flex-end;
         align-items: center;

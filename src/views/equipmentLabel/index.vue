@@ -126,7 +126,7 @@
 
     <el-dialog title="模板" :visible.sync="open" width="65%" :before-close="cancel" append-to-body>
       <div class="fr">
-        <!-- <el-button size="mini" type="primary">批量打印</el-button> -->
+        <el-button size="mini" type="primary" @click="batchPrint">批量打印</el-button>
       </div>
       <el-table v-loading="loading" :data="carrier.list" >
         <el-table-column label="载体编号" align="center" prop="number" />
@@ -169,7 +169,7 @@
 <script>
 import { getToken } from "@/utils/auth";
 import { listData } from "@/api/system/dict/data";
-import { getTemplateList, postTemplate,postCommonUploads,getCarrierLabelList, getlabelJson} from "@/api/system/label"
+import { getTemplateList, postTemplate,postCommonUploads,getCarrierLabelList, postLabelJson,postLabelUpdate} from "@/api/system/label"
 export default {
   name: 'EquipmentLabel',
   data() {
@@ -214,7 +214,8 @@ export default {
       },
       specifications: [],
       templateFields: [],
-      tempInfo:{},
+      tempInfo: {},
+      batchJsonstr:null,
       upload: {
         // 是否显示弹出层（用户导入）
         open: false,
@@ -345,23 +346,22 @@ export default {
       })
     },
     async previewLabel(row) {
-      this.getlabelJson(row,'preview')
-    },
-    async getlabelJson(row,type) {
-      let params = {
-        carrierIds: row.id,
+      let data = {
+        carrierIds: [row.id],
         labelId:this.tempInfo.id,
       }
-      let res = await getlabelJson(params)
+      this.postLabelJson(data,'preview')
+    },
+    async postLabelJson(data,type) {
+      let res = await postLabelJson(data)
       if (res.code == 200) {
-        let jsonstr = JSON.stringify(res.data)
+        this.batchJsonstr = JSON.stringify(res.data)
         if (type == 'pint') {
-          var newjsonstring=jsonstr.replace('"Operate":"preview"','"Operate":"print"');
-          this.wsocket.send(newjsonstring);//发送JSON字符串给打印服务
-          this.onMessage(null, 'print')
+          this.postLabelUpdate()
+          this.printstart()
         } else {
-          let newjsonstring = jsonstr.replace('"Operate":"print"', '"Operate":"preview"');
-          this.wsocket.send(newjsonstring);//发送JSON字符串给打印服务
+          let newjsonstring = this.batchJsonstr.replace('"Operate":"print"', '"Operate":"preview"');
+          this.wsocket.send(newjsonstring);
           this.onMessage(null, 'preview')
         }
       }
@@ -369,7 +369,42 @@ export default {
 
     printLabel(row,) {
       console.log(row, '打印')
-      this.getlabelJson(row,'pint')
+      let data = {
+        carrierIds: [row.id],
+        labelId:this.tempInfo.id,
+      }
+      this.postLabelJson(data,'pint')
+    },
+    // 批量
+    batchPrint() {
+      let data = {
+        carrierIds: this.carrier.list.map(item => item.id),
+        labelId:this.tempInfo.id,
+      }
+      this.postLabelJson(data,'pint')
+    },
+    // 保存模板
+    async postLabelUpdate() {
+      let data = JSON.parse(this.batchJsonstr)
+      console.log(data, 'data')
+      let list = []
+      data.labels.forEach((item,index) => {
+        list.push({
+          ...data,
+          labels:{...item}
+        })
+      })
+      let params = list.map(item => {
+        return {
+          labelId: this.tempInfo.id,
+          carrierId: this.carrier.list.find(e=> e.number == item.labels.lsfFileVarList[1].lsfFileVar.varvalue).id,
+          imageData: this.tempInfo.imageData,
+          imageJson:JSON.stringify(item),
+        }
+      })
+      let res = await postLabelUpdate(params)
+      if (res.code == 200) {
+      }
     },
     connection() { //连接打印服务
       let wsserver = "ws://0.tcp.jp.ngrok.io:16800/"
@@ -391,10 +426,9 @@ export default {
       }
 
       this.wsocket.onerror = function () {//出错的提示
-        Message.error('数据传输错误，请检查打印服务是否已经运行！')
+        this.$message.error('数据传输错误，请检查打印服务是否已经运行！')
       }
     },
-
     connectprinter() {//连接打印机
       if (this.wsocket != null) {//如果已经有连接，则断开后重新连接
         this.wsocket.close();
@@ -404,14 +438,14 @@ export default {
       this.connection();//连接打印服务
 
       //设置0.5秒后查询连接的打印机。connection后不能即刻查询，此时wsocket的状态是正在连接
-      setTimeout(function () {
+      setTimeout( ()=> {
         this.wsocket.send("ZM_GetPrinterNameAndSN");//查询当前连接的打印机
-      }, 500);
+      }, 1000);
     },
 
     printstart() { //开始打印
       if (this.wsocket == null) {
-        alert("请先连接打印服务！");
+        console.log("请先连接打印服务！");
         return;
       }
       this.wsocket.send('ZM_GetPrinterStatus_USB|500');//查询USB打印机状态，状态正常才打印。调用此函数后将进入wsocket.onmessage处理打印
@@ -419,9 +453,10 @@ export default {
 
     //打印标签，即将JSON字符串发给打印服务处理
     printlabel() {
-      let jsonstring = document.getElementById("jsontextarea").value;
-      let newjsonstring = jsonstring.replace('"Operate":"preview"', '"Operate":"print"');
-      this.wsocket.send(newjsonstring);//发送JSON字符串给打印服务
+      let newjsonstring = this.batchJsonstr.replace('"Operate":"preview"','"Operate":"print"');
+      this.wsocket.send(newjsonstring);//打印
+      // 调接口保存
+      this.postLabelUpdate()
     },
 
     //预览标签，即将JSON字符串发给打印服务处理，将print替换为preview
@@ -472,15 +507,15 @@ export default {
               statusmsg = "打印机端口异常，请检查打印机是否正常连接且已开机。";
             else {
               
-              Message.error("打印机状态异常，错误代码：" + printerstatus);
+              this.$message.error("打印机状态异常，错误代码：" + printerstatus);
               return;
             }
-            Message.error("打印机状态异常：" + statusmsg);
+            this.$message.error("打印机状态异常：" + statusmsg);
             return;
           }
           else//打印机状态正常
           {
-            printlabel();//打印标签
+            this.printlabel();//打印标签
           }
         }
         else if (receivecontent.indexOf("ZM_PrintLabel_Preview:") == 0) { //返回的标签预览图片数据
