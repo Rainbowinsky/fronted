@@ -120,7 +120,11 @@
           <span>{{ parseTime(scope.row.actualStartDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column> -->
-      <el-table-column label="状态" align="center" prop="statusName" />
+      <el-table-column label="状态" align="center" prop="statusName">
+        <template slot-scope="{row}">
+          <div :style="{color: row.status==-1? '#ffba00' : row.status==0? '#333333' : row.status==1? '#13ce66' : '#1890ff'}">{{ row.statusName }}</div>
+        </template>
+      </el-table-column>
       <el-table-column label="计划结束日期" align="center" prop="planEndDate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.planEndDate, '{y}-{m}-{d}') }}</span>
@@ -664,8 +668,16 @@ export default {
         this.carrier.list = response.data.inventoryDetailList || []
       });
     },
-    async handleInventoryCabinet(row) {
-      let res = await getStartInventoryCabinet(row.id)
+    handleInventoryCabinet(row) {
+      this.$confirm(`是否确认自动盘点${row.title}任务?`, "提示", {
+        confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(async () => {
+          let res = await getStartInventoryCabinet(row.id)
+        }).catch(() => {
+        });
+      
     },
     async getlistLocation() {
       let res = await listLocation()
@@ -684,7 +696,6 @@ export default {
     // 打印
     handlePint(row) {
       getSelectResultPrint(row.id).then(res => {
-        console.log(res.data,'res.data=======')
         this.Pintform = res.data;
         this.$refs.pintView.dialogOpen(this.Pintform)
       });

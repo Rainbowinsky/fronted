@@ -209,7 +209,7 @@
         <div class="card-content-item">
           <el-card :body-style="{ padding: '0 5px',height: 'calc(100% - 104px)'}">
             <div slot="header">载体统计</div>
-            <div class="radio-box">
+            <div class="radio-box" style="padding: 0 10px;">
               <span style="font-size:14px">统计纬度：</span>
               <div>
                 <el-radio v-model="radioType" label="carrier_type" @input="switchType">类型</el-radio>

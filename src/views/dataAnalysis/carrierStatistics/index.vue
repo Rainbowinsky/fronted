@@ -17,6 +17,7 @@
           v-model="queryForm.date"
           type="daterange"
           range-separator="至"
+          format="yyyy-MM-dd"
           value-format="yyyy-MM-dd"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
@@ -44,14 +45,14 @@ export default {
   data() {
     return {
       queryForm: {
-        timeType:1,
+        timeType:3,
         date:[],
       },
       echartData:[],
       options: [
-        { label: '年', value: 1 },
-        { label: '月', value: 2 },
         { label: '日', value: 3 },
+        { label: '月', value: 2 },
+        { label: '年', value: 1 },
       ]
     };
   },
@@ -59,9 +60,26 @@ export default {
     LineEcharts
   },
   mounted() {
+    this.setDate()
     this.getCarrierStatistics()
   },
   methods: {
+    setDate() {
+      const end = new Date();
+      const start = new Date();
+      start.setTime(start.getTime() - 3600 * 1000 * 24 * 30);
+      let currStart = this.dateFormat(start)
+      let currEnd = this.dateFormat(end)
+      this.queryForm.date = [currStart, currEnd]
+    },
+    dateFormat(dateStr) {
+      // 获取年、月和日
+      const year = dateStr.getFullYear();
+      const month = String(dateStr.getMonth() + 1).padStart(2, '0'); // 月份从0开始，所以需要加1
+      const day = String(dateStr.getDate()).padStart(2, '0');
+      // 拼接成 yyyy-MM-dd 格式的字符串
+      return `${year}-${month}-${day}`;
+    },
     async getCarrierStatistics() {
       let params = {
         timeType: this.queryForm.timeType,
