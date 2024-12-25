@@ -96,7 +96,7 @@
           <el-table-column label="载体类型" align="center" prop="typeName" />
           <el-table-column label="保密级别" align="center" prop="securityLevelName" />
           <el-table-column label="状态" align="center" prop="statusName" ></el-table-column> -->
-          <el-table-column width="220" v-if="userField" :label="userField=='distributeTo'? '接收人':'外带人'" align="center" prop="userName" >
+          <el-table-column width="180" v-if="userField" :label="userField=='distributeTo'? '接收人':'外带人'" align="center" prop="userName" >
             <template slot-scope="{row}">
               <el-select
                 filterable
@@ -113,7 +113,24 @@
                 </el-select>
             </template>
           </el-table-column>
-          <el-table-column label="操作" align="center">
+          <el-table-column width="180" v-if="userField=='distributeTo'" label="柜格" align="center" prop="dengyix" >
+            <template slot-scope="{row}">
+              <el-select
+                filterable
+                placeholder="请选择柜格"
+                v-model="row.cabinetCellIds"
+                @change="selectCabinetChange($event, row)"
+                clearable>
+                  <el-option 
+                  v-for="item in selectCellList"
+                  :key="item.targetId"
+                  :label="item.cabinet"
+                  :value="item.targetId">
+                  </el-option>
+                </el-select>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" align="center" width="65">
             <template slot-scope="scope">
               <el-button
                 size="mini"
@@ -136,7 +153,7 @@
 </template>
 <script>
 import { listData } from "@/api/system/dict/data";
-import { getScopeCarrier } from "@/api/carrier/CarrierInfo";
+import { getScopeCarrier,getSelectCellList } from "@/api/carrier/CarrierInfo";
 
 export default {
   props: {
@@ -161,7 +178,8 @@ export default {
         securityLevel:'',
       },
       secrecyLevel: [],
-      carrierOptions:[],
+      carrierOptions: [],
+      selectCellList:[],
       carrier: {
         list: [],
         total: 0,
@@ -242,6 +260,17 @@ export default {
     selectUserChange(value,row) {
       let inoutToName = this.seletUser.find(e=> e.userId == value).nickName
       this.$set(row,this.userField=='distributeTo'? 'distributeToName' : 'inoutToName' ,inoutToName)
+      this.getSelectCellList(row)
+    },
+    selectCabinetChange(value,row) {
+      let cabinet = this.selectCellList.find(e=> e.targetId == value).cabinet
+      this.$set(row,'cabinetCellIdsName' ,cabinet)
+    },
+    async getSelectCellList(row) {
+      let res = await getSelectCellList(row.distributeTo)
+      if (res.code == 200) {
+        this.selectCellList = res.data || []
+      }
     },
   }
 }

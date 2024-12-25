@@ -6,8 +6,8 @@
         <el-descriptions-item label="申请标题">{{ form.applyTitle }}</el-descriptions-item>
         <el-descriptions-item label="用途">{{ form.purpose }}</el-descriptions-item>
         <!-- <el-descriptions-item label="申请类型">{{ form.levelName }}</el-descriptions-item> -->
-        <el-descriptions-item label="预计申领时间">{{ form.distributeDate }}</el-descriptions-item>
-        <el-descriptions-item label="预计归还时间">{{ form.actualDistributeDate }}</el-descriptions-item>
+        <el-descriptions-item label="分发开始时间">{{ form.distributeStartDate }}</el-descriptions-item>
+        <el-descriptions-item label="分发结束时间">{{ form.distributeEndDate }}</el-descriptions-item>
         <el-descriptions-item label="备注">{{ form.remark }}</el-descriptions-item>
       </el-descriptions>
       <h4>分发载体</h4>
@@ -18,7 +18,8 @@
         <el-table-column label="载体类型" align="center" prop="typeName" />
         <el-table-column label="保密级别" align="center" prop="securityLevelName" />
         <el-table-column label="状态" align="center" prop="stateName" ></el-table-column>
-        <el-table-column label="分发人(领用人)" align="center" prop="distributeToName" ></el-table-column>
+        <el-table-column label="接收人" align="center" prop="distributeToName" ></el-table-column>
+        <el-table-column label="柜格" align="center" prop="cabinetCellIdsName" ></el-table-column>
       </el-table>
       <pagination
         v-show="pages.total>0"

@@ -432,7 +432,8 @@ export default {
         type:'',
       },
       carrier: {
-        regionCode:"", //区域编码
+        regionCode: "", //区域编码\
+        parentId:'',
         pageNum: 1,
         pageSize: 10,
         total: 0,
@@ -621,8 +622,8 @@ export default {
       this.multiple = !selection.length
     },
     async getSelectAreaCarrCabinetList() {
-      let { regionCode } = this.carrier
-      let res = await getSelectAreaCarrCabinetList({regionCode,pageNum:1, pageSize:999})
+      let { regionCode,parentId } = this.carrier
+      let res = await getSelectAreaCarrCabinetList({regionCode,parentId,pageNum:1, pageSize:999})
       if (res.code == 200) {
         this.carrier.list = res.rows
       }
@@ -665,19 +666,20 @@ export default {
     },
     async handleInventoryCabinet(row) {
       let res = await getStartInventoryCabinet(row.id)
-      if (res.code == 200) {
-        
-      }
     },
     async getlistLocation() {
       let res = await listLocation()
       this.areaOptions = this.handleTree(res.rows);
     },
-    handleAreaChange(value){
-      if (value) {
+    handleAreaChange(value) {
+      this.carrier.parentId = ''
+      this.carrier.regionCode = ''
+      if (value.length == 1) {
+        this.carrier.parentId =  this.areaOptions.find(e=>e.regionCode == value[0]).id
+      }else{
         this.carrier.regionCode = value[value.length - 1]
-        this.getSelectAreaCarrCabinetList()
       }
+      this.getSelectAreaCarrCabinetList()
     },
     // 打印
     handlePint(row) {

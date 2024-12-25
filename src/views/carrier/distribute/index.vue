@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="100px">
       <el-form-item label="申请单号" prop="applyNumber">
         <el-input
           v-model="queryParams.applyNumber"
@@ -14,6 +14,16 @@
           placeholder="请输入申请单号"
           clearable
         />
+      </el-form-item>
+      <el-form-item label="预计分发时间" prop="date">
+        <el-date-picker
+          v-model="queryParams.date"
+          type="daterange"
+          range-separator="至"
+          value-format="yyyy-MM-dd"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期">
+        </el-date-picker>
       </el-form-item>
       <!-- <el-form-item label="申请类型" prop="level">
         <el-select v-model="queryParams.level" clearable placeholder="请选择申请类型">
@@ -84,7 +94,8 @@
       <!-- <el-table-column label="申请类型" align="center" prop="levelName" /> -->
       <el-table-column label="申请人" align="center" prop="applicantName" />
       <el-table-column label="经办人" align="center" prop="operators" />
-      <el-table-column label="预计申请时间" align="center" prop="distributeDate" />
+      <el-table-column label="分发开始时间" align="center" prop="distributeStartDate" />
+      <el-table-column label="分发结束时间" align="center" prop="distributeEndDate" />
       <el-table-column label="状态" align="center" prop="stateName" >
         <template slot-scope="{row}">
           <div style="color: #07c854;">{{ row.stateName }}</div>
@@ -128,7 +139,7 @@
     />
 
     <!-- 添加或修改载体分发申请对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="70%" :before-close="cancel" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="80%" :before-close="cancel" append-to-body>
       <el-row :gutter="10">
         <el-form id="printForm" ref="form" class="class_form" :model="form" :rules="rules" label-width="110px" :inline="true">
           <el-form-item label="申请单号" prop="applyNumber" v-if="disabled">
@@ -154,24 +165,14 @@
               </el-option>
             </el-select>
           </el-form-item> -->
-          <el-form-item label="预计申请时间" prop="distributeDate">
-            <el-date-picker clearable
-              v-model="form.distributeDate"
-              type="date"
+          <el-form-item label="预计分发时间" prop="date">
+            <el-date-picker
+              v-model="form.date"
+              type="daterange"
+              range-separator="至"
               value-format="yyyy-MM-dd"
-              :picker-options="pickerStartDate"
-              :disabled="disabled"
-              placeholder="请选择">
-            </el-date-picker>
-          </el-form-item>
-          <el-form-item label="预计归还时间" prop="actualDistributeDate">
-            <el-date-picker clearable
-              v-model="form.actualDistributeDate"
-              type="date"
-              value-format="yyyy-MM-dd"
-              :picker-options="pickerEndDate"
-              :disabled="disabled"
-              placeholder="请选择">
+              start-placeholder="开始日期"
+              end-placeholder="结束日期">
             </el-date-picker>
           </el-form-item>
           <el-col :span="24">
@@ -245,8 +246,6 @@ export default {
       open: false,
       disabled: false,
       levelOption: [],
-      pickerStartDate: this.disabledStartDate(),
-      pickerEndDate: this.disabledEndDate(),
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -254,6 +253,7 @@ export default {
         applyNumber:'',
         applyTitle: '',
         level: '',
+        date:[],
       },
       carrierOptions: [],
       secrecyLevel:[],
@@ -271,8 +271,7 @@ export default {
         applyTitle: '',
         purpose: '',
         level:'',
-        distributeDate: '',
-        actualDistributeDate: '',
+        date:[],
         remark:'',    
         distributeDetailList:[],
       },
@@ -287,11 +286,8 @@ export default {
         // allowInout: [
         //   { required: true, message: "是否允许进出不能为空", trigger: "blur" }
         // ],
-        distributeDate: [
-          { required: true, message: "申请日期不能为空", trigger: "blur" }
-        ],
-        actualDistributeDate: [
-          { required: true, message: "归还日期不能为空", trigger: "blur" }
+        date: [
+          { required: true, message: "日期不能为空", trigger: "change" }
         ],
         // doorId: [
         //   { required: true, message: "外出通道门不能为空", trigger: "change" }
@@ -345,32 +341,6 @@ export default {
       let res = await listData({ dictType })
       return res.rows
     },
-    disabledStartDate() {
-      let that = this
-      return {
-        disabledDate(time) { 
-          // 年份
-          if (that.form.actualDistributeDate) {
-            return time.getTime() > new Date(that.form.actualDistributeDate).getTime();
-          } else {
-            return false
-          }
-        },
-      }
-    },
-    disabledEndDate() {
-      let that = this
-      return {
-        disabledDate(time) { 
-          // 年份
-          if (that.form.distributeDate) {
-            return time.getTime() < new Date(that.form.distributeDate).getTime() - 8.64e7;
-          } else {
-            return false
-          }
-        },
-      }
-    },
     async getlistUser() {
       let req = await listUser({ pageNum: 1, pageSize: 99999 })
       this.seletUser = req.rows.map(e=>{
@@ -383,7 +353,12 @@ export default {
     /** 查询载体分发申请列表 */
     getList() {
       this.loading = true;
-      listDistribute(this.queryParams).then(response => {
+      let params = {
+        ...this.queryParams,
+        distributeStartDate: this.queryParams.date.length? this.queryParams.date[0] : '',
+        distributeEndDate: this.queryParams.date.length? this.queryParams.date[1] : '',
+      }
+      listDistribute(params).then(response => {
         this.distributeList = response.rows;
         this.total = response.total;
         this.loading = false;
@@ -409,9 +384,8 @@ export default {
         applyTitle: '',
         purpose: '',
         level:'',
-        distributeDate: '',
-        actualDistributeDate: '',
         remark:'',    
+        date:[],
         distributeDetailList:[],
       };
       this.carrier = {
@@ -479,6 +453,7 @@ export default {
       // this.getOutDoors();
       const id = row.id || this.ids
       getDistribute(id).then(response => {
+        response.data.date = [response.data.distributeStartDate,response.data.distributeEndDate]
         this.form = response.data;
         this.open = true;
         if (type == 'onceMore') {
@@ -506,16 +481,18 @@ export default {
           let selectList = this.$refs.seltCarrier.selectList
           let params = {
             ...this.form,
-            distributeDetailList:selectList.filter(e => e.distributeTo).map(key => {
+            distributeDetailList:selectList.filter(e => e.distributeTo && e.cabinetCellIds).map(key => {
               return {
                 ...key,
                 carrierSn: key.number,
                 carrierId: key.id,
                 id:'',
               }
-            })
+            }),
+            distributeStartDate:this.form.date.length? this.form.date[0] : '',
+            distributeEndDate:this.form.date.length? this.form.date[1] : '',
           }
-          if(params.distributeDetailList.length == 0) return this.$modal.msgError("请选择分发人")
+          if(params.distributeDetailList.length == 0) return this.$modal.msgError("请选择分发人和规格")
           addDistribute(params).then(response => {
             this.$modal.msgSuccess("新增成功");
             this.cancel()

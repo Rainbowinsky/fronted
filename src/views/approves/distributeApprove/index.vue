@@ -2,7 +2,7 @@
   <div class="app-container">
     <el-tabs v-model="activeName" @tab-click="handleClick">
       <el-tab-pane label="待审批" name="1">
-        <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px">
+        <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="100px">
           <el-form-item label="申请单号" prop="applyNumber">
             <el-input
               v-model="queryParams.applyNumber"
@@ -24,6 +24,16 @@
               </el-option>
             </el-select>
           </el-form-item>
+          <el-form-item label="预计分发时间" prop="date">
+          <el-date-picker
+            v-model="queryParams.date"
+            type="daterange"
+            range-separator="至"
+            value-format="yyyy-MM-dd"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期">
+          </el-date-picker>
+        </el-form-item>
           <!-- <el-form-item label="申请类型" prop="level">
             <el-select v-model="queryParams.level" clearable placeholder="请选择申请类型">
               <el-option 
@@ -52,7 +62,8 @@
           </el-table-column>
           <el-table-column label="申请人" align="center" prop="applicantName" />
           <el-table-column label="经办人" align="center" prop="operators" />
-          <el-table-column label="预计申请时间" align="center" prop="distributeDate" />
+          <el-table-column label="分发开始时间" align="center" prop="distributeStartDate" />
+          <el-table-column label="分发结束时间" align="center" prop="distributeEndDate" />
           <el-table-column label="状态" align="center" prop="stateName" >
             <template slot-scope="{row}">
               <div style="color: #07c854;">{{ row.stateName }}</div>
@@ -84,7 +95,7 @@
         />
       </el-tab-pane>
       <el-tab-pane label="审批历史" name="2">
-        <el-form :model="historyParams" ref="historyForm" size="small" :inline="true" label-width="68px">
+        <el-form :model="historyParams" ref="historyForm" size="small" :inline="true" label-width="100px">
           <el-form-item label="申请单号" prop="applyNumber">
             <el-input
               v-model="historyParams.applyNumber"
@@ -106,6 +117,16 @@
               </el-option>
             </el-select>
           </el-form-item>
+          <el-form-item label="预计分发时间" prop="date">
+          <el-date-picker
+            v-model="historyParams.date"
+            type="daterange"
+            range-separator="至"
+            value-format="yyyy-MM-dd"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期">
+          </el-date-picker>
+        </el-form-item>
           <!-- <el-form-item label="申请类型" prop="level">
             <el-select v-model="queryParams.level" clearable placeholder="请选择申请类型">
               <el-option 
@@ -135,7 +156,8 @@
           </el-table-column>
           <el-table-column label="申请人" align="center" prop="applicantName" />
           <el-table-column label="经办人" align="center" prop="operators" />
-          <el-table-column label="预计申请时间" align="center" prop="distributeDate" />
+          <el-table-column label="分发开始时间" align="center" prop="distributeStartDate" />
+          <el-table-column label="分发结束时间" align="center" prop="distributeEndDate" />
           <el-table-column label="状态" align="center" prop="stateName" >
             <template slot-scope="{row}">
               <div style="color: #07c854;">{{ row.stateName }}</div>
@@ -166,7 +188,7 @@
         />
       </el-tab-pane>
       <el-tab-pane label="抄送我" name="3">
-        <el-form :model="makeCopyParams" ref="makeCopyForm" size="small" :inline="true" label-width="68px">
+        <el-form :model="makeCopyParams" ref="makeCopyForm" size="small" :inline="true" label-width="100px">
           <el-form-item label="申请单号" prop="applyNumber">
             <el-input
               v-model="makeCopyParams.applyNumber"
@@ -187,6 +209,16 @@
               :value="item.userId">
               </el-option>
             </el-select>
+          </el-form-item>
+          <el-form-item label="预计分发时间" prop="date">
+            <el-date-picker
+              v-model="makeCopyParams.date"
+              type="daterange"
+              range-separator="至"
+              value-format="yyyy-MM-dd"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期">
+            </el-date-picker>
           </el-form-item>
           <!-- <el-form-item label="申请类型" prop="level">
             <el-select v-model="queryParams.level" clearable placeholder="请选择申请类型">
@@ -216,7 +248,8 @@
           </el-table-column>
           <el-table-column label="申请人" align="center" prop="applicantName" />
           <el-table-column label="经办人" align="center" prop="operators" />
-          <el-table-column label="预计申请时间" align="center" prop="distributeDate" />
+          <el-table-column label="分发开始时间" align="center" prop="distributeStartDate" />
+          <el-table-column label="分发结束时间" align="center" prop="distributeEndDate" />
           <el-table-column label="状态" align="center" prop="stateName" >
             <template slot-scope="{row}">
               <div style="color: #07c854;">{{ row.stateName }}</div>
@@ -452,13 +485,15 @@ export default {
         pageNum: 1,
         pageSize: 10,
         applyNumber: '',
-        applicant:'',
+        applicant: '',
+        date:[],
       },
       historyParams: {
         pageNum: 1,
         pageSize: 10,
         applicant:'',
         applyNumber: '',
+        date:[],
       },
       history: {
         list: [],
@@ -532,6 +567,7 @@ export default {
         pageSize: 10,
         applicant:'',
         applyNumber: '',
+        date:[],
       }
     };
   },
@@ -582,14 +618,24 @@ export default {
     },
     async getMakeCopyList() {
       this.loading = true;
-      let res = await getDistributeFlowCopyToReccordList({ ...this.makeCopyParams})
+      let params = {
+        ...this.makeCopyParams,
+        startTime: this.makeCopyParams.date.length? this.makeCopyParams.date[0] : '',
+        endTime: this.makeCopyParams.date.length? this.makeCopyParams.date[1] : '',
+      }
+      let res = await getDistributeFlowCopyToReccordList(params)
       this.makeCopy.list = res.rows;
       this.makeCopy.total = res.total;
       this.loading = false;
     },
     async getHistoryList() {
       this.loading = true;
-      let res = await postDistributeFlowReccordList({ ...this.historyParams})
+      let params = {
+        ...this.historyParams,
+        startTime: this.historyParams.date.length? this.historyParams.date[0] : '',
+        endTime: this.historyParams.date.length? this.historyParams.date[1] : '',
+      }
+      let res = await postDistributeFlowReccordList(params)
       this.history.list = res.rows;
       this.history.total = res.total;
       this.loading = false;
@@ -597,7 +643,12 @@ export default {
     /** 查询载体分发申请列表 */
     getList() {
       this.loading = true;
-      postDistributeFlowList({ ...this.queryParams}).then(response => {
+      let params = {
+        ...this.queryParams,
+        startTime: this.queryParams.date.length? this.queryParams.date[0] : '',
+        endTime: this.queryParams.date.length? this.queryParams.date[1] : '',
+      }
+      postDistributeFlowList(params).then(response => {
         this.distributeList = response.rows;
         this.total = response.total;
         this.loading = false;
@@ -632,7 +683,7 @@ export default {
           break;
         case '2':
           this.historyParams.pageNum = 1;
-          this.getListHistory();
+          this.getHistoryList();
           break;
         case '3':
           this.makeCopyParams.pageNum = 1;

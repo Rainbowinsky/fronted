@@ -100,9 +100,18 @@ export function postExamineWithdraw(data) {
     data
   })
 }
+
 export function carrierBindEpc(id, epc) {
   return request({
     url: '/carrier/CarrierInfo/bindEPC/' + id + "?epc=" + epc,
     method: 'put'
   })
 }
+// 查询当前用户可以分配柜格信息
+export function getSelectCellList(id) {
+  return request({
+    url: `/carrier/distribute/selectCellList/${id}`,
+    method: 'get'
+  })
+}
+

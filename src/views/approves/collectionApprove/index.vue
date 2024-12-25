@@ -428,7 +428,7 @@ export default {
           break;
         case '2':
           this.historyParams.pageNum = 1;
-          this.getListHistory();
+          this.getHistoryList();
           break;
         case '3':
           this.makeCopyParams.pageNum = 1;
