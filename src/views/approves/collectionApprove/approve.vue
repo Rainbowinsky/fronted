@@ -1,7 +1,7 @@
 <template>
   <div class="app-container container">
     <div class="left-container">
-      <el-descriptions title="分发申请" :column="2" size="medium">
+      <el-descriptions title="收缴申请" :column="2" size="medium">
         <el-descriptions-item label="申请单号">{{ form.applyNumber }}</el-descriptions-item>
         <el-descriptions-item label="申请标题">{{ form.applyTitle }}</el-descriptions-item>
         <el-descriptions-item label="用途">{{ form.purpose }}</el-descriptions-item>
