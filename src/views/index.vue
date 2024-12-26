@@ -202,7 +202,7 @@
       <div class="card-content">
         <div class="card-content-item">
           <el-card :body-style="{ padding: '0 5px',height: 'calc(100% - 84px)'}">
-            <div slot="header">载体统计</div>
+            <div slot="header">设备统计</div>
             <barChart class="echarts-box" v-if="barData.length" :echartData="barData"/>
           </el-card>
         </div>
