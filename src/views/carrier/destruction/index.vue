@@ -447,7 +447,9 @@ export default {
         if (type == 'onceMore') {
           delete this.form.id
           this.form.borrowDetails = []
-          this.$refs.seltCarrier.init()
+          this.$nextTick(() => {
+            this.$refs.seltCarrier.init()
+          })
         } 
       });
     },

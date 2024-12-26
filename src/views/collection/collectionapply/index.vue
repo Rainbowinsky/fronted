@@ -171,6 +171,7 @@
             placeholder="请选择容器类型"
             v-model="form.containerType"
             :disabled="disabled"
+            @change="changeContainerType"
             clearable>
               <el-option
               v-for="item in containerOptions"
@@ -188,7 +189,7 @@
             :disabled="disabled"
             clearable>
               <el-option
-              v-for="item in collectionList.filter(item => item.containerType == form.containerType)"
+              v-for="item in collectionList"
               :key="item.identifierCode"
               :label="item.identifierCode"
               :value="item.identifierCode">
@@ -214,7 +215,7 @@
       </el-row>
       <h2>收缴载体</h2>
       <div v-if="!disabled">
-        <select-carrier ref="seltCarrier"/>
+        <select-carrier :seletUser="[]" ref="seltCarrier"/>
       </div>
       <div v-else>
         <el-table v-loading="loading" :data="borrowColumn" >
@@ -249,7 +250,7 @@
 
 <script>
 // import { listBorrow, getBorrow, delBorrow, addBorrow, postBorrowSave,getExamineRevoke } from "@/api/carrier/borrow";
-import { postAddCapture, getCaptureList, deleteCapture, postCaptureExamineWithdraw,carrierlist } from "@/api/capture";
+import { postAddCapture, getCaptureList, deleteCapture, postCaptureExamineWithdraw,carrierlist,getSelectVesselTypeList } from "@/api/capture";
 import { getcaptureInfo } from "@/api/capture/index";
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listUser } from "@/api/system/user";
@@ -474,10 +475,17 @@ export default {
       let res = await getOutDoors()
       this.outDoorsOption = res.rows || []
     },
-    async carrierlist() {
-      let res = await carrierlist({ pageNum: 1, pageSize: 99999})
+    async getSelectVesselTypeList(state) {
+      let res = await getSelectVesselTypeList(state)
       if (res.code == 200) {
         this.collectionList = res.rows || []
+      }
+    },
+    changeContainerType(value) {
+      if (value) {
+        let state = this.containerOptions.find(e => e.value == value)
+        this.form.containerId = ''
+        this.getSelectVesselTypeList(state.value == 'box'? '1':'2')
       }
     },
     /** 新增按钮操作 */
@@ -485,7 +493,6 @@ export default {
       // this.getlistUser();
       // this.listCarrierInfo();
       this.getOutDoors();
-      this.carrierlist();
       this.open = true;
       this.$nextTick(() => {
         this.$refs.seltCarrier.init()
@@ -496,7 +503,6 @@ export default {
     async handleUpdate(row, type) {
       this.disabled = type == 'view'
       this.draft = row.state
-      await this.carrierlist();
       this.getOutDoors();
       if (type !== 'view') {
         await this.getScopeCarrier();
@@ -509,7 +515,10 @@ export default {
         if (type == 'onceMore') {
           delete this.form.id
           this.form.carrCaptureDetailList = []
-          this.$refs.seltCarrier.init()
+          this.getSelectVesselTypeList(this.form.containerType=='box'? '1':'2')
+          this.$nextTick(() => {
+            this.$refs.seltCarrier.init()
+          })
         }
       });
     },

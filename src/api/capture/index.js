@@ -307,3 +307,12 @@ export function postCaptureFlowReccordList(data) {
     data
   })
 }
+
+//根据容器类型查询下拉列表:箱子：1，袋子：2
+export function getSelectVesselTypeList(state) {
+  return request({
+    url: `/carrier/capture/selectVesselTypeList/${state}`,
+    method: 'get',
+    
+  })
+}

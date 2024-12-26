@@ -132,7 +132,7 @@
       <template slot="statusName" scope="{scope}">
         <el-popover placement="bottom" trigger="click">
           <el-select @clear="getList" clearable @change="getList" class="inline-input" v-model="queryParams.status"
-                     placeholder="请选择状态" style="width: 150px">
+                    placeholder="请选择状态" style="width: 150px">
             <el-option v-for="item in statusOption" :key="item.code" :label="item.info" :value="item.code">
             </el-option>
           </el-select>
@@ -141,6 +141,10 @@
             <i class="el-icon-caret-bottom"></i>
           </p>
         </el-popover>
+      </template>
+      <!-- 嵌入 状态表格头部 -->
+      <template slot="stateName" scope="{scope}">
+        <div :style="{color: scope.row.state === '1'? '#ffba00' : scope.row.state === '2'?'#13ce66' : scope.row.state === '0'? '#333333' : scope.row.state === '3'? '#333333' : 'red'}">{{ scope.row.stateName }}</div>
       </template>
       <!-- 嵌入 状态开始时间表格头部 -->
       <template slot="statusStartTime" scope="{scope}">
@@ -601,8 +605,16 @@ export default {
           },
 
           {
+            
             prop: "statusName",
             label: "状态",
+            width: 100,
+            // sortable: true,
+          },
+          {
+            slotName:'stateName',
+            prop: "stateName",
+            label: "审核状态",
             width: 100,
             // sortable: true,
           },
@@ -1022,7 +1034,7 @@ export default {
 
     },
     getList2() {
-      carrierlist({status: this.ea, ...this.queryParams2}).then((response) => {
+      carrierlist({status: this.ea, ...this.queryParams2,state:2}).then((response) => {
         this.total2 = response.total
         this.tableData2 = response.rows;
       });

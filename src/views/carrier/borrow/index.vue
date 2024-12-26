@@ -219,7 +219,7 @@
       </el-row>
       <h2>借阅载体</h2>
       <div v-if="!disabled">
-        <select-carrier ref="seltCarrier"/>
+        <select-carrier :seletUser="[]" ref="seltCarrier"/>
       </div>
       <div v-else>
         <el-table v-loading="loading" :data="borrowColumn" >
@@ -524,7 +524,9 @@ export default {
         if (type == 'onceMore') {
           delete this.form.id
           this.form.borrowDetails = []
-          this.$refs.seltCarrier.init()
+          this.$nextTick(() => {
+            this.$refs.seltCarrier.init()
+          })
         }
       });
     },
@@ -578,9 +580,9 @@ export default {
     //     }
     //   })
     // },
-    applicantChange(value) {
-      this.form.applicantName = this.seletUser.find(e=> e.userId == value).userName
-    },
+    // applicantChange(value) {
+    //   this.form.applicantName = this.seletUser.find(e=> e.userId == value).userName
+    // },
     selectChange(value) {
       this.dialogForm.securityLevelName = this.secrecyLevel.find(item => item.dictValue == value).dictLabel
     },

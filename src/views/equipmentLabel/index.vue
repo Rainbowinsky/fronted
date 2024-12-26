@@ -180,7 +180,8 @@
 <script>
 import { getToken } from "@/utils/auth";
 import { listData } from "@/api/system/dict/data";
-import { getTemplateList, postTemplate,postCommonUploads,getCarrierLabelList, postLabelJson,postLabelUpdate} from "@/api/system/label"
+import { getTemplateList, postTemplate, postCommonUploads, getCarrierLabelList, postLabelJson, postLabelUpdate } from "@/api/system/label"
+import Scoket from "./ZMPrintService.js"
 export default {
   name: 'EquipmentLabel',
   data() {
@@ -243,15 +244,13 @@ export default {
         // 上传的地址
         url: process.env.VUE_APP_BASE_API + "/common/upload"
       },
+      ws:null,
     }
   },
   async created() {
     this.specifications = await this.getlistData('label_specification')
     this.templateFields = await this.getlistData('label_template_fields')
     this.getTemplateList()
-  },
-  mounted() {
-    this.connectprinter()
   },
   methods: {
     async getlistData(dictType) {
@@ -260,6 +259,12 @@ export default {
     },
     handleAddTemplate() {
       this.uploadVisible = true
+      this.ws = new Scoket()
+      this.ws.subscribe('msg', (data) => {
+        // this.onWsMessage(data)
+        console.log(data,'datadata')
+      })
+      // this.connectprinter()
     },
     handleUseTemplate(item) {
       this.open = true
