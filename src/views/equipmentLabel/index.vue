@@ -181,7 +181,6 @@
 import { getToken } from "@/utils/auth";
 import { listData } from "@/api/system/dict/data";
 import { getTemplateList, postTemplate, postCommonUploads, getCarrierLabelList, postLabelJson, postLabelUpdate } from "@/api/system/label"
-import Scoket from "./ZMPrintService.js"
 export default {
   name: 'EquipmentLabel',
   data() {
@@ -259,12 +258,7 @@ export default {
     },
     handleAddTemplate() {
       this.uploadVisible = true
-      this.ws = new Scoket()
-      this.ws.subscribe('msg', (data) => {
-        // this.onWsMessage(data)
-        console.log(data,'datadata')
-      })
-      // this.connectprinter()
+      this.connectprinter()
     },
     handleUseTemplate(item) {
       this.open = true
