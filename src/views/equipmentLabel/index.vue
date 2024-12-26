@@ -12,7 +12,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="字段" prop="fieldsNum">
-        <el-select v-model="queryParams.fieldsNum" clearable placeholder="请选择数量">
+        <el-select v-model="queryParams.fieldsNum" clearable placeholder="请选择字段">
           <el-option v-for="item in templateFields" :key="item.dictLabel" :label="item.dictLabel" :value="item.dictValue">
           </el-option>
         </el-select>
