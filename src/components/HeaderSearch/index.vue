@@ -8,7 +8,7 @@
       filterable
       default-first-option
       remote
-      placeholder="Search"
+      placeholder="功能搜索，快速直达"
       class="header-search-select"
       @change="change"
     >
