@@ -206,14 +206,13 @@ export default {
   height: 40px;
   line-height: 40px;
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  bottom: 12%;
+  right: 17%;
   width: 100%;
-  text-align: center;
+  text-align: right;
   color: #fff;
   font-family: Arial;
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 1px;
 }
 .login-code-img {
