@@ -138,7 +138,7 @@
         <div class="left-flow">
           <el-form ref="flowform" class="class_form" :model="form" :rules="flowRules" label-width="110px">
             <el-form-item label="模板名称" prop="name">
-              <el-input v-model="form.name" placeholder="请输入模板编号" />
+              <el-input v-model="form.name" placeholder="请输入模板名称" />
             </el-form-item>
             <el-form-item label="业务类型" prop="bizCode">
               <el-select
@@ -381,10 +381,10 @@ export default {
       },
       flowRules:{
         name:[
-          { required: true, message: '请选择审批人', trigger: 'blur' }
+          { required: true, message: '请输入模板名称', trigger: 'blur' }
         ],
         bizCode:[
-          { required: true, message: '请选择审批人', trigger: 'change' }
+          { required: true, message: '请选择业务类型', trigger: 'change' }
         ],
         secLevels:[
           { required: true, message: '请选择密级', trigger: 'change' }
