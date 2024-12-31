@@ -51,7 +51,7 @@ export default {
         legend: {
           orient: 'vertical',
           left: '5%',
-          top: 'center', 
+          top: 'center',
           itemGap: 20,
           itemWidth: 15,
           itemHeight: 15,
@@ -76,7 +76,8 @@ export default {
           //   },
           // },
         },
-        color: ["#3c90ff","#fff225", "#00aaff","#33ffbb","#ffec8c","#ff9c3c","#657aff"],
+        //大屏饼图颜色配置
+        color: ["#0051ff","#fff011", "#00aaff","#33ffbb","#ffef9c","#ff9c3c","#657aff","#b8ff78","#d065e6"],
         series: [
           {
             name: '',

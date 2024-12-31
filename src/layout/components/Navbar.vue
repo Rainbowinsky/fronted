@@ -285,10 +285,13 @@ export default {
   width: 320px;
   display: flex;
   flex-direction: column;
-  padding: 7px 7px 0 7px;
+  padding: 15px 15px 0 15px;
+  color: #555;
   .message-title{
     font-size: 16px;
     font-weight: 700;
+    margin-bottom: 15px;
+    text-align: center;
   }
   .message-list{
     width: 100%;
@@ -319,7 +322,7 @@ export default {
     list-style-type: none;
   }
   .message-footer{
-    padding-top: 5px;
+    padding-top: 8px;
     border-top: 1px solid #eee;
     text-align: center;
     cursor: pointer;

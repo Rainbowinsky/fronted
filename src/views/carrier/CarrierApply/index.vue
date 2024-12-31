@@ -22,13 +22,13 @@
           clearable
         />
       </el-form-item>
-      
+
       <el-form-item label="载体类型" prop="type">
         <el-select
         placeholder="请选择载体类型"
         v-model="queryParams.type"
         clearable>
-          <el-option 
+          <el-option
           v-for="item in carrierOptions"
           :key="item.dictValue"
           :label="item.dictLabel"
@@ -42,7 +42,7 @@
         v-model="queryParams.securityLevel"
         :disabled="disabled"
         clearable>
-          <el-option 
+          <el-option
           v-for="item in secrecyLevel"
           :key="item.dictValue"
           :label="item.dictLabel"
@@ -187,9 +187,9 @@
         <el-form-item label="载体名称" prop="name">
           <el-input v-model="form.name" :disabled="disabled" placeholder="请输入载体名称" />
         </el-form-item>
-        <el-form-item label="rfid编码" prop="rfid">
-          <el-input v-model="form.rfid" :disabled="disabled" placeholder="请输入rfid编码" />
-        </el-form-item>
+<!--        <el-form-item label="rfid编码" prop="rfid">-->
+<!--          <el-input v-model="form.rfid" :disabled="disabled" placeholder="请输入rfid编码" />-->
+<!--        </el-form-item>-->
         <el-form-item label="载体编号" prop="number">
           <el-input v-model="form.number" :disabled="disabled" placeholder="请输入载体编号" />
         </el-form-item>
@@ -200,7 +200,7 @@
           @change="selectChange"
           :disabled="disabled"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in secrecyLevel"
             :key="item.dictValue"
             :label="item.dictLabel"
@@ -216,7 +216,7 @@
           @change="selectUserChange"
           :disabled="disabled"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in seletUser"
             :key="item.userId"
             :label="item.copyUserName"
@@ -244,7 +244,7 @@
           @change="selectTypeChange"
           :disabled="disabled"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in carrierOptions"
             :key="item.dictValue"
             :label="item.dictLabel"
@@ -260,7 +260,7 @@
           @change="holderNameChange"
           :disabled="disabled"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in seletUser"
             :key="item.userId"
             :label="item.copyUserName"
@@ -284,7 +284,7 @@
           :disabled="disabled"
           @change="departChange"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in departOptions"
             :key="item.deptId"
             :label="item.deptName"
@@ -299,7 +299,7 @@
           :disabled="disabled"
           @change="companyChange"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in companyOptions"
             :key="item.deptId"
             :label="item.deptName"
@@ -410,7 +410,7 @@
                 <el-button icon="el-icon-refresh" size="mini" @click="deptReset('curr')">重置</el-button>
               </el-form-item>
             </el-form>
-            <el-table v-loading="loading" row-key="userId" height="280" ref="userTable" :data="userList" 
+            <el-table v-loading="loading" row-key="userId" height="280" ref="userTable" :data="userList"
             @selection-change="selectionUserChange">
               <el-table-column :reserve-selection="true" type="selection" :selectable="checkSelectable" width="50" align="center" />
               <el-table-column label="用户编号" align="center" key="userId" prop="userId" v-if="columns[0].visible" />
@@ -486,29 +486,27 @@ export default {
   data() {
     let validareCode = (rule, value, callback) => {
       let regex = /^[^\u4e00-\u9fa5]+$/;
-      console.log(value,'valuevalue');
-      console.log(regex.test(value),'22222');
-      if(!value) callback(new Error("请输入载体编码"));
+      if(!value) callback(new Error("请输入载体编号"));
       if (!regex.test(value)) {
-        callback(new Error("载体编码不能为中文"));
+        callback(new Error("载体编号不能含中文"));
       } else {
         callback();
       }
     };
-    let validarerfid = (rule, value, callback) => {
-      let regex = /^[^\u4e00-\u9fa5]+$/;
-      if(!value) callback(new Error("请输入rfid编码"));
-      if (!regex.test(value)) {
-        callback(new Error("请输入正确的rfid编码"));
-      } else {
-        callback();
-      }
-    };
+    // let validarerfid = (rule, value, callback) => {
+    //   let regex = /^[^\u4e00-\u9fa5]+$/;
+    //   if(!value) callback(new Error("请输入rfid编码"));
+    //   if (!regex.test(value)) {
+    //     callback(new Error("请输入正确的rfid编码"));
+    //   } else {
+    //     callback();
+    //   }
+    // };
     let validateUniqueCode = (rule, value, callback) => {
       let regex = /^[^\u4e00-\u9fa5]+$/;
-      if(!value) callback(new Error("请输入唯一码"));
+      // if(!value) callback(new Error("请输入唯一码"));
       if (!regex.test(value)) {
-        callback(new Error("请输入正确的唯一码"));
+        callback(new Error("唯一码不能含中文"));
       } else {
         callback();
       }
@@ -517,7 +515,7 @@ export default {
       let regex = /^[^\u4e00-\u9fa5]+$/;
       if(!value) callback(new Error("请输入设备序列号"));
       if (!regex.test(value)) {
-        callback(new Error("请输入正确的设备序列号"));
+        callback(new Error("设备序列号不能含中文"));
       } else {
         callback();
       }
@@ -548,9 +546,8 @@ export default {
         pageSize: 10,
         name: null,
         number: null,
-        rfid: null,
+        // rfid: null,
         type:null,
-        type: null,
         securityLevel:null,
         date:[],
       },
@@ -637,33 +634,33 @@ export default {
         type: [
           { required: true, message: "载体类型不能为空", trigger: "change" }
         ],
-        rfid: [
-          { required: true, validator:validarerfid, trigger: "blur" }
-        ],
+        // rfid: [
+        //   { required: true, validator:validarerfid, trigger: "blur" }
+        // ],
         responsiblePersonId:[
           { required: true, message: "责任人不能为空", trigger: "change" }
         ],
         cabinetGroupIdList:[
           { required: true, message: "存放柜子不能为空", trigger: "change" }
         ],
-        secrecyPeriod: [
-          { required: true, message: "密保不能为空", trigger: "blur" }
-        ],
-        produceEndTime: [
-          { required: true, message: " 使用寿命截至时间", trigger: "change" }
-        ],
-        produceTime:[
-          { required: true, message: "载体产生时间", trigger: "change" }
-        ],
-        secrecyEndTime:[
-          { required: true, message: "保密期限截止日期", trigger: "change" }
-        ],
+        // secrecyPeriod: [
+        //   { required: true, message: "密保期限不能为空", trigger: "blur" }
+        // ],
+        // produceEndTime: [
+        //   { required: true, message: " 使用寿命截至时间", trigger: "change" }
+        // ],
+        // produceTime:[
+        //   { required: true, message: "载体产生时间", trigger: "change" }
+        // ],
+        // secrecyEndTime:[
+        //   { required: true, message: "保密期限截止日期", trigger: "change" }
+        // ],
         securityLevel:[
           { required: true, message: "密级不能为空", trigger: "change" }
         ],
-        usefulLife:[
-          { required: true, message: "使用寿命不能为空", trigger: "blur" }
-        ],
+        // usefulLife:[
+        //   { required: true, message: "使用寿命不能为空", trigger: "blur" }
+        // ],
         holderNameId:[
           { required: true, message: "当前持有者不能为空", trigger: "chang" }
         ],
@@ -673,9 +670,9 @@ export default {
         departmentId:[
           { required: true, message: "部门不能为空", trigger: "chang" }
         ],
-        documentNumber:[
-          { required: true, message: "文号不能为空", trigger: "blur" }
-        ],
+        // documentNumber:[
+        //   { required: true, message: "文号不能为空", trigger: "blur" }
+        // ],
         uniqueCode:[
           { required: true, validator:validateUniqueCode, trigger: "blur" }
         ],
@@ -716,7 +713,7 @@ export default {
     disabledStartDate() {
       let that = this
       return {
-        disabledDate(time) { 
+        disabledDate(time) {
           // 年份
           if (that.form.produceEndTime) {
             return time.getTime() > new Date(that.form.produceEndTime).getTime() - 86400000;
@@ -729,7 +726,7 @@ export default {
     disabledEndDate() {
       let that = this
       return {
-        disabledDate(time) { 
+        disabledDate(time) {
           // 年份
           if (that.form.produceTime) {
             return time.getTime() < new Date(that.form.produceTime).getTime();
@@ -850,7 +847,7 @@ export default {
     /** 新增按钮操作 */
     async handleAdd() {
       this.disabled = false;
-      
+
       this.getlistUser()
       this.cabinetList = await this.getSelectCarrCabinet()
       this.getlistDept()
@@ -970,7 +967,7 @@ export default {
     },
     companyChange(value) {
       let form = this.companyOptions.find(item => item.deptId == value)
-      if (form) { 
+      if (form) {
         this.form.companyName = form.deptName
         console.log(this.form,'this.form')
       }
@@ -1022,7 +1019,7 @@ export default {
           if (this.form.id != null) {
             let params = {
               ...this.form,
-              ...cabinetInfo,   
+              ...cabinetInfo,
               delScopeList: [],
               addScopeList: [],
             }
@@ -1044,10 +1041,10 @@ export default {
             //     let row = this.scopeUserList.find(e => e.userId == item.userId)
             //     if (!row) {
             //       params.delScopeList.push({id:item.id})
-            //     } 
+            //     }
             //   })
             // } else {
-              
+
             // }
             delete params.cabinetGroupIdList
             delete params.scopeList
@@ -1077,7 +1074,7 @@ export default {
                 this.getList();
                 //this.$router.push({ path: '/approves/checkinApprove' })
               }
-              
+
             });
           }
         }
