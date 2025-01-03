@@ -25,7 +25,7 @@
         <div class="card-content-item">
           <el-card :body-style="{padding:'0 5px',height:'100%'}">
             <div class="card-content-item-box">
-              <div class="item-title">
+              <div class="item-title item-title-style">
                 <div>我的审批</div>
                 <el-button type="text" v-if="examinePages.total > 5" @click="handleClickMore(1)">更多</el-button>
               </div>
@@ -59,7 +59,7 @@
         <div class="card-content-item">
           <el-card :body-style="{padding:'0 5px',height:'100%'}">
             <div class="card-content-item-box">
-              <div class="item-title">
+              <div class="item-title item-title-style">
                 <div>我的申请</div>
                 <el-button type="text" v-if="carrierPages.total > 5" @click="handleClickMore(2)">更多</el-button>
               </div>
@@ -113,7 +113,7 @@
         <div class="card-content-item">
           <el-card :body-style="{padding:'0 5px',height:'100%'}">
             <div class="card-content-item-box">
-              <div class="item-title">
+              <div class="item-title item-title-style">
                 <div>我的超期告警</div>
                 <el-button type="text" v-if="myAlarmPages.total > 5" @click="handleClickMore(3)">更多</el-button>
               </div>
@@ -121,10 +121,11 @@
                 <el-table-column type="index" label="序号" width="50"></el-table-column>
                 <el-table-column
                 v-for="item in carrierColumn"
-                :key="item.prop"
                 :show-overflow-tooltip="true"
+                :key="item.prop"
                 :prop="item.prop"
                 :label="item.label"
+                :width="item.width"
                 >
                   <template slot-scope="{row}">
                     <div :style="{'color': item.prop == 'status'? 'red' : ''}">
@@ -132,7 +133,7 @@
                     </div>
                   </template>
                 </el-table-column>
-                <el-table-column label="责任人" prop="responsiblePerson"></el-table-column>
+                <el-table-column label="责任人" width="65px" prop="responsiblePerson"></el-table-column>
                 <template v-slot:empty>
                   <img src="../assets/images/empty.png" style="width: 120px;height: 120px;margin-top: 20px;" alt="">
                 </template>
@@ -143,7 +144,7 @@
         <div class="card-content-item">
           <el-card :body-style="{padding:'0 5px',height:'100%'}">
             <div class="card-content-item-box">
-              <div class="item-title">
+              <div class="item-title item-title-style">
                 <div>他人借用催还</div>
                 <el-button type="text" v-if="othersAlarmPages.total > 5" @click="handleClickMore(4)">更多</el-button>
               </div>
@@ -163,10 +164,10 @@
                     </div>
                   </template>
                 </el-table-column>
-                <el-table-column label="借用人" prop="applicantNickName"></el-table-column>
-                <el-table-column label="操作">
+                <el-table-column label="借用人" width="65px" prop="applicantNickName"></el-table-column>
+                <el-table-column label="操作" width="50px">
                   <template slot-scope="{row}">
-                    <el-button type="text" size="small" style="padding: 0;" @click="handledNotice(row)">{{ row.status == '已逾期' ? '催还' : '提醒' }}</el-button>
+                    <el-button type="text" style="padding: 0;" @click="handledNotice(row)">{{ row.status == '已逾期' ? '催还' : '提醒' }}</el-button>
                   </template>
                 </el-table-column>
                 <template v-slot:empty>
@@ -202,19 +203,18 @@
       <div class="card-content">
         <div class="card-content-item">
           <el-card :body-style="{ padding: '0 5px',height: 'calc(100% - 84px)'}">
-            <div slot="header">设备统计</div>
+            <div class="item-title-style" slot="header">设备统计</div>
             <barChart class="echarts-box" v-if="barData.length" :echartData="barData"/>
           </el-card>
         </div>
         <div class="card-content-item">
           <el-card :body-style="{ padding: '0 5px',height: 'calc(100% - 104px)'}">
-            <div slot="header">载体统计</div>
-            <div class="radio-box" style="padding: 0 10px;">
-              <span style="font-size:14px">统计纬度：</span>
-              <div>
-                <el-radio v-model="radioType" label="carrier_type" @input="switchType">类型</el-radio>
-                <el-radio v-model="radioType" label="secrecy_level" @input="switchType">密级</el-radio>
-              </div>
+            <div class="item-title-style" slot="header">载体统计</div>
+            <div class="radio-box" style="padding: 30px 10px;">
+              <el-radio-group v-model="radioType" @input="switchType" size="small">
+                <el-radio-button label="carrier_type" >类型</el-radio-button>
+                <el-radio-button label="secrecy_level" >密级</el-radio-button>
+              </el-radio-group>
             </div>
             <peiEcharts class="echarts-box" v-if="peiData.length" :echartData="peiData"/>
           </el-card>
@@ -312,10 +312,10 @@ export default {
         {label: "更新时间", prop: "updateTime"},
       ],
       carrierColumn:[
-        {label: "载体名称", prop: "name",width: 90},
-        {label: "载体编码", prop: "number",width: 140},
-        {label: "状态", prop: "status",width: 90},
-        {label: "更新时间", prop: "updateTime"},
+        {label: "载体名称", prop: "name"},
+        {label: "载体编码", prop: "number"},
+        {label: "状态", prop: "status",width: 60},
+        {label: "更新时间", prop: "updateTime",width: 150},
       ],
       peiData:[],
       barData:[]
@@ -355,7 +355,7 @@ export default {
     // 我的审批数
     async getExamineCount() {
       let res = await getExamineCount()
-      if (res.code == 200) {
+      if (res.code === 200) {
         this.approveCount = res.data || 0
       }
     },
@@ -369,7 +369,7 @@ export default {
         pageNum:type? pagesNum : pageNum
       }
       let res = await getExamineList(params)
-      if (res.code == 200) {
+      if (res.code === 200) {
         if (type) {
           this.dialogList = res.rows || []
           this.pages.total = res.total
@@ -382,13 +382,13 @@ export default {
     // 设备告警数
     async getDeviceAlarmCount() {
       let res = await getDeviceAlarmCount()
-      if (res.code == 200) {
+      if (res.code === 200) {
         this.aeviceAlarmCount = res.data || 0
       }
     },
     async getOtherOverdueAlarmCount() {
       let res = await getOtherOverdueAlarmCount()
-      if (res.code == 200) {
+      if (res.code === 200) {
         this.overdueAlarmCount = res.data || 0
       }
     },
@@ -401,7 +401,7 @@ export default {
         pageNum:type? pagesNum : pageNum
       }
       let res = await getOtherOverdueAlarmList(params)
-      if (res.code == 200) {
+      if (res.code === 200) {
         if (type) {
           this.dialogList = res.rows || []
           this.pages.total = res.total
@@ -413,7 +413,7 @@ export default {
     },
     async getOverdueAlarmCount() {
       let res = await getOverdueAlarmCount()
-      if (res.code == 200) {
+      if (res.code === 200) {
         this.myAlarmCount = res.data || 0
       }
     },
@@ -425,7 +425,7 @@ export default {
         pageNum:type? pagesNum : pageNum
       }
       let res = await getoverdueAlarmList(params)
-      if (res.code == 200) {
+      if (res.code === 200) {
         if (type) {
           this.dialogList = res.rows || []
           this.pages.total = res.total
@@ -438,7 +438,7 @@ export default {
     // 载体告警数
     async getCarrierAlarmCount(){
       let res = await getCarrierAlarmCount()
-      if (res.code == 200) {
+      if (res.code === 200) {
         this.carrierAlarmCount = res.data || 0
       }
     },
@@ -451,7 +451,7 @@ export default {
         pageNum:type? pagesNum : pageNum
       }
       let res = await getApplicationList(params)
-      if (res.code == 200) {
+      if (res.code === 200) {
         if (type) {
           this.dialogList = res.rows || []
           this.pages.total = res.total
@@ -464,7 +464,7 @@ export default {
     // 我的申请数
     async getApplicationCount(){
       let res = await getApplicationCount()
-      if (res.code == 200) {
+      if (res.code === 200) {
         this.applicationCount = res.data || 0
       }
     },
@@ -493,7 +493,7 @@ export default {
       }
       this.dialogVisible = true
     },
-    switchType(type) {
+    switchType() {
       this.getCarrierChart()
     },
     // 饼图
@@ -501,7 +501,7 @@ export default {
       // secrecy_level
       this.peiData = []
       let res = await getCarrierChart({type:this.radioType})
-      if (res.code == 200) {
+      if (res.code === 200) {
         for (let key in res.data) {
           this.peiData.push({
             name: key,
@@ -513,8 +513,8 @@ export default {
     // 柱状图
     async getDeviceAlarmChart() {
       this.barData = []
-      let res = await getDeviceAlarmChart() 
-      if (res.code == 200) {
+      let res = await getDeviceAlarmChart()
+      if (res.code === 200) {
         res.data.forEach(item => {
           this.barData.push({
             name: item.name,
@@ -542,7 +542,7 @@ export default {
         noticeBy:row.applicantName,
       }
       let res = await postNotice(params)
-      if (res.code == 200) {
+      if (res.code === 200) {
         this.$message.success(`${row.status == '已逾期' ? '已催还' : '已提醒'}`)
         this.getOtherOverdueAlarmList(type)
       }
@@ -614,6 +614,7 @@ export default {
         border-radius: 10px;
         font-size: 18px;
         font-weight: 700;
+        color: #304055;
         background-color: #add2ff;
         .left_tit{
           display: flex;
@@ -680,7 +681,12 @@ export default {
   align-items: center;
 }
 .el-card {
+  color: #4a5562;
   height: 100%;
+}
+.item-title-style {
+  color: #444;
+  font-weight: bold;
 }
 </style>
 

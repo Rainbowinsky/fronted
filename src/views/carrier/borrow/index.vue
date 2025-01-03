@@ -92,7 +92,7 @@
       <el-table-column label="申请用途" align="center" prop="purpose" />
       <el-table-column label="申请类型" align="center" prop="level" >
         <template slot-scope="{row}">
-          <div>{{ row.level == '0'? '内部借阅' : '外部借阅' }}</div>
+          <div>{{ row.level == '0'? '内部借阅' : '外出借阅' }}</div>
         </template>
       </el-table-column>
       <!-- <el-table-column label="申请人" align="center" prop="applicant" /> -->
@@ -156,11 +156,11 @@
     <el-dialog :title="title" :visible.sync="open" width="65%" :before-close="cancel" append-to-body>
       <el-row :gutter="10">
         <el-form id="printForm" ref="form" class="class_form" :model="form" :rules="rules" label-width="110px" :inline="true">
-          <el-form-item label="申请单号" prop="borrowNumber">
-            <el-input v-model="form.borrowNumber" :disabled="disabled" placeholder="请输入申请单号" />
-          </el-form-item>
+<!--          <el-form-item label="申请单号" prop="borrowNumber">-->
+<!--            <el-input v-model="form.borrowNumber" :disabled="disabled" placeholder="请输入申请单号" />-->
+<!--          </el-form-item>-->
           <el-form-item label="申请标题" prop="borrowTitle">
-            <el-input v-model="form.borrowTitle" :disabled="disabled" placeholder="请输入任务标题" />
+            <el-input v-model="form.borrowTitle" :disabled="disabled" placeholder="请输入借阅申请标题" />
           </el-form-item>
           <el-form-item label="用途" prop="purpose">
             <el-input v-model="form.purpose" :disabled="disabled" placeholder="请输申请用途" />
@@ -293,7 +293,7 @@ export default {
       },
       // 表单参数
       form: {
-        borrowNumber:'',
+        // borrowNumber:'',
         borrowTitle:'',
         // applicant:'',
         allowInout: 0,
@@ -308,9 +308,9 @@ export default {
       borrowDetails:[],
       // 表单校验
       rules: {
-        borrowNumber: [
-          { required: true, message: "申请单号不能为空", trigger: "blur" }
-        ],
+        // borrowNumber: [
+        //   { required: true, message: "申请单号不能为空", trigger: "blur" }
+        // ],
         borrowTitle: [
           { required: true, message: "标题不能为空", trigger: "blur" }
         ],

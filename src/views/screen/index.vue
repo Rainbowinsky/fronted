@@ -138,7 +138,7 @@
       </div>
     </div>
   </div>
-  
+
 </template>
 <script>
 import { getStatisticsAlarm, getStatisticsBorrow, getStatisticsCarrier, getStatisticsCarrierType, getStatisticsDeviceType, getStatisticsDeviceTypeDateil, getStatisticsInOut } from "@/api/screen/index"
@@ -201,7 +201,7 @@ export default {
     }
   },
   methods: {
-    
+
     bgColors() {
       if(this.alarmData.carrierNum < 1) return
       let styles = {
@@ -411,35 +411,39 @@ $textCol:linear-gradient(to bottom,#e0f0fe, #80ceff);
       left: 0;
       width: 100%;
       height: 100%;
-      // no-repeat 50% 62%/90% 
+      // no-repeat 50% 62%/90%
       // background: url("~@/assets/images/content_bg.png") 0 0/100% 100%;
       background: url("~@/assets/images/content_bg.png") no-repeat 60%/95%;
+      .exhibit-top:hover {
+        transform: scale(1.2); /* 鼠标悬停时放大到1.5倍 */
+      }
       .exhibit-top{
+          transition: transform 0.3s ease; /* 1秒的过渡时间，平滑的过渡效果 */
           position: relative;
           width: 100%;
           height: 100%;
           .bom{
             width: 21.25rem;
-            height: 9.375rem; 
+            height: 9.375rem;
           }
           .bom1{
-            position: absolute;
+            //position: absolute;
             position: relative;
             bottom: 8%;
             left: -90%;
             background: url("~@/assets/images/se_bt.png") 0 0/100% 100%;
           }
           .bom2{
-            position: absolute;
+            //position: absolute;
             position: relative;
             bottom: -12%;
             left: -190%;
             background: url("~@/assets/images/se_bt.png") 0 0/100% 100%;
           }
           .bom3{
-            position: absolute;
+            //position: absolute;
             position: relative;
-            bottom: 16%;
+            bottom: 18%;
             left: -18%;
             background: url("~@/assets/images/se_bt.png") 0 0/100% 100%;
           }
@@ -487,8 +491,7 @@ $textCol:linear-gradient(to bottom,#e0f0fe, #80ceff);
         /* 应用动画到目标元素 */
         // animation: bounce 2s infinite;
         // background: url("~@/assets/images/sxt.png") 0 0/100% 100%;
-        
-        
+
       }
       .exhibit-bom{
         position: absolute;
@@ -532,7 +535,7 @@ $textCol:linear-gradient(to bottom,#e0f0fe, #80ceff);
       height: 44%;
     }
   }
-  
+
 /* 定义下跳动画 */
 @keyframes bounce {
   0%, 100% {

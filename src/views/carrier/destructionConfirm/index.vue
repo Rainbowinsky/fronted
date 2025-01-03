@@ -276,7 +276,7 @@ export default {
     /** 查询载体出入申请列表 */
     getList() {
       this.loading = true;
-      listDestruction({...this.queryParams,stateName:'4'}).then(response => {
+      listDestruction({...this.queryParams,state:'2'}).then(response => {
         this.inoutList = response.rows;
         this.total = response.total;
         this.loading = false;
