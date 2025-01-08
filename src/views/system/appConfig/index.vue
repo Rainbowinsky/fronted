@@ -1,21 +1,36 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="系统id" prop="appid">
+      <el-form-item label="应用id" prop="appid">
         <el-input
           v-model="queryParams.appid"
-          placeholder="请输入系统id"
+          placeholder="请输入应用id"
           clearable
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="系统名称" prop="appName">
+      <el-form-item label="应用名称" prop="appName">
         <el-input
           v-model="queryParams.appName"
-          placeholder="请输入系统名称"
+          placeholder="请输入应用名称"
           clearable
           @keyup.enter.native="handleQuery"
         />
+      </el-form-item>
+      <el-form-item label="启用状态" prop="status">
+        <el-select
+          v-model="queryParams.status"
+          placeholder="启用状态"
+          clearable
+          style="width: 240px"
+        >
+          <el-option
+            v-for="dict in stateOption"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -71,11 +86,23 @@
 
     <el-table v-loading="loading" :data="appConfigList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键uuid" align="center" prop="id" />
-      <el-table-column label="系统id" align="center" prop="appid" />
-      <el-table-column label="系统名称" align="center" prop="appName" />
-      <el-table-column label="对此加密秘钥" align="center" prop="aesKey" />
-      <el-table-column label="预留字段" align="center" prop="reserve" />
+      <el-table-column label="主键id" align="center" prop="id" />
+      <el-table-column label="应用id" align="center" prop="appid" />
+      <el-table-column label="应用名称" align="center" prop="appName" />
+      <el-table-column label="启用状态" align="center" prop="status">
+        <template slot-scope="{row}">
+          <el-switch
+            v-model="row.status"
+            @change="handleStatusChange(row)"
+            active-color="#13ce66"
+            active-value="1"
+            inactive-value="0"
+          >
+          </el-switch>
+        </template>
+      </el-table-column>
+      <el-table-column label="应用密钥" align="center" prop="aesKey" />
+      <el-table-column label="应用描述" align="center" prop="reserve" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -95,7 +122,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -104,20 +131,20 @@
       @pagination="getList"
     />
 
-    <!-- 添加或修改对接系统信息对话框 -->
+    <!-- 添加或修改应用配置对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="系统id" prop="appid">
-          <el-input v-model="form.appid" placeholder="请输入系统id" />
+<!--        <el-form-item label="应用id" prop="appid">-->
+<!--          <el-input v-model="form.appid" placeholder="请输入应用id" />-->
+<!--        </el-form-item>-->
+        <el-form-item label="应用名称" prop="appName">
+          <el-input v-model="form.appName" placeholder="请输入应用名称" />
         </el-form-item>
-        <el-form-item label="系统名称" prop="appName">
-          <el-input v-model="form.appName" placeholder="请输入系统名称" />
-        </el-form-item>
-        <el-form-item label="对此加密秘钥" prop="aesKey">
-          <el-input v-model="form.aesKey" type="textarea" placeholder="请输入内容" />
-        </el-form-item>
-        <el-form-item label="预留字段" prop="reserve">
-          <el-input v-model="form.reserve" type="textarea" placeholder="请输入内容" />
+<!--        <el-form-item label="应用密钥" prop="aesKey">-->
+<!--          <el-input v-model="form.aesKey" type="textarea" placeholder="请输入内容" />-->
+<!--        </el-form-item>-->
+        <el-form-item label="应用描述" prop="reserve">
+          <el-input v-model="form.reserve" type="textarea" placeholder="请输入应用描述内容" />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -147,7 +174,7 @@ export default {
       showSearch: true,
       // 总条数
       total: 0,
-      // 对接系统信息表格数据
+      // 应用配置表格数据
       appConfigList: [],
       // 弹出层标题
       title: "",
@@ -159,6 +186,7 @@ export default {
         pageSize: 10,
         appid: null,
         appName: null,
+        status: null, // 状态 0-禁用 1-启用
         aesKey: null,
         reserve: null,
       },
@@ -169,14 +197,18 @@ export default {
         createTime: [
           { required: true, message: "创建时间不能为空", trigger: "blur" }
         ],
-      }
+      },
+      stateOption:[
+        {label:'启用',value:'1'},
+        {label:'禁用',value:'0'},
+      ]
     };
   },
   created() {
     this.getList();
   },
   methods: {
-    /** 查询对接系统信息列表 */
+    /** 查询应用配置列表 */
     getList() {
       this.loading = true;
       listAppConfig(this.queryParams).then(response => {
@@ -225,7 +257,7 @@ export default {
     handleAdd() {
       this.reset();
       this.open = true;
-      this.title = "添加对接系统信息";
+      this.title = "添加应用配置";
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -234,7 +266,18 @@ export default {
       getAppConfig(id).then(response => {
         this.form = response.data;
         this.open = true;
-        this.title = "修改对接系统信息";
+        this.title = "修改应用配置";
+      });
+    },
+    /** 停用启用操作 */
+    handleStatusChange(row) {
+      let text = row.status === "0" ? "启用" : "停用";
+      this.$modal.confirm('确认要"' + text + '""' + row.roleName + '"应用配置吗？').then(function() {
+        return changeRoleStatus(row.id, row.status);
+      }).then(() => {
+        this.$modal.msgSuccess(text + "成功");
+      }).catch(function() {
+        row.status = row.status === "0" ? "1" : "0";
       });
     },
     /** 提交按钮 */
@@ -260,7 +303,7 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除对接系统信息编号为"' + ids + '"的数据项？').then(function() {
+      this.$modal.confirm('是否确认删除应用配置编号为"' + ids + '"的数据项？').then(function() {
         return delAppConfig(ids);
       }).then(() => {
         this.getList();

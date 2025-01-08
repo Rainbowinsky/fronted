@@ -406,7 +406,7 @@ export default {
       helpList: [
         {
           btnTitle: "搜索",
-          title: "在输入搜索条件后车查询用户",
+          title: "在输入搜索条件后回车查询用户",
           imgUrl: require("@/assets/images/help/user/sousuo.png"),
         },
         {

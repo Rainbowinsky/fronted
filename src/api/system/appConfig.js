@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-// 查询对接系统信息列表
+// 查询应用配置列表
 export function listAppConfig(query) {
   return request({
     url: '/system/appConfig/list',
@@ -9,7 +9,7 @@ export function listAppConfig(query) {
   })
 }
 
-// 查询对接系统信息详细
+// 查询应用配置详细
 export function getAppConfig(id) {
   return request({
     url: '/system/appConfig/' + id,
@@ -17,7 +17,7 @@ export function getAppConfig(id) {
   })
 }
 
-// 新增对接系统信息
+// 新增应用配置
 export function addAppConfig(data) {
   return request({
     url: '/system/appConfig',
@@ -26,7 +26,7 @@ export function addAppConfig(data) {
   })
 }
 
-// 修改对接系统信息
+// 修改应用配置
 export function updateAppConfig(data) {
   return request({
     url: '/system/appConfig',
@@ -35,7 +35,7 @@ export function updateAppConfig(data) {
   })
 }
 
-// 删除对接系统信息
+// 删除应用配置
 export function delAppConfig(id) {
   return request({
     url: '/system/appConfig/' + id,

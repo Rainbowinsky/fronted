@@ -8,7 +8,7 @@
           clearable
         />
       </el-form-item>
-      
+
       <el-form-item label="ip地址" prop="ip">
         <el-input
           v-model="queryParams.ip"
@@ -46,7 +46,7 @@
           placeholder="请选择负责人"
           v-model="queryParams.staffId"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in seletUser"
             :key="item.userId"
             :label="`${item.nickName} (${item.userName})`"
@@ -140,7 +140,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -235,7 +235,7 @@
           @change="selectUserChange"
           :disabled="disabled"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in seletUser"
             :key="item.userId"
             :label="`${item.nickName} (${item.userName})`"
@@ -252,7 +252,11 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
-    <el-dialog title="" :visible.sync="videoShow" width="50%" :before-close="dialogBeforeClose">
+    <el-dialog style="text-align: center;" title="监控直播" :visible.sync="videoShow" width="50%" :before-close="dialogBeforeClose">
+      <div style="display: flex; justify-content: space-between; padding-bottom: 10px;">
+        <div>摄像头名称：{{videoName}}</div>
+        <div>区域：{{videoArea}}</div>
+      </div>
       <div class="video-container">
         <video id="video" controls autoplay muted></video>
       </div>
@@ -290,12 +294,14 @@ export default {
       // 是否显示弹出层
       open: false,
       videoShow: false,
+      videoName: '',
+      videoArea: '',
       webRtcServer:null,
       disabled: false,
       dialogEdit:false,
       carrCameraStatus: [],
       carrCameraType: [],
-      carrCameraConnectType: [], 
+      carrCameraConnectType: [],
       seletUser:[],
       column: [
         { label: '名称', prop: 'name' },
@@ -399,9 +405,9 @@ export default {
   async created() {
     await this.getlistLocation()
     // 监控摄像头类型
-    this.carrCameraType = await this.getlistData('carr_camera_type') 
+    this.carrCameraType = await this.getlistData('carr_camera_type')
     // 监控摄像头连接方式
-    this.carrCameraConnectType = await this.getlistData('carr_camera_connect_type') 
+    this.carrCameraConnectType = await this.getlistData('carr_camera_connect_type')
     // 监控摄像头状态
     // this.carrCameraStatus = await this.getlistData('carr_camera_status')
     this.connectStatus = await this.getlistData('connect_status')
@@ -488,9 +494,11 @@ export default {
       let req = await listUser()
       this.seletUser = req.rows
     },
-    /** 修改按钮操作 */
+    /** 播放按钮操作 */
     async handlePlay(row) {
       this.videoShow = true
+      this.videoName = row.name;
+      this.videoArea = row.locationName;
       let req = await getWebrtcConfig()
       this.$nextTick(() => {
         this.webRtcServer = new WebRtcStreamer('video', `http://${req.msg}`);

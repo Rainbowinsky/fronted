@@ -35,7 +35,7 @@ export default class Scoket {
     let encryption = md5(userInfo.userId + this.md5Key)
     if (process.env.NODE_ENV == "development") {
       //开发环境
-      this.webScoketUrl = `ws://10.168.2.171:8182/websocket/${encryption}`
+      this.webScoketUrl = `ws://127.0.0.1:8182/websocket/${encryption}`
     } else {
       this.webScoketUrl = `ws://${host}/websocket/"${encryption}`
     }
@@ -113,7 +113,7 @@ export default class Scoket {
     }
   }
   /**
-   * 客户端与服务器端通信 
+   * 客户端与服务器端通信
    */
   onWsOpen() {
     // 添加状态判断，当为OPEN时，发送消息
@@ -192,13 +192,13 @@ class EventCenter {
   }
 
   once(eventName, cb) {
-    
+
   }
 
   off(eventName) {
     const { eventStack } = this
     const eventValue = eventStack[eventName]
-    
+
     if (!eventValue) return
     delete eventStack[eventName]
   }
