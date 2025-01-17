@@ -101,9 +101,9 @@ export function postExamineWithdraw(data) {
   })
 }
 
-export function carrierBindEpc(id, epc) {
+export function carrierBindEpc(id, epc,tid) {
   return request({
-    url: '/carrier/CarrierInfo/bindEPC/' + id + "?epc=" + epc,
+    url: '/carrier/CarrierInfo/bindEPC/' + id + "?epc=" + epc+"?tid="+tid,
     method: 'put'
   })
 }

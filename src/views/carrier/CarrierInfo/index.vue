@@ -41,7 +41,7 @@
         v-model="queryParams.securityLevel"
         :disabled="disabled"
         clearable>
-          <el-option 
+          <el-option
           v-for="item in secrecyLevel"
           :key="item.dictValue"
           :label="item.dictLabel"
@@ -729,7 +729,7 @@ export default {
       },
     };
   },
-  
+
   watch: {
     // 根据名称筛选部门树
     deptName(val) {
@@ -859,7 +859,7 @@ export default {
     async handleAdd() {
       this.disabled = false;
       this.reset();
-      
+
       this.getlistUser()
       this.cabinetList = await this.getSelectCarrCabinet()
       this.getlistDept()
@@ -1152,7 +1152,7 @@ export default {
           cancelButtonText: '取消',
           type: 'warning'
         }).then(() => {
-          carrierBindEpc(id, epid).then(res => {
+          carrierBindEpc(id, epid,tid).then(res => {
             if (res.code === 200) {
               that.$message({
                 message: '绑定成功',
