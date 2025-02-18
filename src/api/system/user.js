@@ -144,6 +144,15 @@ export function getPersonalList(params) {
   })
 }
 
+
+// 获取个人通知公告列表
+export function getPersonalNotices(params) {
+  return request({
+    url: '/system/notice/personalNotices',
+    method: 'get',
+    params,
+  })
+}
 // 修改通知公告
 export function putNotice(data) {
   return request({

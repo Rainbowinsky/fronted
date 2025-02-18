@@ -324,6 +324,32 @@
           </el-col>
         </el-row>
         <el-row>
+          <el-col :span="12">
+            <el-form-item label="涉密人员">
+              <el-select v-model="form.classified" placeholder="请选择是否涉密人员" @change="classifiedChange">
+                <el-option
+                  v-for="dict in dict.type.sys_is_classified"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="涉密等级">
+              <el-select v-model="form.classifiedLevel" placeholder="请选择涉密等级">
+                <el-option
+                  v-for="dict in dict.type.sys_classified_level"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
           <el-col :span="24">
             <el-form-item label="备注">
               <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"></el-input>
@@ -396,7 +422,7 @@ import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 
 export default {
   name: "User",
-  dicts: ['sys_normal_disable', 'sys_user_sex'],
+  dicts: ['sys_normal_disable', 'sys_user_sex','sys_is_classified','sys_classified_level'],
   components: { Treeselect },
   data() {
     return {
@@ -872,6 +898,11 @@ export default {
     // 提交上传文件
     submitFileForm() {
       this.$refs.upload.submit();
+    },
+    classifiedChange(value) {
+      if (value == '0') {
+        this.form.classifiedLevel = '';
+      }
     }
   }
 };
