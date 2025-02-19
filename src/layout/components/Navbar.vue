@@ -199,7 +199,7 @@ export default {
           row.status = 1;
           let res = await putNotice(row);
           if (res.code == 200) {
-
+            this.msgTotal--;
           }
         }
       }
