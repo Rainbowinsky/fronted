@@ -40,7 +40,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -52,7 +52,7 @@
 </template>
 
 <script>
-import { getPersonalList, putNotice } from "@/api/system/user";
+import { getPersonalList, putNotice, getPersonalNotices } from "@/api/system/user";
 
 export default {
   name: "Message",
@@ -100,7 +100,7 @@ export default {
     /** 查询容器列表 */
     getList() {
       this.loading = true;
-      getPersonalList(this.queryParams).then(response => {
+      getPersonalNotices(this.queryParams).then(response => {
         this.messageList = response.rows;
         this.total = response.total;
         this.loading = false;

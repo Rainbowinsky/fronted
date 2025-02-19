@@ -8,7 +8,7 @@
     <div class="right-menu">
       <template v-if="device!=='mobile'">
         <search id="header-search" class="right-menu-item" />
-        <el-dropdown class="right-menu-item" trigger="click" placement="bottom" @command="toMessage">
+        <el-dropdown class="right-menu-item" trigger="click" placement="bottom" @command="toMessage" @visible-change="changeDrop">
           <span class="el-dropdown-link">
             <el-badge :value="msgTotal" class="el-icon-message-solid">
             </el-badge>
@@ -71,7 +71,7 @@ import SizeSelect from '@/components/SizeSelect'
 import Search from '@/components/HeaderSearch'
 import RuoYiGit from '@/components/RuoYi/Git'
 import RuoYiDoc from '@/components/RuoYi/Doc'
-import { getPersonalList } from "@/api/system/user";
+import { getPersonalList,putNotice } from "@/api/system/user";
 import Scoket from "@/utils/scoket.js"
 import { listConfig } from "@/api/system/config";
 export default {
@@ -188,6 +188,21 @@ export default {
           location.href = '/index';
         })
       }).catch(() => {});
+    },
+    async changeDrop(bool){
+      if(bool){
+        console.log("xianshi");
+      }else{
+        console.log("yingcang");
+        for (let i = 0; i < this.messageList.length; i++) {
+          let row = this.messageList[i];
+          row.status = 1;
+          let res = await putNotice(row);
+          if (res.code == 200) {
+
+          }
+        }
+      }
     }
   }
 }
