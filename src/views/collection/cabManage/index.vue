@@ -260,15 +260,15 @@ export default {
         status: e.status
       }
       console.log(e.status)
-      // editCollectionBoxStatus(e.id, params).then(res => {
-      //   if (res.code === 200) {
-      //     this.$message({
-      //       message: '修改成功',
-      //       type: 'success'
-      //     });
-      //     this.getList()
-      //   }
-      // })
+      editCollectionBoxStatus(e.id, params).then(res => {
+        if (res.code === 200) {
+          this.$message({
+            message: '修改成功',
+            type: 'success'
+          });
+          this.getList()
+        }
+      })
     },
     // 编辑
     edit(e) {
