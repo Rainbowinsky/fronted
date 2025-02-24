@@ -190,10 +190,7 @@ export default {
       }).catch(() => {});
     },
     async changeDrop(bool){
-      if(bool){
-        console.log("xianshi");
-      }else{
-        console.log("yingcang");
+      if(!bool){
         for (let i = 0; i < this.messageList.length; i++) {
           let row = this.messageList[i];
           row.status = 1;
