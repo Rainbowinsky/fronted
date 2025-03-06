@@ -17,9 +17,15 @@
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button type="primary" size="mini" @click="bnathReader">批量已读</el-button>
       </el-form-item>
+      
     </el-form>
-    <el-table v-loading="loading" :data="messageList">
+    <el-table v-loading="loading" ref="mytable" :data="messageList" @selection-change="handleSelectionChange">
+      <el-table-column
+      type="selection"
+      width="55">
+    </el-table-column>
       <el-table-column label="标题" align="center" prop="noticeTitle" />
       <el-table-column label="类型" align="center" prop="noticeType">
         <template slot-scope="{row}">
@@ -27,6 +33,12 @@
         </template>
       </el-table-column>
       <el-table-column label="内容" align="center" prop="noticeContent" />
+      <el-table-column label="状态" align="center" prop="status">
+        <template slot-scope="scope">
+          <span style="color:#F56C6C" v-if="scope.row.status == 0">未读</span>
+          <span style="color:#67C23A" v-else>已读</span>
+        </template>
+      </el-table-column>
       <!-- <el-table-column label="业务类型" align="center" prop="bizType" /> -->
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -35,8 +47,8 @@
             type="text"
             @click="handleUpdate(scope.row)"
             v-if="scope.row.status == 0"
-          >未读</el-button>
-          <el-button v-else size="mini" type="text">已读</el-button>
+          >已读</el-button>
+          <!-- <el-button v-else size="mini" type="text">已读</el-button> -->
         </template>
       </el-table-column>
     </el-table>
@@ -58,6 +70,8 @@ export default {
   name: "Message",
   data() {
     return {
+      readerNum:0,
+      readerIds:[],
       // 遮罩层
       loading: true,
       // 选中数组
@@ -97,6 +111,52 @@ export default {
     this.getList();
   },
   methods: {
+    handleSelectionChange(e){
+      this.readerIds = e
+    },
+    // 批量已读
+    bnathReader(){
+      if(!this.readerIds.length){
+        this.$message({
+          message: '请选择未读数据（一次做多十条）',
+          type: 'warning'
+        });
+        return
+      }
+      if(this.readerIds.length>10){
+        this.$message({
+          message: '做多选十条数据',
+          type: 'warning'
+        });
+        return
+      }
+      let flage = this.readerIds.some(item=>{
+        return item.status != 0
+      })
+      if(flage){
+        this.$message({
+          message: '勾选数据不能包含已读数据',
+          type: 'warning'
+        });
+        return 
+      }
+      this.getUpdata()
+    },
+    getUpdata(){
+      this.loading = true
+      putNotice({ ...this.readerIds[this.readerNum], status:1 }).then(res=>{
+        this.readerNum += 1
+        if (res.code == 200 && this.readerNum<=this.readerIds.length-1) {
+          this.getUpdata()
+        }else{
+          this.$message.success("批量已读成功")
+          this.readerNum=0
+          this.getList()
+          this.$refs.mytable.clearSelection();
+          this.loading = false
+        }
+      })
+    },
     /** 查询容器列表 */
     getList() {
       this.loading = true;

@@ -525,7 +525,9 @@ export default {
       getCamera(id).then(response => {
         response.data.connectStatus = response.data.connectStatus.toString()
         this.form = response.data;
-        this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId,'id')
+        
+        this.$set(this.form,'locationIds',getParentsById(this.areaOptions, this.form.locationId,'id'))
+        // this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId,'id')
         this.open = true;
         this.title = "修改摄像头信息";
       });
@@ -574,6 +576,7 @@ export default {
     async getlistLocation() {
       let res = await listLocation()
       this.locationOptions = res.rows || []
+      console.log(res.rows)
       this.areaOptions = this.handleTree(res.rows);
     },
     responsibleChange(value){
