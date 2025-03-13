@@ -1,11 +1,12 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="70px">
       <el-form-item label="载体名称" prop="name">
         <el-input
           v-model="queryParams.name"
           placeholder="请输入载体名称"
           clearable
+          style="width: 200px;"
         />
       </el-form-item>
       <el-form-item label="rfid" prop="rfid">
@@ -13,6 +14,23 @@
           v-model="queryParams.rfid"
           placeholder="请输rfid信息"
           clearable
+          style="width: 200px;"
+        />
+      </el-form-item>
+      <el-form-item label="责任人" prop="responsiblePerson">
+        <el-input
+          v-model="queryParams.responsiblePerson"
+          placeholder="请输入责任人"
+          clearable
+          style="width: 200px;"
+        />
+      </el-form-item>
+      <el-form-item label="持有人" prop="holderName">
+        <el-input
+          v-model="queryParams.holderName"
+          placeholder="请输入持有人"
+          clearable
+          style="width: 200px;"
         />
       </el-form-item>
       <el-form-item label="载体编号" prop="number">
@@ -20,12 +38,14 @@
           v-model="queryParams.number"
           placeholder="请输入载体编号信息"
           clearable
+          style="width: 200px;"
         />
       </el-form-item>
       <el-form-item label="载体类型" prop="type">
         <el-select
         placeholder="请选择载体类型"
         v-model="queryParams.type"
+        style="width: 200px;"
         clearable>
           <el-option
           v-for="item in carrierOptions"
@@ -37,6 +57,7 @@
       </el-form-item>
       <el-form-item label="密级" prop="securityLevel">
         <el-select
+        style="width: 200px;"
         placeholder="请选择密级"
         v-model="queryParams.securityLevel"
         :disabled="disabled"
@@ -51,6 +72,7 @@
       </el-form-item>
       <el-form-item label="创建时间" prop="date">
         <el-date-picker
+        style="width: 300px;"
           v-model="queryParams.date"
           type="datetimerange"
           range-separator="至"
@@ -132,6 +154,7 @@
       <el-table-column label="载体编号" align="center" prop="number" />
       <el-table-column label="rfid" align="center" prop="rfid" />
       <el-table-column label="责任人" align="center" prop="responsiblePerson" />
+      <el-table-column label="持有人" align="center" prop="holderName" />
       <el-table-column label="载体类型" align="center" prop="typeName" />
       <el-table-column label="密级" align="center" prop="securityLevelName" />
       <el-table-column label="状态" align="center" prop="statusName" />
@@ -588,6 +611,8 @@ export default {
         type: null,
         securityLevel:'',
         date:[],
+        responsiblePerson:null,
+holderName:null
       },
       disabled:false,
       // 表单参数
