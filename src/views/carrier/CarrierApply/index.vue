@@ -124,7 +124,11 @@
 
     <el-table v-loading="loading" :data="CarrierInfoList" @selection-change="handleSelectionChange">
       <el-table-column type="index" label="唯一标识"  width="85" align="center" />
-      <el-table-column label="载体名称" align="center" prop="name" />
+      <el-table-column label="载体名称" align="center" prop="name" show-overflow-tooltip>
+        <template slot-scope="scope">
+          <div style="max-height: 40px;overflow: hidden;text-overflow: ellipsis;white-space: nowrap;">{{ scope.row.name }}</div>
+        </template>
+      </el-table-column>
       <el-table-column label="载体编号" align="center" prop="number" />
       <!-- <el-table-column label="rfid" align="center" prop="rfid" width="260"/> -->
       <el-table-column label="责任人" align="center" prop="responsiblePerson" />
