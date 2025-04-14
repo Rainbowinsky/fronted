@@ -11,8 +11,8 @@
           </el-option> 
         </el-select>
       </el-form-item>
-      <el-form-item label="字段" prop="fieldsNum">
-        <el-select v-model="queryParams.fieldsNum" clearable placeholder="请选择字段">
+      <el-form-item label="字段" prop="fieldsDetail">
+        <el-select v-model="queryParams.fieldsDetail" clearable placeholder="请选择字段">
           <el-option v-for="item in templateFields" :key="item.dictLabel" :label="item.dictLabel" :value="item.dictValue">
           </el-option>
         </el-select>
@@ -43,7 +43,9 @@
               </div>
               <div class="text-content">
                 <div>模板名称：<span>{{ item.title }}</span></div>
-                <div>标签尺寸：<span>{{ item.specification }}</span></div>
+                <div>标签尺寸：<span>{{ specifications.find(e =>e.dictValue === item.specification).dictLabel }}</span></div>
+                <div>展示字段: <span>{{ item.fieldsDetail }}</span> </div>
+                <div>创建时间：<span>{{ item.createTime }}</span></div>
                 <div>描述：<span>{{ item.description }}</span></div>
               </div>
               <div class="hover-btn">
@@ -189,7 +191,7 @@ export default {
         pageNum: 1,
         pageSize: 10,
         specification: '',
-        fieldsNum:'',
+        fieldsDetail:'',
       },
       cardList: [],
       cardTotal:0,
@@ -273,12 +275,31 @@ export default {
       }
     },
     async getTemplateList() {
-      let res = await getTemplateList(this.queryParams)
-      if (res.code == 200) {
+       await getTemplateList(this.queryParams).then(res => {
+        if (res.code == 200) {
         this.uploadVisible = false
         this.cardList = res.rows
+        this.cardList.forEach(e => {
+          let details = e.fieldsDetail.split(',');
+          let fieldDetaiLists = ''
+          details.forEach((item,i) => {
+            this.templateFields.forEach(e => {
+              if(item === e.dictValue) {
+                if(i === details.length - 1) {
+                  fieldDetaiLists += e.dictLabel ;
+                } else {
+                  fieldDetaiLists += e.dictLabel + ',';
+                }
+              }
+            })
+          })
+          e.fieldsDetail = fieldDetaiLists
+          }
+        )
         this.cardTotal = res.total
-      }
+       }
+      })
+   
     },
     async postTemplate() {
       let res = await postTemplate(this.tableList)
@@ -423,7 +444,7 @@ export default {
       }
     },
     connection() { //连接打印服务
-      let wsserver = "ws://0.tcp.jp.ngrok.io:16800/"
+      let wsserver = "ws://10.168.11.239:1808/"
       if ('WebSocket' in window) {
         this.wsocket = new WebSocket(wsserver);
       } else if ('MozWebSocket' in window) {
@@ -444,6 +465,8 @@ export default {
       this.wsocket.onerror = function () {//出错的提示
         this.$message.error('数据传输错误，请检查打印服务是否已经运行！')
       }
+
+
     },
     connectprinter() {//连接打印机
       if (this.wsocket != null) {//如果已经有连接，则断开后重新连接
@@ -503,6 +526,7 @@ export default {
       this.previewlabel(item.name,type);
     },
     onMessage(index, type) {
+
       this.wsocket.onmessage = (receiveMsg) =>{//接收服务端数据返回
         let receivecontent = receiveMsg.data;
         if (receivecontent.indexOf("PrinterStatus_USB:") == 0) { //打印机状态码

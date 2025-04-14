@@ -17,7 +17,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="地理位置" prop="location">
+      <!-- <el-form-item label="地理位置" prop="location">
         <el-input
           v-model="queryParams.location"
           placeholder="请输入地理位置"
@@ -40,7 +40,7 @@
           clearable
           @keyup.enter.native="handleQuery"
         />
-      </el-form-item>
+      </el-form-item> -->
       <!-- <el-form-item label="位置描述" prop="desc">
         <el-input
           v-model="queryParams.desc"
@@ -123,9 +123,9 @@
       <!-- <el-table-column type="selection" width="55" align="center" /> -->
       <el-table-column label="区域编码" align="center" prop="regionCode" />
       <el-table-column label="区域名称" align="center" prop="regionName" />
-      <el-table-column label="地理位置" align="center" prop="location" />
+      <!-- <el-table-column label="地理位置" align="center" prop="location" />
       <el-table-column label="楼栋" align="center" prop="building" />
-      <el-table-column label="门牌科室" align="center" prop="room" />
+      <el-table-column label="门牌科室" align="center" prop="room" /> -->
       <el-table-column label="位置描述" align="center" prop="desc" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -182,7 +182,7 @@
         <el-form-item label="区域名称" prop="regionName">
           <el-input v-model="form.regionName" placeholder="请输入区域名称" />
         </el-form-item>
-        <el-form-item label="地理位置" prop="location">
+        <!-- <el-form-item label="地理位置" prop="location">
           <el-input v-model="form.location" placeholder="请输入地理位置" />
         </el-form-item>
         <el-form-item label="楼栋" prop="building">
@@ -190,7 +190,7 @@
         </el-form-item>
         <el-form-item label="门牌科室" prop="room">
           <el-input v-model="form.room" placeholder="请输入门牌，科室" />
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="位置描述" prop="desc">
           <el-input v-model="form.desc" placeholder="请输入位置描述" />
         </el-form-item>
@@ -272,15 +272,15 @@ export default {
         regionName: [
           { required: true, message: "区域名称不能为空", trigger: "blur" }
         ],
-        location: [
-          { required: true, message: "地理位置不能为空", trigger: "blur" }
-        ],
-        building: [
-          { required: true, message: "楼栋不能为空", trigger: "blur" }
-        ],
-        room: [
-          { required: true, message: "门牌科室不能为空", trigger: "blur" }
-        ],
+        // location: [
+        //   { required: true, message: "地理位置不能为空", trigger: "blur" }
+        // ],
+        // building: [
+        //   { required: true, message: "楼栋不能为空", trigger: "blur" }
+        // ],
+        // room: [
+        //   { required: true, message: "门牌科室不能为空", trigger: "blur" }
+        // ],
 
       }
     };
