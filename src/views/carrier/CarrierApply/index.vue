@@ -1017,9 +1017,15 @@ export default {
               cabinetInfo.cabinetCellStorageNumber = item.cabinetName
             }
           }
-          this.form.produceEndTime = this.form.produceEndTime + ' 00:00:00'
-          this.form.produceTime = this.form.produceTime + ' 00:00:00'
-          this.form.secrecyEndTime = this.form.secrecyEndTime + ' 00:00:00'
+          if (this.form.produceEndTime) {
+            this.form.produceEndTime = this.form.produceEndTime + ' 00:00:00'
+          }
+          if (this.form.produceTime) {
+            this.form.produceTime = this.form.produceTime + ' 00:00:00'
+          }
+          if (this.form.secrecyEndTime) {
+            this.form.secrecyEndTime = this.form.secrecyEndTime + ' 00:00:00'
+          }
           if (this.form.id != null) {
             let params = {
               ...this.form,
