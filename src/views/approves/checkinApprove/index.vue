@@ -87,7 +87,12 @@
           <el-table-column label="保密级别" align="center" prop="securityLevelName" />
           <el-table-column label="状态" align="center" prop="applyStatus">
             <template slot-scope="{row}">
-              <div style="color: #07c854;"> {{ row.applyStatus==0? '审批中' : '审批完成' }}</div>
+              <template v-if="row.applyStatus===0">
+                <el-tag>审批中</el-tag>
+              </template>
+              <template v-else>
+                <el-tag type="success">审批完成</el-tag>
+              </template>
             </template>
           </el-table-column>
           <el-table-column label="创建时间" align="center" prop="createTime" />
@@ -352,8 +357,10 @@ import { listCheckin,getSelectCarrCheckinFlowList,getCarrCheckinFlowReccordList,
 import { listData } from "@/api/system/dict/data";
 import { listUser } from "@/api/system/user";
 import { mapGetters } from "vuex";
+import Template from "@/views/flow/template/index.vue";
 export default {
   name: "CheckinApprove",
+  components: {Template},
   dicts: ['order_apply_status'],
   data() {
     return {

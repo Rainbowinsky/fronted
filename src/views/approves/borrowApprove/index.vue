@@ -16,7 +16,7 @@
               placeholder="请选择申请人"
               v-model="queryParams.applicant"
               clearable>
-                <el-option 
+                <el-option
                 v-for="item in seletUser"
                 :key="item.userId"
                 :label="`${item.nickName} (${item.userName})`"
@@ -30,7 +30,7 @@
               placeholder="请选择申请类型"
               v-model="queryParams.level"
               clearable>
-                <el-option 
+                <el-option
                 v-for="item in levelOption"
                 :key="item.dictValue"
                 :label="item.dictLabel"
@@ -40,10 +40,10 @@
             </el-form-item>
             <el-form-item label="借阅状态" prop="state">
               <el-select v-model="queryParams.state" clearable placeholder="请选择借阅状态">
-                <el-option 
-                v-for="item in statusOption" 
-                :key="item.dictValue" 
-                :label="item.dictLabel" 
+                <el-option
+                v-for="item in statusOption"
+                :key="item.dictValue"
+                :label="item.dictLabel"
                 :value="item.dictValue">
                 </el-option>
               </el-select>
@@ -73,9 +73,9 @@
             <!-- <el-table-column label="单据状态" align="center" prop="state" /> -->
             <el-table-column label="状态" align="center" prop="state">
               <template slot-scope="{row}">
-                <div style="color: #07c854;" v-if="statusOption.length">
+                <el-tag style="color: #07c854;" v-if="statusOption.length">
                   {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }}
-                </div>
+                </el-tag>
               </template>
             </el-table-column>
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -119,7 +119,7 @@
               placeholder="请选择申请人"
               v-model="historyParams.applicant"
               clearable>
-                <el-option 
+                <el-option
                 v-for="item in seletUser"
                 :key="item.userId"
                 :label="`${item.nickName} (${item.userName})`"
@@ -133,7 +133,7 @@
               placeholder="请选择申请类型"
               v-model="historyParams.level"
               clearable>
-                <el-option 
+                <el-option
                 v-for="item in levelOption"
                 :key="item.dictValue"
                 :label="item.dictLabel"
@@ -143,10 +143,10 @@
             </el-form-item>
             <el-form-item label="借阅状态" prop="state">
               <el-select v-model="historyParams.state" clearable placeholder="请选择借阅状态">
-                <el-option 
-                v-for="item in statusOption" 
-                :key="item.dictValue" 
-                :label="item.dictLabel" 
+                <el-option
+                v-for="item in statusOption"
+                :key="item.dictValue"
+                :label="item.dictLabel"
                 :value="item.dictValue">
                 </el-option>
               </el-select>
@@ -223,7 +223,7 @@
               placeholder="请选择申请人"
               v-model="makeCopyParams.applicant"
               clearable>
-                <el-option 
+                <el-option
                 v-for="item in seletUser"
                 :key="item.userId"
                 :label="`${item.nickName} (${item.userName})`"
@@ -237,7 +237,7 @@
               placeholder="请选择申请类型"
               v-model="makeCopyParams.level"
               clearable>
-                <el-option 
+                <el-option
                 v-for="item in levelOption"
                 :key="item.dictValue"
                 :label="item.dictLabel"
@@ -247,10 +247,10 @@
             </el-form-item>
             <el-form-item label="借阅状态" prop="state">
               <el-select v-model="makeCopyParams.state" clearable placeholder="请选择借阅状态">
-                <el-option 
-                v-for="item in statusOption" 
-                :key="item.dictValue" 
-                :label="item.dictLabel" 
+                <el-option
+                v-for="item in statusOption"
+                :key="item.dictValue"
+                :label="item.dictLabel"
                 :value="item.dictValue">
                 </el-option>
               </el-select>
@@ -306,7 +306,7 @@
           />
         </el-tab-pane>
     </el-tabs>
-    
+
   </div>
 </template>
 
@@ -318,6 +318,7 @@ import { listData } from "@/api/system/dict/data";
 import { mapGetters } from "vuex";
 export default {
   name: "BorrowApprove",
+  // dicts: ['borrow_status'],
   data() {
     return {
       activeName:'1',
@@ -411,7 +412,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['userId']) 
+    ...mapGetters(['userId'])
   },
   activated() {
     let { refresh } = this.$route.params
@@ -488,7 +489,7 @@ export default {
       this.disabled = false;
       this.resetForm("form");
     },
-    
+
     /** 搜索按钮操作 */
     handleQuery() {
       switch (this.activeName) {
@@ -533,7 +534,7 @@ export default {
       let req = await listUser({ pageNum: 1, pageSize: 99999 })
       this.seletUser = req.rows
     },
-  
+
     // 保存草稿
     handleSave() {
       this.$refs["form"].validate(async(valid) => {
@@ -590,7 +591,7 @@ export default {
         });
       }).catch(() => { })
     },
-  
+
     handleApprove(row,type) {
       this.$router.push({
         path: '/borrowApprove/approve',
