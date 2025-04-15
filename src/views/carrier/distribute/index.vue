@@ -477,10 +477,8 @@ export default {
     /** 提交按钮 */
     submitForm() {
       this.$refs.form.validate(valid => {
-        console.log(valid)
         if (valid) {
           let selectList = this.$refs.seltCarrier.selectList
-          console.log(selectList)
           let params = {
             ...this.form,
             distributeDetailList:selectList.filter(e => e.distributeTo && e.cabinetCellId).map(key => {

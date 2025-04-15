@@ -444,7 +444,7 @@ export default {
       }
     },
     connection() { //连接打印服务
-      let wsserver = "ws://10.168.11.239:1808/"
+      let wsserver = "ws://127.0.0.1:1808/"
       if ('WebSocket' in window) {
         this.wsocket = new WebSocket(wsserver);
       } else if ('MozWebSocket' in window) {
