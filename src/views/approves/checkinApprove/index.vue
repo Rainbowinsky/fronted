@@ -16,7 +16,7 @@
             placeholder="请选择申请人"
             v-model="queryParams.applicant"
             clearable>
-              <el-option 
+              <el-option
               v-for="item in seletUser"
               :key="item.userId"
               :label="`${item.nickName} (${item.userName})`"
@@ -29,7 +29,7 @@
             placeholder="请选择载体类型"
             v-model="queryParams.type"
             clearable>
-              <el-option 
+              <el-option
               v-for="item in carrierOptions"
               :key="item.dictValue"
               :label="item.dictLabel"
@@ -42,7 +42,7 @@
             placeholder="请选择密级"
             v-model="queryParams.securityLevel"
             clearable>
-              <el-option 
+              <el-option
               v-for="item in secrecyLevel"
               :key="item.dictValue"
               :label="item.dictLabel"
@@ -54,7 +54,7 @@
             <el-select
             placeholder="请选择审批状态"
             v-model="queryParams.applyStatus">
-              <el-option 
+              <el-option
               v-for="item in statusOptions"
               :key="item.value"
               :label="item.label"
@@ -131,7 +131,7 @@
             placeholder="请选择申请人"
             v-model="historyParams.applicant"
             clearable>
-              <el-option 
+              <el-option
               v-for="item in seletUser"
               :key="item.userId"
               :label="`${item.nickName} (${item.userName})`"
@@ -144,7 +144,7 @@
             placeholder="请选择载体类型"
             v-model="historyParams.type"
             clearable>
-              <el-option 
+              <el-option
               v-for="item in carrierOptions"
               :key="item.dictValue"
               :label="item.dictLabel"
@@ -157,7 +157,7 @@
             placeholder="请选择密级"
             v-model="historyParams.securityLevel"
             clearable>
-              <el-option 
+              <el-option
               v-for="item in secrecyLevel"
               :key="item.dictValue"
               :label="item.dictLabel"
@@ -169,7 +169,7 @@
             <el-select
             placeholder="请选择审批状态"
             v-model="queryParams.applyStatus">
-              <el-option 
+              <el-option
               v-for="item in statusOptions"
               :key="item.value"
               :label="item.label"
@@ -201,8 +201,12 @@
           <el-table-column label="载体类型" align="center" prop="typeName" />
           <el-table-column label="保密级别" align="center" prop="securityLevelName" />
           <el-table-column label="状态" align="center" prop="applyStatus">
-            <template slot-scope="{row}">
-              <div  style="color: #07c854;">{{ row.applyStatus == -1? '已撤销' : row.applyStatus == 0? '审批中' : row.applyStatus == 1? '审批完成' :  '驳回'}}</div>
+<!--            <template slot-scope="{row}">-->
+<!--              <div  style="color: #07c854;">{{ row.applyStatus == -1? '已撤销' : row.applyStatus == 0? '审批中' : row.applyStatus == 1? '审批完成' :  '驳回'}}</div>-->
+
+<!--            </template>-->
+            <template slot-scope="scope">
+              <dict-tag :options="dict.type.order_apply_status" :value="scope.row.applyStatus"/>
             </template>
           </el-table-column>
           <el-table-column label="创建时间" align="center" prop="createTime" />
@@ -245,7 +249,7 @@
             placeholder="请选择申请人"
             v-model="makeCopyParams.applicant"
             clearable>
-              <el-option 
+              <el-option
               v-for="item in seletUser"
               :key="item.userId"
               :label="`${item.nickName} (${item.userName})`"
@@ -258,7 +262,7 @@
             placeholder="请选择载体类型"
             v-model="makeCopyParams.type"
             clearable>
-              <el-option 
+              <el-option
               v-for="item in carrierOptions"
               :key="item.dictValue"
               :label="item.dictLabel"
@@ -271,7 +275,7 @@
             placeholder="请选择密级"
             v-model="makeCopyParams.securityLevel"
             clearable>
-              <el-option 
+              <el-option
               v-for="item in secrecyLevel"
               :key="item.dictValue"
               :label="item.dictLabel"
@@ -283,7 +287,7 @@
             <el-select
             placeholder="请选择审批状态"
             v-model="queryParams.applyStatus">
-              <el-option 
+              <el-option
               v-for="item in statusOptions"
               :key="item.value"
               :label="item.label"
@@ -339,7 +343,7 @@
         />
       </el-tab-pane>
     </el-tabs>
-    
+
   </div>
 </template>
 
@@ -350,6 +354,7 @@ import { listUser } from "@/api/system/user";
 import { mapGetters } from "vuex";
 export default {
   name: "CheckinApprove",
+  dicts: ['order_apply_status'],
   data() {
     return {
       activeName: '1',
@@ -423,7 +428,7 @@ export default {
     this.getlistUser();
   },
   computed: {
-    ...mapGetters(['userId']) 
+    ...mapGetters(['userId'])
   },
   activated() {
     let { refresh } = this.$route.params
@@ -486,7 +491,7 @@ export default {
       this.history.total = res.total
       this.loading = false;
     },
-    
+
     /** 查询载体登记申请列表 */
     getList() {
       this.loading = true;
