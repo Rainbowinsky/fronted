@@ -352,12 +352,10 @@ export default {
       },
       // 表单参数
       form: {},
-      seletUser: [],
       areaOptions: [],
       locationOptions:[],
       deviceStatus:[],
       connectStatus:[],
-      disabled:false,
       // 表单校验
       rules: {
         name: [
@@ -525,7 +523,7 @@ export default {
       getCamera(id).then(response => {
         response.data.connectStatus = response.data.connectStatus.toString()
         this.form = response.data;
-        
+
         this.$set(this.form,'locationIds',getParentsById(this.areaOptions, this.form.locationId,'id'))
         // this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId,'id')
         this.open = true;

@@ -228,6 +228,21 @@
             </el-option>
           </el-select>
         </el-form-item>
+
+        <el-form-item label="所在区域" prop="locationIds">
+          <el-cascader
+            v-model="form.locationId"
+            :options="areaOptions"
+            @change="handleAreaChange"
+            :disabled="disabled"
+            :props="{
+            checkStrictly:true,
+            label:'regionName',
+            value:'id',
+          }"
+            clearable></el-cascader>
+        </el-form-item>
+
         <el-form-item label="存放柜子" prop="cabinetGroupIdList">
           <el-cascader
           v-model="form.cabinetGroupIdList"
@@ -483,6 +498,7 @@ import { listCarrierInfo, getCheckinList, getCarrierInfo, getCarrierCheckin, pos
 import { updateCheckin } from "@/api/carrier/checkin";
 import { listDept } from "@/api/system/dept";
 import { getDays } from "@/utils/index";
+import {listLocation} from "@/api/carrier/location";
 
 export default {
   name: "CarrierApply",
@@ -645,7 +661,7 @@ export default {
           { required: true, message: "责任人不能为空", trigger: "change" }
         ],
         cabinetGroupIdList:[
-          { required: true, message: "存放柜子不能为空", trigger: "change" }
+          { required: false, message: "存放柜子不能为空", trigger: "change" }
         ],
         // secrecyPeriod: [
         //   { required: true, message: "密保期限不能为空", trigger: "blur" }
@@ -694,6 +710,8 @@ export default {
         // 上传的地址
         url: process.env.VUE_APP_BASE_API + "/carrier/checkin/importCarrierData"
       },
+      locationOptions:[],
+      areaOptions: [],
     };
   },
   watch: {
@@ -850,13 +868,13 @@ export default {
     },
     /** 新增按钮操作 */
     async handleAdd() {
-      this.disabled = false;
-
-      this.getlistUser()
-      this.cabinetList = await this.getSelectCarrCabinet()
-      this.getlistDept()
-      this.getDeptTree()
       this.open = true;
+      this.disabled = false;
+      await this.getlistLocation();
+      await this.getlistUser()
+      this.cabinetList = await this.getSelectCarrCabinet()
+      await this.getlistDept()
+      this.getDeptTree()
       this.title = "添加载体信息";
     },
     handleWithdraw(row) {
@@ -881,8 +899,9 @@ export default {
       const id = row.id || this.ids
       this.getDeptTree()
       this.getuserList(9999)
-      this.getlistUser()
-      this.getlistDept()
+      await this.getlistUser()
+      await this.getlistDept();
+      await this.getlistLocation();
       this.cabinetList = await this.getSelectCarrCabinet()
       getCarrierCheckin(id).then(response => {
         let form = response.data;
@@ -1144,6 +1163,18 @@ export default {
       this.download('carrier/CarrierInfo/export', {
         ...this.queryParams,carrierIds:this.ids
       }, `载体信息_${new Date().getTime()}.xlsx`)
+    },
+    /**加载区域信息*/
+    async getlistLocation() {
+      let res = await listLocation()
+      this.locationOptions = res.rows || []
+      console.log(res.rows)
+      this.areaOptions = this.handleTree(res.rows);
+    },
+    handleAreaChange(value){
+      if (value) {
+        this.form.locationId = value[value.length - 1]
+      }
     },
   }
 };
