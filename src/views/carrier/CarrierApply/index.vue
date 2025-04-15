@@ -194,9 +194,9 @@
 <!--        <el-form-item label="rfid编码" prop="rfid">-->
 <!--          <el-input v-model="form.rfid" :disabled="disabled" placeholder="请输入rfid编码" />-->
 <!--        </el-form-item>-->
-<!--        <el-form-item label="载体编号" prop="number">-->
-<!--          <el-input v-model="form.number" :disabled="disabled" placeholder="请输入载体编号" />-->
-<!--        </el-form-item>-->
+        <el-form-item label="载体编号" prop="number">
+          <el-input v-model="form.number" :disabled="disabled" placeholder="请输入载体编号" />
+        </el-form-item>
         <el-form-item label="密级" prop="securityLevel">
           <el-select
           placeholder="请选择密级"
@@ -632,9 +632,9 @@ export default {
         deviceSerialNumber:[
           { required: true, validator: validareCodeCeviceSerial, trigger: "blur" }
         ],
-        // number:[
-        //   { required: true, validator:validareCode, trigger: "blur" }
-        // ],
+        number:[
+          { required: true, validator:validareCode, trigger: "blur" }
+        ],
         type: [
           { required: true, message: "载体类型不能为空", trigger: "change" }
         ],
