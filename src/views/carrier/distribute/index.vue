@@ -481,7 +481,7 @@ export default {
           let selectList = this.$refs.seltCarrier.selectList
           let params = {
             ...this.form,
-            distributeDetailList:selectList.filter(e => e.distributeTo && e.cabinetCellIds).map(key => {
+            distributeDetailList:selectList.filter(e => e.distributeTo && e.cabinetCellId).map(key => {
               return {
                 ...key,
                 carrierSn: key.number,
@@ -492,7 +492,7 @@ export default {
             distributeStartDate:this.form.date.length? this.form.date[0] : '',
             distributeEndDate:this.form.date.length? this.form.date[1] : '',
           }
-          if(params.distributeDetailList.length == 0) return this.$modal.msgError("请选择分发人和规格")
+          // if(params.distributeDetailList.length == 0) return this.$modal.msgError("请选择分发人和柜格")
           addDistribute(params).then(response => {
             this.$modal.msgSuccess("新增成功");
             this.cancel()
