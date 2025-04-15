@@ -632,9 +632,9 @@ export default {
         deviceSerialNumber:[
           { required: true, validator: validareCodeCeviceSerial, trigger: "blur" }
         ],
-        // number:[
-        //   { required: true, validator:validareCode, trigger: "blur" }
-        // ],
+        number:[
+          { required: true, validator:validareCode, trigger: "blur" }
+        ],
         type: [
           { required: true, message: "载体类型不能为空", trigger: "change" }
         ],
