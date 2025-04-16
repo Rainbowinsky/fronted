@@ -115,3 +115,12 @@ export function getSelectCellList(id) {
   })
 }
 
+
+// 查询统计
+export function multiStatistics(data) {
+  return request({
+    url: `/carrier/CarrierInfo/multiStatistics`,
+    method: 'post',
+    params:data
+  })
+}

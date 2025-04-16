@@ -23,6 +23,27 @@
           </el-option>
         </el-select>
       </el-form-item>
+      <el-form-item label="部门" prop="departmentId">
+          <el-select placeholder="请选择部门" v-model="queryParams.departmentId" :disabled="disabled" @change="departValChange"
+          clearable>
+          <el-option v-for="item in departOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId">
+          </el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="区域" prop="locationIds">
+        <el-cascader
+        v-model="queryParams.locationIds"
+        :options="areaOptions"
+        @change="handleAreaChange"
+        :disabled="disabled"
+        :props="{
+          checkStrictly:true,
+          label:'regionName',
+          value:'id',
+        }"
+        clearable></el-cascader>
+      </el-form-item>
+
       <el-form-item label="密级" prop="securityLevel">
         <el-select style="width: 200px;" placeholder="请选择密级" v-model="queryParams.securityLevel" :disabled="disabled"
           clearable>
@@ -371,8 +392,10 @@ import { listData } from "@/api/system/dict/data";
 import { listUser, deptTreeSelect } from "@/api/system/user";
 import { listCarrierInfo, getCarrierInfo, delCarrierInfo, addCarrierInfo, updateCarrierInfo, getSelectCarrCabinet, carrierBindEpc } from "@/api/carrier/CarrierInfo";
 import { listDept } from "@/api/system/dept";
+import { listLocation } from "@/api/carrier/location";
 import { getDays } from "@/utils/index";
 import axios from 'axios'
+import { getParentsById } from "@/utils/ruoyi.js";
 
 export default {
   name: "CarrierInfo",
@@ -416,6 +439,7 @@ export default {
       // 是否显示弹出层
       open: false,
       // 查询参数
+      areaOptions: [],
       carrierOptions: [],
       queryParams: {
         pageNum: 1,
@@ -427,7 +451,9 @@ export default {
         securityLevel: '',
         date: [],
         responsiblePerson: null,
-        holderName: null
+        holderName: null,
+        departmentId:null,
+        locationId:null,
       },
       disabled: false,
       // 表单参数
@@ -579,8 +605,21 @@ export default {
   created() {
     this.listData()
     this.getList();
+    this.getlistLocation();
+    
   },
   methods: {
+    //增加区域查询
+    async getlistLocation() {
+      let res = await listLocation()
+      this.areaOptions = this.handleTree(res.rows);
+    },
+    handleAreaChange(value) {
+      this.queryParams.parentId = ''
+      console.log(value);
+    
+    },
+
     disabledStartDate() {
       let that = this
       return {
@@ -627,6 +666,8 @@ export default {
         this.total = response.total;
         this.loading = false;
       });
+
+      this.getlistDept();
     },
     // 取消按钮
     closeDialog() {
@@ -799,6 +840,10 @@ export default {
       if (form) {
         this.form.companyId = form.deptId
       }
+    },
+
+    departValChange(value) {
+      this.queryParams.departmentId = value[value.length - 1];
     },
     departChange(value) {
       let form = this.departOptions.find(item => item.parentId == value)

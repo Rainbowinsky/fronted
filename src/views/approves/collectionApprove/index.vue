@@ -2,6 +2,8 @@
   <div class="app-container">
     <el-tabs v-model="activeName" @tab-click="handleClick">
       <el-tab-pane label="待审批" name="1">
+        <transition name="tab-fade">
+          <div v-if="activeName === '1'" :key="'tab1'">
         <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="68px">
           <el-form-item label="申请单号" prop="applyNumber">
             <el-input
@@ -79,8 +81,12 @@
           :limit.sync="queryParams.pageSize"
           @pagination="getList"
         />
+        </div>
+        </transition>
       </el-tab-pane>
       <el-tab-pane label="审批历史" name="2">
+        <transition name="tab-fade">
+          <div v-if="activeName === '2'" :key="'tab2'">
         <el-form :model="historyParams" ref="historyForm" size="small" :inline="true" label-width="68px">
           <el-form-item label="申请单号" prop="applyNumber">
             <el-input
@@ -158,8 +164,12 @@
           :limit.sync="historyParams.pageSize"
           @pagination="getHistoryList"
         />
+        </div>
+        </transition>
       </el-tab-pane>
       <el-tab-pane label="抄送我" name="3">
+        <transition name="tab-fade">
+          <div v-if="activeName === '3'" :key="'tab3'">
         <el-form :model="makeCopyParams" ref="makeCopyForm" size="small" :inline="true" label-width="68px">
           <el-form-item label="申请单号" prop="applyNumber">
             <el-input
@@ -230,6 +240,8 @@
           :limit.sync="makeCopyParams.pageSize"
           @pagination="getMakeCopyList"
         />
+        </div>
+        </transition>
       </el-tab-pane>
     </el-tabs>
   </div>
@@ -570,5 +582,15 @@ export default {
   ::v-deep .el-tabs__content{
     overflow: visible;
   }
+  
+::v-deep .tab-fade-enter-active,
+.tab-fade-leave-active {
+  transition: opacity 1.3s;
+}
+
+::v-deep .tab-fade-enter,
+.tab-fade-leave-to {
+  opacity: 0;
+}
 
 </style>
