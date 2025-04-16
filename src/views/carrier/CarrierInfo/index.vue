@@ -109,19 +109,19 @@
       <el-table-column label="创建时间" align="center" prop="createTime" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <!-- <el-button
+          <el-button
             size="mini"
             type="text"
             @click="handleUpdate(scope.row,'edit')"
             v-hasPermi="['carrier:CarrierInfo:edit']"
-          >修改</el-button> -->
-          <!-- <el-button
+          >修改</el-button>
+          <el-button
             size="mini"
             type="text"
             @click="handleDelete(scope.row)"
             v-hasPermi="['carrier:CarrierInfo:remove']"
             v-if="scope.row.status ==1 || scope.row.status ==0"
-          >删除</el-button> -->
+          >删除</el-button>
           <el-button size="mini" type="text" style="margin-left: 0;" @click="bindEPCInfo(scope.row.id)">绑定标签</el-button>
           <el-button size="mini" type="text" @click="handleUpdate(scope.row, 'view')">详情</el-button>
         </template>

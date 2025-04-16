@@ -15,13 +15,13 @@
           clearable
         />
       </el-form-item> -->
-<!--      <el-form-item label="载体编号" prop="number">-->
-<!--        <el-input-->
-<!--          v-model="queryParams.number"-->
-<!--          placeholder="请输入载体编号信息"-->
-<!--          clearable-->
-<!--        />-->
-<!--      </el-form-item>-->
+      <el-form-item label="载体编号" prop="number">
+        <el-input
+          v-model="queryParams.number"
+          placeholder="请输入载体编号信息"
+          clearable
+        />
+      </el-form-item>
 
       <el-form-item label="载体类型" prop="type">
         <el-select
@@ -188,15 +188,15 @@
     <!-- 添加或修改载体信息对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="65%" :before-close="closeDialog" append-to-body>
       <el-form class="class_form" ref="form" :model="form" :rules="rules" label-width="140px" :inline="true">
-        <el-form-item label="载体名称" prop="name">
+        <el-form-item  label="载体名称" prop="name">
           <el-input v-model="form.name" :disabled="disabled" placeholder="请输入载体名称" />
         </el-form-item>
 <!--        <el-form-item label="rfid编码" prop="rfid">-->
 <!--          <el-input v-model="form.rfid" :disabled="disabled" placeholder="请输入rfid编码" />-->
 <!--        </el-form-item>-->
-        <el-form-item label="载体编号" prop="number">
-          <el-input v-model="form.number" :disabled="disabled" placeholder="请输入载体编号" />
-        </el-form-item>
+<!--        <el-form-item label="载体编号" prop="number">-->
+<!--          <el-input v-model="form.number" :disabled="disabled" placeholder="请输入载体编号" />-->
+<!--        </el-form-item>-->
         <el-form-item label="密级" prop="securityLevel">
           <el-select
           placeholder="请选择密级"
@@ -231,6 +231,7 @@
 
         <el-form-item label="所在区域" prop="locationIds">
           <el-cascader
+            ref="locationIds-cascader"
             v-model="form.locationId"
             :options="areaOptions"
             @change="handleAreaChange"
@@ -287,44 +288,42 @@
             </el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="唯一码" prop="uniqueCode">
-          <el-input v-model="form.uniqueCode" :disabled="disabled" placeholder="请输入唯一码" />
-        </el-form-item>
+<!--        <el-form-item label="唯一码" prop="uniqueCode">-->
+<!--          <el-input v-model="form.uniqueCode" :disabled="disabled" placeholder="请输入唯一码" />-->
+<!--        </el-form-item>-->
         <el-form-item label="设备序列号" prop="deviceSerialNumber">
           <el-input v-model="form.deviceSerialNumber" :disabled="disabled" placeholder="请输入设备序列号" />
         </el-form-item>
         <el-form-item label="文号" prop="documentNumber">
           <el-input v-model="form.documentNumber" :disabled="disabled" placeholder="请输入文号" />
         </el-form-item>
-        <el-form-item label="部门" prop="departmentId">
+        <el-form-item label="生产单位" prop="companyId">
           <el-select
-          placeholder="请选择部门"
-          v-model="form.departmentId"
-          :disabled="disabled"
-          @change="departChange"
-          clearable>
+            placeholder="请选择生产单位"
+            v-model="form.companyId"
+            :disabled="disabled"
+            @change="companyChange"
+            clearable>
             <el-option
-            v-for="item in departOptions"
-            :key="item.deptId"
-            :label="item.deptName"
-            :value="item.deptId">
+              v-for="item in deptOptions"
+              :key="item.id"
+              :label="item.label"
+              :value="item.id">
             </el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="生产单位" prop="companyId">
-          <el-select
-          placeholder="请选择生产单位"
-          v-model="form.companyId"
-          :disabled="disabled"
-          @change="companyChange"
-          clearable>
-            <el-option
-            v-for="item in companyOptions"
-            :key="item.deptId"
-            :label="item.deptName"
-            :value="item.deptId">
-            </el-option>
-          </el-select>
+        <el-form-item label="部门" prop="departmentId">
+          <el-cascader
+            v-model="form.departmentId"
+            :options="departOptions"
+            @change="departChange"
+            :disabled="disabled"
+            :props="{
+            checkStrictly:true,
+            label:'label',
+            value:'id',
+          }"
+            clearable></el-cascader>
         </el-form-item>
         <el-form-item label="保密期限截止日期" prop="secrecyEndTime">
           <el-date-picker clearable
@@ -390,7 +389,6 @@
                   :filter-node-method="filterNode"
                   ref="tree"
                   node-key="id"
-                  default-expand-all
                   highlight-current
                   @node-click="handleNodeClick"
                 />
@@ -599,6 +597,8 @@ export default {
         produceTime: '',
         secrecyEndTime:'',
         cabinetGroupIdList:[],
+        locationId:undefined,
+        locationShow:''
       },
       secrecyLevel:[],
       deptOptions: [],
@@ -645,9 +645,6 @@ export default {
         name: [
           { required: true, message: "载体名称不能为空", trigger: "blur" }
         ],
-        deviceSerialNumber:[
-          { required: true, validator: validareCodeCeviceSerial, trigger: "blur" }
-        ],
         number:[
           { required: true, validator:validareCode, trigger: "blur" }
         ],
@@ -689,12 +686,6 @@ export default {
         ],
         departmentId:[
           { required: true, message: "部门不能为空", trigger: "chang" }
-        ],
-        // documentNumber:[
-        //   { required: true, message: "文号不能为空", trigger: "blur" }
-        // ],
-        uniqueCode:[
-          { required: true, validator:validateUniqueCode, trigger: "blur" }
         ],
       },
       upload: {
@@ -850,12 +841,15 @@ export default {
       return res.rows || []
     },
     // 获取部门
+    // async getlistDept() {
+    //   let res = await listDept()
+    //   if (res.code == 200) {
+    //     this.companyOptions = res.data.filter(e => e.parentId == '0')
+    //     this.departOptions = res.data.filter(e => e.parentId !== '0')
+    //   }
+    // },
     async getlistDept() {
-      let res = await listDept()
-      if (res.code == 200) {
-        this.companyOptions = res.data.filter(e => e.parentId == '0')
-        this.departOptions = res.data.filter(e => e.parentId !== '0')
-      }
+
     },
     async getlistUser() {
       let req = await listUser({pageNum: 1, pageSize: 9999})
@@ -873,7 +867,7 @@ export default {
       await this.getlistLocation();
       await this.getlistUser()
       this.cabinetList = await this.getSelectCarrCabinet()
-      await this.getlistDept()
+      // await this.getlistDept()
       this.getDeptTree()
       this.title = "添加载体信息";
     },
@@ -900,7 +894,7 @@ export default {
       this.getDeptTree()
       this.getuserList(9999)
       await this.getlistUser()
-      await this.getlistDept();
+      // await this.getlistDept();
       await this.getlistLocation();
       this.cabinetList = await this.getSelectCarrCabinet()
       getCarrierCheckin(id).then(response => {
@@ -989,19 +983,16 @@ export default {
       this.form.holderName = this.seletUser.find(e=>e.userId == value).nickName
     },
     companyChange(value) {
-      let form = this.companyOptions.find(item => item.deptId == value)
+      console.log(value);
+      let form = this.deptOptions.find(item => item.id === value)
+      console.log("form", form);
       if (form) {
         this.form.companyName = form.deptName
-        console.log(this.form,'this.form')
+        this.departOptions = form.children;
       }
     },
     departChange(value) {
-      console.log(this.departOptions,'departOptionsdepartOptions')
-      let form = this.departOptions.find(item => item.deptId == value)
-      if (form) {
-        console.log(form,'formform')
-        this.form.departmentName = form.deptName
-      }
+      this.form.departmentId = value[value.length - 1];
     },
     secrecyEndTimeChange(value) {
       let day = getDays(null, value)
@@ -1022,6 +1013,17 @@ export default {
     /** 提交按钮 */
     submitForm() {
       if(!this.scopeUserList.length) return this.$message.warning('请选择知悉范围')
+      let checkedNodes = this.$refs['locationIds-cascader'].getCheckedNodes();
+      if (!!checkedNodes&&checkedNodes.length>0) {
+        let item = checkedNodes[0];
+        this.form.locationShow = item.label;
+        while (!!item.parent) {
+          item = item.parent;
+          this.form.locationShow = item.label + '/' + this.form.locationShow;
+        }
+      }
+      // console.log("locationShow",this.form.locationShow);
+      // console.log("locationIds-cascader",checkedNodes);
       this.$refs["form"].validate(valid => {
         if (valid) {
           let cabinetInfo = {}
