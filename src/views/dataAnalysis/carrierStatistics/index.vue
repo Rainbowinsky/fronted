@@ -62,9 +62,8 @@
                 <el-button icon="el-icon-refresh" size="mini" @click="resetQueryList">重置</el-button>
               </el-form-item>
             </el-form>
-            <el-col :span="1.5">
-              <el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport"
-                v-hasPermi="['carrier:carrierInfo:export']">导出</el-button>
+            <el-col :span="1.5" style="margin-bottom: 15px;">
+              <el-button type="warning" plain icon="el-icon-download" size="mini" @click="exportExcel">导出</el-button>
             </el-col>
             <right-toolbar :showSearch.sync="showSearch" @queryTable="getList">
             </right-toolbar>
@@ -120,6 +119,8 @@ import { listData } from "@/api/system/dict/data";
 import { listDept } from "@/api/system/dept";
 import { listLocation } from "@/api/carrier/location";
 import { multiStatistics } from "@/api/carrier/CarrierInfo.js";
+import ExcelJS from "exceljs";
+import { Switch } from "element-ui";
 export default {
   name: "CarrierStatistics",
   data() {
@@ -157,11 +158,28 @@ export default {
       loading: false,
       echartData: [],
       tableList: [],
-      labels: ['izSecurityLevel', 'izType', 'izStatus', 'izDepartmentId', 'izLocationId'],
+      labels: ['izDepartmentId', 'izLocationId', 'izType', 'izSecurityLevel', 'izStatus'],
       options: [
         { label: '日', value: 3 },
         { label: '月', value: 2 },
         { label: '年', value: 1 },
+      ],
+      execelOptions: [
+        {
+          titleMerge: 'A1:C1',
+        },
+        {
+          titleMerge: 'A1:D1',
+        },
+        {
+          titleMerge: 'A1:E1',
+        },
+        {
+          titleMerge: 'A1:F1',
+        },
+        {
+          titleMerge: 'A1:G1',
+        },
       ]
     };
   },
@@ -187,11 +205,9 @@ export default {
           this.areaOptions = this.handleTree(res[2].rows);
         }
         if (res[3].code == 200) {
-          console.log(res[3])
           this.departOptions = res[3].data.filter(e => e.parentId !== '0')
         }
         if (res[4].code == 200) {
-          console.log(res[4])
           this.statusOptions = res[4].rows;
         }
       })
@@ -215,12 +231,12 @@ export default {
     },
 
     async getList() {
-        await multiStatistics(this.queryParams).then(res => {
-          if (res.code == 200) {
-            this.total = res.total
-            this.tableList = res.rows
-          }
-        })
+      await multiStatistics(this.queryParams).then(res => {
+        if (res.code == 200) {
+          this.total = res.total
+          this.tableList = res.rows
+        }
+      })
     },
     resetQueryList() {
       this.resetForm("queryForm");
@@ -238,7 +254,7 @@ export default {
         izDepartmentId: true,
         izLocationId: true,
       };
-      this.labels = ['izSecurityLevel', 'izType', 'izStatus', 'izDepartmentId', 'izLocationId']
+      this.labels = ['izDepartmentId', 'izLocationId', 'izType', 'izSecurityLevel', 'izStatus']
       this.locations = []
       this.handleQueryList();
     },
@@ -303,6 +319,12 @@ export default {
           message: '必须要选择一个内容',
           type: 'warning'
         });
+        this.labels = []
+        this.queryParams.izSecurityLevel = false
+        this.queryParams.izType = false
+        this.queryParams.izStatus = false
+        this.queryParams.izDepartmentId = false
+        this.queryParams.izLocationId = false
         const checkboxList = this.$refs.labelsCheck.$children;
         if (checkboxList.length > 0) {
           const firstLabel = checkboxList[0].label;
@@ -329,7 +351,6 @@ export default {
             this.queryParams.locationShow += value[i]
           }
         }
-        console.log(this.queryParams.locationShow)
       }
     },
     statusValChange(value) {
@@ -342,6 +363,148 @@ export default {
       // this.download('carrier/CarrierInfo/export', {
       //   ...this.queryParams, carrierIds: this.ids
       // }, `载体信息_${new Date().getTime()}.xlsx`)
+    },
+    returnTitle(type) {
+      switch (type) {
+        case "izDepartmentId":
+          return { title: '部门', columns: { width: 30 } };
+        case "izLocationId":
+          return { title: '区域', columns: { width: 30 } };
+        case "izType":
+          return { title: '类型', columns: { width: 10 } };
+        case "izSecurityLevel":
+          return { title: '密级', columns: { width: 10 } };
+        case "izStatus":
+          return { title: '状态', columns: { width: 10 } };
+        default:
+          return null;
+      }
+    },
+
+    returnData(type, obj) {
+      switch (type) {
+        case "izDepartmentId":
+          return obj.departmentName;
+        case "izLocationId":
+          return obj.locationShow;
+        case "izType":
+          return obj.typeName;
+        case "izSecurityLevel":
+          return obj.securityLevelName;
+        case "izStatus":
+          return obj.statusName;
+        case "count":
+          return obj.count;
+        default:
+          // 可根据实际需求修改默认返回值
+          return null;
+      }
+    },
+
+
+
+
+
+    async exportExcel() {
+      if (this.tableList.length == 0) {
+        this.$message({
+          message: '当前无数据可以导出',
+          type: 'warning',
+          duration: 1000
+        })
+        return
+      }
+      const workbook = new ExcelJS.Workbook();
+      // 创建一个工作表 elecel里面可以有多个工作表
+      const worksheet = workbook.addWorksheet("Sheet1");
+      // 定义文章标题
+      const articleTitle = '载体统计多维分析';
+
+      // 合并第一行的前三个单元格
+      worksheet.mergeCells(this.execelOptions[this.labels.length - 1].titleMerge);
+      // 获取合并后的单元格
+      const mergedCell = worksheet.getCell('A1');
+      // 设置合并后单元格的值为文章标题
+      mergedCell.value = articleTitle;
+      // 设置单元格样式，使其内容居中显示
+      mergedCell.alignment = { horizontal: 'center', vertical: 'middle' };
+      // 可以为标题设置字体样式，如加粗、字号等
+      mergedCell.font = { bold: true, size: 18 }
+      let titels = { A: '序号' }
+      let columns = [];
+      columns.push({ width: 10 })
+      for (let i = 0; i < this.labels.length; i++) {
+        let obj = this.returnTitle(this.labels[i]);
+        if (i == 0) {
+          titels.B = obj.title
+        } else if (i == 1) {
+          titels.C = obj.title
+        } else if (i == 2) {
+          titels.D = obj.title
+        } else if (i == 3) {
+          titels.E = obj.title
+        } else if (i == 4) {
+          titels.F = obj.title
+        }
+        columns.push(obj.columns)
+      }
+
+      let length = this.labels.length
+      if (length == 1) {
+        titels.C = '数量'
+      } else if (length == 2) {
+        titels.D = '数量'
+      } else if (length == 3) {
+        titels.E = '数量'
+      } else if (length == 4) {
+        titels.F = '数量'
+      } else if (length == 5) {
+        titels.G = '数量'
+      }
+
+      columns.push({ width: 10 })
+      let excelLabel = titels
+
+      // 设置创建的工作表的表头
+      for (let key in excelLabel) {
+        worksheet.getCell(key + "2").value = excelLabel[key]
+        worksheet.getCell(key + "2").font = { bold: true }
+      }
+
+      for (let i = 0; i < this.tableList.length; i++) {
+        let data = []
+        data.push(i + 1);
+        for (let a = 0; a < this.labels.length; a++) {
+          data.push(this.returnData(this.labels[a], this.tableList[i]));
+        }
+        data.push(this.returnData('count', this.tableList[i]));
+        worksheet.addRow(data);
+      }
+
+      worksheet.columns = columns
+
+      // 导出Excel文件
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8'
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      let str = this.formatDateMethod(new Date());
+      link.download =  "载体统计多维分析" + str + ".xlsx";
+      link.click();
+      URL.revokeObjectURL(url);
+    },
+
+    formatDateMethod(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const hours = String(date.getHours()).padStart(2, '0');
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+      const seconds = String(date.getSeconds()).padStart(2, '0');
+      return `${year}${month}${day}${hours}${minutes}${seconds}`;
     },
 
     handleQuery() {
