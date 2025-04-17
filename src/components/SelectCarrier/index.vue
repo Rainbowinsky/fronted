@@ -260,7 +260,9 @@ export default {
     selectUserChange(value,row) {
       let inoutToName = this.seletUser.find(e=> e.userId == value).nickName
       this.$set(row,this.userField=='distributeTo'? 'distributeToName' : 'inoutToName' ,inoutToName)
-      this.getSelectCellList(row)
+      if(this.userField=='distributeTo') {
+        this.getSelectCellList(row)
+      }
     },
     selectCabinetChange(value,row) {
       let cabinet = this.selectCellList.find(e=> e.targetId == value).cabinet

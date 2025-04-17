@@ -36,6 +36,7 @@ export default class Scoket {
     if (process.env.NODE_ENV == "development") {
       //开发环境
       this.webScoketUrl = `ws://127.0.0.1:8182/websocket/${encryption}`
+      // this.webScoketUrl = `ws://10.168.11.157:8182/websocket/${encryption}`
     } else {
       this.webScoketUrl = `ws://${host}/websocket/"${encryption}`
     }

@@ -2,83 +2,58 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="70px">
       <el-form-item label="载体名称" prop="name">
-        <el-input
-          v-model="queryParams.name"
-          placeholder="请输入载体名称"
-          clearable
-          style="width: 200px;"
-        />
+        <el-input v-model="queryParams.name" placeholder="请输入载体名称" clearable style="width: 200px;" />
       </el-form-item>
       <el-form-item label="rfid" prop="rfid">
-        <el-input
-          v-model="queryParams.rfid"
-          placeholder="请输rfid信息"
-          clearable
-          style="width: 200px;"
-        />
+        <el-input v-model="queryParams.rfid" placeholder="请输rfid信息" clearable style="width: 200px;" />
       </el-form-item>
       <el-form-item label="责任人" prop="responsiblePerson">
-        <el-input
-          v-model="queryParams.responsiblePerson"
-          placeholder="请输入责任人"
-          clearable
-          style="width: 200px;"
-        />
+        <el-input v-model="queryParams.responsiblePerson" placeholder="请输入责任人" clearable style="width: 200px;" />
       </el-form-item>
       <el-form-item label="持有人" prop="holderName">
-        <el-input
-          v-model="queryParams.holderName"
-          placeholder="请输入持有人"
-          clearable
-          style="width: 200px;"
-        />
+        <el-input v-model="queryParams.holderName" placeholder="请输入持有人" clearable style="width: 200px;" />
       </el-form-item>
       <el-form-item label="载体编号" prop="number">
-        <el-input
-          v-model="queryParams.number"
-          placeholder="请输入载体编号信息"
-          clearable
-          style="width: 200px;"
-        />
+        <el-input v-model="queryParams.number" placeholder="请输入载体编号信息" clearable style="width: 200px;" />
       </el-form-item>
       <el-form-item label="载体类型" prop="type">
-        <el-select
-        placeholder="请选择载体类型"
-        v-model="queryParams.type"
-        style="width: 200px;"
-        clearable>
-          <el-option
-          v-for="item in carrierOptions"
-          :key="item.dictValue"
-          :label="item.dictLabel"
-          :value="item.dictValue">
+        <el-select placeholder="请选择载体类型" v-model="queryParams.type" style="width: 200px;" clearable>
+          <el-option v-for="item in carrierOptions" :key="item.dictValue" :label="item.dictLabel"
+            :value="item.dictValue">
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="密级" prop="securityLevel">
-        <el-select
-        style="width: 200px;"
-        placeholder="请选择密级"
-        v-model="queryParams.securityLevel"
+      <el-form-item label="部门" prop="departmentId">
+          <el-select placeholder="请选择部门" v-model="queryParams.departmentId" :disabled="disabled" @change="departValChange"
+          clearable>
+          <el-option v-for="item in departOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId">
+          </el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="区域" >
+        <el-cascader
+        v-model="locationIds"
+        :options="areaOptions"
+        @change="handleAreaChange"
         :disabled="disabled"
-        clearable>
-          <el-option
-          v-for="item in secrecyLevel"
-          :key="item.dictValue"
-          :label="item.dictLabel"
-          :value="item.dictValue">
+        :props="{
+          checkStrictly:true,
+          label:'regionName',
+          value:'regionName',
+        }"
+        clearable></el-cascader>
+      </el-form-item>
+
+      <el-form-item label="密级" prop="securityLevel">
+        <el-select style="width: 200px;" placeholder="请选择密级" v-model="queryParams.securityLevel" :disabled="disabled"
+          clearable>
+          <el-option v-for="item in secrecyLevel" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue">
           </el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="创建时间" prop="date">
-        <el-date-picker
-        style="width: 300px;"
-          v-model="queryParams.date"
-          type="datetimerange"
-          range-separator="至"
-          value-format="yyyy-MM-dd HH:mm:ss"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期">
+        <el-date-picker style="width: 300px;" v-model="queryParams.date" type="datetimerange" range-separator="至"
+          value-format="yyyy-MM-dd HH:mm:ss" start-placeholder="开始日期" end-placeholder="结束日期">
         </el-date-picker>
       </el-form-item>
       <el-form-item>
@@ -131,14 +106,8 @@
           >导入</el-button>
       </el-col> -->
       <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['carrier:carrierInfo:export']"
-        >导出</el-button>
+        <el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport"
+          v-hasPermi="['carrier:carrierInfo:export']">导出</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button type="primary" plain size="mini" @click="help = true">户籍化编码登记程序下载说明</el-button>
@@ -149,7 +118,7 @@
 
     <el-table v-loading="loading" :data="CarrierInfoList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column type="index" label="唯一标识"  width="85" align="center" />
+      <el-table-column type="index" label="唯一标识" width="85" align="center" />
       <el-table-column label="载体名称" align="center" prop="name" />
       <el-table-column label="载体编号" align="center" prop="number" />
       <el-table-column label="rfid" align="center" prop="rfid" />
@@ -158,38 +127,31 @@
       <el-table-column label="载体类型" align="center" prop="typeName" />
       <el-table-column label="密级" align="center" prop="securityLevelName" />
       <el-table-column label="状态" align="center" prop="statusName" />
+      <el-table-column label="部门" align="center" prop="departmentName"/>
+      <el-table-column label="区域" align="center" prop="locationShow"/>
       <el-table-column label="创建时间" align="center" prop="createTime" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <!-- <el-button
+          <el-button
             size="mini"
             type="text"
             @click="handleUpdate(scope.row,'edit')"
             v-hasPermi="['carrier:CarrierInfo:edit']"
-          >修改</el-button> -->
-          <!-- <el-button
+          >修改</el-button>
+          <el-button
             size="mini"
             type="text"
             @click="handleDelete(scope.row)"
             v-hasPermi="['carrier:CarrierInfo:remove']"
             v-if="scope.row.status ==1 || scope.row.status ==0"
-          >删除</el-button> -->
+          >删除</el-button>
           <el-button size="mini" type="text" style="margin-left: 0;" @click="bindEPCInfo(scope.row.id)">绑定标签</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            @click="handleUpdate(scope.row,'view')"
-          >详情</el-button>
+          <el-button size="mini" type="text" @click="handleUpdate(scope.row, 'view')">详情</el-button>
         </template>
       </el-table-column>
     </el-table>
-    <pagination
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+      @pagination="getList" />
 
     <!-- 添加或修改载体信息对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="65%" :before-close="closeDialog" append-to-body>
@@ -204,77 +166,40 @@
           <el-input v-model="form.number" :disabled="disabled" placeholder="请输入载体编号" />
         </el-form-item>
         <el-form-item label="密级" prop="securityLevel">
-          <el-select
-          placeholder="请选择密级"
-          v-model="form.securityLevel"
-          @change="selectChange"
-          :disabled="disabled"
-          clearable>
-            <el-option
-            v-for="item in secrecyLevel"
-            :key="item.dictValue"
-            :label="item.dictLabel"
-            :value="item.dictValue">
+          <el-select placeholder="请选择密级" v-model="form.securityLevel" @change="selectChange" :disabled="disabled"
+            clearable>
+            <el-option v-for="item in secrecyLevel" :key="item.dictValue" :label="item.dictLabel"
+              :value="item.dictValue">
             </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="负责人" prop="responsiblePersonId">
-          <el-select
-          filterable
-          placeholder="请选择负责人"
-          v-model="form.responsiblePersonId"
-          @change="selectUserChange"
-          :disabled="disabled"
-          clearable>
-            <el-option
-            v-for="item in seletUser"
-            :key="item.userId"
-            :label="item.copyUserName"
-            :value="item.userId">
+          <el-select filterable placeholder="请选择负责人" v-model="form.responsiblePersonId" @change="selectUserChange"
+            :disabled="disabled" clearable>
+            <el-option v-for="item in seletUser" :key="item.userId" :label="item.copyUserName" :value="item.userId">
             </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="存放柜子" prop="cabinetGroupIdList">
-          <el-cascader
-          v-model="form.cabinetGroupIdList"
-          :disabled="disabled"
-          :options="cabinetList"
-          :props="{
-            children:'cabinetItemVoList',
-            label:'cabinetName',
-            value:'id',
-          }"
-          ></el-cascader>
+          <el-cascader v-model="form.cabinetGroupIdList" :disabled="disabled" :options="cabinetList" :props="{
+            children: 'cabinetItemVoList',
+            label: 'cabinetName',
+            value: 'id',
+          }"></el-cascader>
           <!-- <el-input v-model="form.cabinetGroupName" :disabled="disabled" placeholder="请选择存放柜子" /> -->
         </el-form-item>
         <el-form-item label="载体类型" prop="type">
-          <el-select
-          placeholder="请选择载体类型"
-          v-model="form.type"
-          @change="selectTypeChange"
-          :disabled="disabled"
-          clearable>
-            <el-option
-            v-for="item in carrierOptions"
-            :key="item.dictValue"
-            :label="item.dictLabel"
-            :value="item.dictValue">
+          <el-select placeholder="请选择载体类型" v-model="form.type" @change="selectTypeChange" :disabled="disabled"
+            clearable>
+            <el-option v-for="item in carrierOptions" :key="item.dictValue" :label="item.dictLabel"
+              :value="item.dictValue">
             </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="当前持有者" prop="holderNameId">
-          <el-select
-          filterable
-          placeholder="请选择持有者"
-          v-model="form.holderNameId"
-          @change="holderNameChange"
-          :disabled="disabled"
-          clearable>
-            <el-option
-            v-for="item in seletUser"
-            :key="item.userId"
-            :label="item.copyUserName"
-            :value="item.userId">
+          <el-select filterable placeholder="请选择持有者" v-model="form.holderNameId" @change="holderNameChange"
+            :disabled="disabled" clearable>
+            <el-option v-for="item in seletUser" :key="item.userId" :label="item.copyUserName" :value="item.userId">
             </el-option>
           </el-select>
         </el-form-item>
@@ -288,69 +213,35 @@
           <el-input v-model="form.documentNumber" :disabled="disabled" placeholder="请输入文号" />
         </el-form-item>
         <el-form-item label="部门" prop="departmentId">
-          <el-select
-          placeholder="请选择部门"
-          v-model="form.departmentId"
-          :disabled="disabled"
-          @change="departChange"
-          clearable>
-            <el-option
-            v-for="item in departOptions"
-            :key="item.deptId"
-            :label="item.deptName"
-            :value="item.deptId">
+          <el-select placeholder="请选择部门" v-model="form.departmentId" :disabled="disabled" @change="departChange"
+            clearable>
+            <el-option v-for="item in departOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId">
             </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="生产单位" prop="companyName">
-          <el-select
-          placeholder="请选择生产单位"
-          v-model="form.companyName"
-          :disabled="disabled"
-          @change="companyChange"
-          clearable>
-            <el-option
-            v-for="item in companyOptions"
-            :key="item.deptId"
-            :label="item.deptName"
-            :value="item.deptId">
+          <el-select placeholder="请选择生产单位" v-model="form.companyName" :disabled="disabled" @change="companyChange"
+            clearable>
+            <el-option v-for="item in companyOptions" :key="item.deptId" :label="item.deptName" :value="item.deptId">
             </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="保密期限截止日期" prop="secrecyEndTime">
-          <el-date-picker clearable
-            v-model="form.secrecyEndTime"
-            @change="secrecyEndTimeChange"
-            type="date"
-            value-format="yyyy-MM-dd"
-            :disabled="disabled"
-            :picker-options="pickerOptions"
-            placeholder="请选择">
+          <el-date-picker clearable v-model="form.secrecyEndTime" @change="secrecyEndTimeChange" type="date"
+            value-format="yyyy-MM-dd" :disabled="disabled" :picker-options="pickerOptions" placeholder="请选择">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="保密期限(天)" prop="secrecyPeriod">
           <el-input v-model="form.secrecyPeriod" disabled placeholder="请输入保密期限(天)" />
         </el-form-item>
         <el-form-item label="载体产生时间" prop="produceTime">
-          <el-date-picker clearable
-            v-model="form.produceTime"
-            type="date"
-            value-format="yyyy-MM-dd"
-            @change="produceTimeChange"
-            :disabled="disabled"
-            :picker-options="pickerStartDate"
-            placeholder="请选择">
+          <el-date-picker clearable v-model="form.produceTime" type="date" value-format="yyyy-MM-dd"
+            @change="produceTimeChange" :disabled="disabled" :picker-options="pickerStartDate" placeholder="请选择">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="使用寿命截至时间" prop="produceEndTime">
-          <el-date-picker clearable
-            v-model="form.produceEndTime"
-            type="date"
-            value-format="yyyy-MM-dd"
-            @change="produceEndTimeChange"
-            :disabled="disabled"
-            :picker-options="pickerEndDate"
-            placeholder="请选择">
+          <el-date-picker clearable v-model="form.produceEndTime" type="date" value-format="yyyy-MM-dd"
+            @change="produceEndTimeChange" :disabled="disabled" :picker-options="pickerEndDate" placeholder="请选择">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="使用寿命" prop="usefulLife">
@@ -365,55 +256,28 @@
             <el-col :span="4" :xs="24">
               <div class="left-tree">
                 <div class="head-container">
-                  <el-input
-                    v-model="deptName"
-                    placeholder="请输入部门名称"
-                    clearable
-                    size="small"
-                    prefix-icon="el-icon-search"
-                    style="margin-bottom: 20px"
-                  />
+                  <el-input v-model="deptName" placeholder="请输入部门名称" clearable size="small" prefix-icon="el-icon-search"
+                    style="margin-bottom: 20px" />
                 </div>
                 <div class="detp-tree">
-                  <el-tree
-                    :data="deptOptions"
-                    :props="defaultProps"
-                    :expand-on-click-node="false"
-                    :filter-node-method="filterNode"
-                    ref="tree"
-                    node-key="id"
-                    default-expand-all
-                    highlight-current
-                    @node-click="handleNodeClick"
-                  />
+                  <el-tree :data="deptOptions" :props="defaultProps" :expand-on-click-node="false"
+                    :filter-node-method="filterNode" ref="tree" node-key="id" default-expand-all highlight-current
+                    @node-click="handleNodeClick" />
                 </div>
               </div>
             </el-col>
             <!--用户数据-->
             <el-col :span="20" :xs="24">
-              <el-form :model="userParams" ref="userForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+              <el-form :model="userParams" ref="userForm" size="small" :inline="true" v-show="showSearch"
+                label-width="68px">
                 <el-form-item label="用户名称" prop="userName">
-                  <el-input
-                    v-model="userParams.userName"
-                    placeholder="请输入用户名称"
-                    clearable
-                    style="width: 240px"
-                    @keyup.enter.native="handleQuery"
-                  />
+                  <el-input v-model="userParams.userName" placeholder="请输入用户名称" clearable style="width: 240px"
+                    @keyup.enter.native="handleQuery" />
                 </el-form-item>
                 <el-form-item label="状态" prop="status">
-                  <el-select
-                    v-model="userParams.status"
-                    placeholder="用户状态"
-                    clearable
-                    style="width: 240px"
-                  >
-                    <el-option
-                      v-for="dict in dict.type.sys_normal_disable"
-                      :key="dict.value"
-                      :label="dict.label"
-                      :value="dict.value"
-                    />
+                  <el-select v-model="userParams.status" placeholder="用户状态" clearable style="width: 240px">
+                    <el-option v-for="dict in dict.type.sys_normal_disable" :key="dict.value" :label="dict.label"
+                      :value="dict.value" />
                   </el-select>
                 </el-form-item>
                 <el-form-item>
@@ -422,13 +286,18 @@
                 </el-form-item>
               </el-form>
               <el-table v-loading="loading" row-key="userId" height="280" ref="userTable" :data="userList"
-              @selection-change="selectionUserChange">
-                <el-table-column :reserve-selection="true" type="selection" :selectable="checkSelectable" width="50" align="center" />
+                @selection-change="selectionUserChange">
+                <el-table-column :reserve-selection="true" type="selection" :selectable="checkSelectable" width="50"
+                  align="center" />
                 <el-table-column label="用户编号" align="center" key="userId" prop="userId" v-if="columns[0].visible" />
-                <el-table-column label="用户名称" align="center" key="userName" prop="userName" v-if="columns[1].visible" :show-overflow-tooltip="true" />
-                <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName" v-if="columns[2].visible" :show-overflow-tooltip="true" />
-                <el-table-column label="单位部门" align="center" key="deptName" prop="dept.deptName" v-if="columns[3].visible" :show-overflow-tooltip="true" />
-                <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber" v-if="columns[4].visible" width="120" />
+                <el-table-column label="用户名称" align="center" key="userName" prop="userName" v-if="columns[1].visible"
+                  :show-overflow-tooltip="true" />
+                <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName" v-if="columns[2].visible"
+                  :show-overflow-tooltip="true" />
+                <el-table-column label="单位部门" align="center" key="deptName" prop="dept.deptName"
+                  v-if="columns[3].visible" :show-overflow-tooltip="true" />
+                <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber"
+                  v-if="columns[4].visible" width="120" />
                 <el-table-column label="状态" align="center" key="status" v-if="columns[5].visible">
                   <template slot-scope="scope">
                     <div>{{ scope.row.status === "0" ? "启用" : "停用" }}</div>
@@ -440,42 +309,36 @@
                   </template>
                 </el-table-column>
               </el-table>
-              <pagination
-                v-show="userPages.total>0"
-                :total="userPages.total"
-                :page.sync="userPages.pageNum"
-                :limit.sync="userPages.pageSize"
-                @pagination="getuserList('curr')"
-              />
+              <pagination v-show="userPages.total > 0" :total="userPages.total" :page.sync="userPages.pageNum"
+                :limit.sync="userPages.pageSize" @pagination="getuserList('curr')" />
             </el-col>
           </el-row>
         </div>
       </div>
       <div v-else>
         <el-table v-loading="loading" row-key="userId" height="280" ref="userTable" :data="form.scopeList">
-        <el-table-column label="用户编号" align="center" key="userId" prop="userId" v-if="columns[0].visible" />
-        <el-table-column label="用户名称" align="center" key="userName" prop="userName" v-if="columns[1].visible" :show-overflow-tooltip="true" />
-        <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName" v-if="columns[2].visible" :show-overflow-tooltip="true" />
-        <el-table-column label="单位部门" align="center" key="deptName" prop="dept.deptName" v-if="columns[3].visible" :show-overflow-tooltip="true" />
-        <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber" v-if="columns[4].visible" width="120" />
-        <el-table-column label="状态" align="center" key="status" v-if="columns[5].visible">
-          <template slot-scope="scope">
-            <div>{{ scope.row.status === "0" ? "启用" : "停用" }}</div>
-          </template>
-        </el-table-column>
-        <el-table-column label="创建时间" align="center" prop="createTime" v-if="columns[6].visible" width="160">
-          <template slot-scope="scope">
-            <span>{{ parseTime(scope.row.createTime) }}</span>
-          </template>
-        </el-table-column>
+          <el-table-column label="用户编号" align="center" key="userId" prop="userId" v-if="columns[0].visible" />
+          <el-table-column label="用户名称" align="center" key="userName" prop="userName" v-if="columns[1].visible"
+            :show-overflow-tooltip="true" />
+          <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName" v-if="columns[2].visible"
+            :show-overflow-tooltip="true" />
+          <el-table-column label="单位部门" align="center" key="deptName" prop="dept.deptName" v-if="columns[3].visible"
+            :show-overflow-tooltip="true" />
+          <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber" v-if="columns[4].visible"
+            width="120" />
+          <el-table-column label="状态" align="center" key="status" v-if="columns[5].visible">
+            <template slot-scope="scope">
+              <div>{{ scope.row.status === "0" ? "启用" : "停用" }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column label="创建时间" align="center" prop="createTime" v-if="columns[6].visible" width="160">
+            <template slot-scope="scope">
+              <span>{{ parseTime(scope.row.createTime) }}</span>
+            </template>
+          </el-table-column>
         </el-table>
-        <pagination
-          v-show="userPages.total>0"
-          :total="userPages.total"
-          :page.sync="userPages.pageNum"
-          :limit.sync="userPages.pageSize"
-          @pagination="getuserList('curr')"
-        />
+        <pagination v-show="userPages.total > 0" :total="userPages.total" :page.sync="userPages.pageNum"
+          :limit.sync="userPages.pageSize" @pagination="getuserList('curr')" />
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm" v-if="!disabled">提交</el-button>
@@ -484,24 +347,14 @@
     </el-dialog>
 
     <el-dialog :title="upload.title" :visible.sync="upload.open" width="400px" append-to-body>
-      <el-upload
-        ref="upload"
-        :limit="1"
-        accept=".xlsx, .xls"
-        :headers="upload.headers"
-        :action="upload.url"
-        :disabled="upload.isUploading"
-        :before-remove="beforeRemove"
-        :on-progress="handleFileUploadProgress"
-        :on-success="handleFileSuccess"
-        :on-error="handleOnError"
-        :file-list="upload.fileList"
-        :auto-upload="false"
-      >
+      <el-upload ref="upload" :limit="1" accept=".xlsx, .xls" :headers="upload.headers" :action="upload.url"
+        :disabled="upload.isUploading" :before-remove="beforeRemove" :on-progress="handleFileUploadProgress"
+        :on-success="handleFileSuccess" :on-error="handleOnError" :file-list="upload.fileList" :auto-upload="false">
         <el-button size="small" type="primary">点击上传</el-button>
         <div class="el-upload__tip" slot="tip">
           <span>仅允许导入xls、xlsx格式文件。</span>
-          <el-link type="primary" :underline="false" style="font-size:12px;vertical-align: baseline;" @click="importTemplate">下载模板</el-link>
+          <el-link type="primary" :underline="false" style="font-size:12px;vertical-align: baseline;"
+            @click="importTemplate">下载模板</el-link>
         </div>
       </el-upload>
       <div slot="footer" class="dialog-footer">
@@ -510,33 +363,18 @@
       </div>
     </el-dialog>
     <!-- 发卡器 说明 -->
-    <el-dialog
-      :close-on-click-modal="false"
-      title="RFID登记程序下载说明"
-      :visible.sync="help"
-      width="50%"
-      append-to-body
-    >
+    <el-dialog :close-on-click-modal="false" title="RFID登记程序下载说明" :visible.sync="help" width="50%" append-to-body>
       <ul style="height: 60vh; overflow-y: auto; padding-right: 20px">
         <li v-for="(item, index) in helpList" :key="index">
           <p>
             点击
-            <el-link
-              :underline="false"
-              style="margin-bottom: 3px"
-              type="primary"
-              v-show="item.btnTitle"
-            >{{ item.btnTitle }}
-            </el-link
-            >
+            <el-link :underline="false" style="margin-bottom: 3px" type="primary" v-show="item.btnTitle">{{
+              item.btnTitle }}
+            </el-link>
             按钮,
             {{ item.title }}
           </p>
-          <el-image
-            class="helpImage"
-            :src="item.imgUrl"
-            :preview-src-list="[item.imgUrl]"
-          >
+          <el-image class="helpImage" :src="item.imgUrl" :preview-src-list="[item.imgUrl]">
           </el-image>
           <!-- <img class="helpImage"  alt="" /> -->
           <el-divider></el-divider>
@@ -554,10 +392,12 @@
 import { getToken } from "@/utils/auth";
 import { listData } from "@/api/system/dict/data";
 import { listUser, deptTreeSelect } from "@/api/system/user";
-import { listCarrierInfo, getCarrierInfo, delCarrierInfo, addCarrierInfo, updateCarrierInfo,getSelectCarrCabinet,carrierBindEpc } from "@/api/carrier/CarrierInfo";
+import { listCarrierInfo, getCarrierInfo, delCarrierInfo, addCarrierInfo, updateCarrierInfo, getSelectCarrCabinet, carrierBindEpc } from "@/api/carrier/CarrierInfo";
 import { listDept } from "@/api/system/dept";
+import { listLocation } from "@/api/carrier/location";
 import { getDays } from "@/utils/index";
 import axios from 'axios'
+import { getParentsById } from "@/utils/ruoyi.js";
 
 export default {
   name: "CarrierInfo",
@@ -601,7 +441,8 @@ export default {
       // 是否显示弹出层
       open: false,
       // 查询参数
-      carrierOptions:[],
+      areaOptions: [],
+      carrierOptions: [],
       queryParams: {
         pageNum: 1,
         pageSize: 10,
@@ -609,52 +450,55 @@ export default {
         number: null,
         rfid: null,
         type: null,
-        securityLevel:'',
-        date:[],
-        responsiblePerson:null,
-holderName:null
+        securityLevel: '',
+        date: [],
+        responsiblePerson: null,
+        holderName: null,
+        departmentId:null,
+        pathName:null,
       },
-      disabled:false,
+      locationIds:[],
+      disabled: false,
       // 表单参数
       form: {
         cabinetGroupName: '',
         deviceSerialNumber: '',
         documentNumber: '',
-        departmentId:'',
-        departmentName:'',
-        uniqueCode:'',
-        name:'',
-        number:'',
+        departmentId: '',
+        departmentName: '',
+        uniqueCode: '',
+        name: '',
+        number: '',
         rfid: '',
-        responsiblePerson:'',
-        responsiblePersonId:'',
+        responsiblePerson: '',
+        responsiblePersonId: '',
         secrecyPeriod: '',
-        securityLevel:'',
-        securityLevelName:'',
-        companyName:'',
+        securityLevel: '',
+        securityLevelName: '',
+        companyName: '',
         type: '',
-        typeName:'',
+        typeName: '',
         usefulLife: '',
         holderNameId: '',
-        holderName:'',
+        holderName: '',
         produceEndTime: '',
         produceTime: '',
-        secrecyEndTime:'',
-        cabinetGroupIdList:[],
+        secrecyEndTime: '',
+        cabinetGroupIdList: [],
       },
-      secrecyLevel:[],
+      secrecyLevel: [],
       deptOptions: [],
       defaultProps: {
         children: "children",
         label: "label"
       },
-      deptName:'',
+      deptName: '',
       userList: [],
-      seletUser:[],
-      scopeUserList:[],
-      cabinetList:[],
+      seletUser: [],
+      scopeUserList: [],
+      cabinetList: [],
       companyOptions: [],
-      departOptions:[],
+      departOptions: [],
       userParams: {
         userName: undefined,
         phonenumber: undefined,
@@ -664,13 +508,14 @@ holderName:null
       userPages: {
         pageNum: 1,
         pageSize: 10,
-        total:0
+        total: 0
       },
       pickerOptions: {
         disabledDate(time) {
           return time.getTime() < new Date().getTime() - 86400000;
         }
       },
+
       pickerStartDate: this.disabledStartDate(),
       pickerEndDate: this.disabledEndDate(),
       columns: [
@@ -687,10 +532,10 @@ holderName:null
         name: [
           { required: true, message: "载体名称不能为空", trigger: "blur" }
         ],
-        deviceSerialNumber:[
+        deviceSerialNumber: [
           { required: true, message: "sn码不能为空", trigger: "blur" }
         ],
-        number:[
+        number: [
           { required: true, message: "载体编号不能为空", trigger: "blur" }
         ],
         type: [
@@ -699,10 +544,10 @@ holderName:null
         rfid: [
           { required: true, message: "rfid编码不能为空", trigger: "blur" }
         ],
-        responsiblePersonId:[
+        responsiblePersonId: [
           { required: true, message: "责任人不能为空", trigger: "change" }
         ],
-        cabinetGroupIdList:[
+        cabinetGroupIdList: [
           { required: true, message: "存放柜子不能为空", trigger: "change" }
         ],
         secrecyPeriod: [
@@ -711,31 +556,31 @@ holderName:null
         produceEndTime: [
           { required: true, message: " 使用寿命截至时间", trigger: "change" }
         ],
-        produceTime:[
+        produceTime: [
           { required: true, message: "载体产生时间", trigger: "change" }
         ],
-        secrecyEndTime:[
+        secrecyEndTime: [
           { required: true, message: "保密期限截止日期", trigger: "change" }
         ],
-        securityLevel:[
+        securityLevel: [
           { required: true, message: "密级不能为空", trigger: "change" }
         ],
-        usefulLife:[
+        usefulLife: [
           { required: true, message: "使用寿命不能为空", trigger: "blur" }
         ],
-        holderNameId:[
+        holderNameId: [
           { required: true, message: "当前持有者不能为空", trigger: "chang" }
         ],
-        companyName:[
+        companyName: [
           { required: true, message: "生产单位不能为空", trigger: "chang" }
         ],
-        departmentId:[
+        departmentId: [
           { required: true, message: "部门不能为空", trigger: "chang" }
         ],
-        documentNumber:[
+        documentNumber: [
           { required: true, message: "文号不能为空", trigger: "blur" }
         ],
-        uniqueCode:[
+        uniqueCode: [
           { required: true, message: "唯一码不能为空", trigger: "blur" }
         ],
       },
@@ -746,7 +591,7 @@ holderName:null
         title: "",
         // 是否禁用上传
         isUploading: false,
-        fileList:[],
+        fileList: [],
         // 设置上传的请求头部
         headers: { Authorization: "Bearer " + getToken() },
         // 上传的地址
@@ -764,8 +609,15 @@ holderName:null
   created() {
     this.listData()
     this.getList();
+    this.getlistLocation();
+    
   },
   methods: {
+    //增加区域查询
+    async getlistLocation() {
+      let res = await listLocation()
+      this.areaOptions = this.handleTree(res.rows);
+    },
     disabledStartDate() {
       let that = this
       return {
@@ -804,14 +656,16 @@ holderName:null
       this.loading = true;
       let params = {
         ...this.queryParams,
-        startTime: this.queryParams.date.length? this.queryParams.date[0] : '',
-        endTime: this.queryParams.date.length? this.queryParams.date[1] : '',
+        startTime: this.queryParams.date.length ? this.queryParams.date[0] : '',
+        endTime: this.queryParams.date.length ? this.queryParams.date[1] : '',
       }
       listCarrierInfo(params).then(response => {
         this.CarrierInfoList = response.rows;
         this.total = response.total;
         this.loading = false;
       });
+
+      this.getlistDept();
     },
     // 取消按钮
     closeDialog() {
@@ -842,14 +696,14 @@ holderName:null
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     selectUserChange(value) {
-      this.form.responsiblePerson = this.seletUser.find(e=>e.userId == value).nickName
+      this.form.responsiblePerson = this.seletUser.find(e => e.userId == value).nickName
     },
     selectionUserChange(row) {
-      console.log(row,'rowrow')
+      console.log(row, 'rowrow')
       this.scopeUserList = row
     },
     checkSelectable() {
@@ -860,7 +714,7 @@ holderName:null
       }
     },
     async getSelectCarrCabinet() {
-      let res = await getSelectCarrCabinet({pageNum: 1, pageSize: 9999})
+      let res = await getSelectCarrCabinet({ pageNum: 1, pageSize: 9999 })
       return res.rows || []
     },
     // 获取部门
@@ -872,8 +726,8 @@ holderName:null
       }
     },
     async getlistUser() {
-      let req = await listUser({pageNum: 1, pageSize: 9999})
-      this.seletUser = req.rows.map(e=>{
+      let req = await listUser({ pageNum: 1, pageSize: 9999 })
+      this.seletUser = req.rows.map(e => {
         return {
           ...e,
           copyUserName: `${e.nickName} (${e.userName})`
@@ -906,13 +760,13 @@ holderName:null
       getCarrierInfo(id).then(response => {
         let form = response.data;
         if (response.data.cabinetGroupId && response.data.cabinetCellId) {
-          form.cabinetGroupIdList = [response.data.cabinetGroupId,response.data.cabinetCellId]
+          form.cabinetGroupIdList = [response.data.cabinetGroupId, response.data.cabinetCellId]
         } else {
           form.cabinetGroupIdList = []
         }
         this.form = form;
         this.scopeUserList = response.data.scopeList || []
-        this.title = type === 'view'? '查看载体信息' : "修改载体信息";
+        this.title = type === 'view' ? '查看载体信息' : "修改载体信息";
         this.open = true;
         this.$nextTick(() => {
           if (this.scopeUserList.length) {
@@ -949,7 +803,7 @@ holderName:null
     },
     deptReset(refresh) {
       this.resetForm("userForm")
-      if(refresh) this.deptQuery()
+      if (refresh) this.deptQuery()
     },
     getuserList() {
       this.loading = true;
@@ -977,7 +831,7 @@ holderName:null
       this.form.typeName = this.carrierOptions.find(item => item.dictValue == value).dictLabel
     },
     holderNameChange(value) {
-      this.form.holderName = this.seletUser.find(e=>e.userId == value).nickName
+      this.form.holderName = this.seletUser.find(e => e.userId == value).nickName
     },
     companyChange(value) {
       let form = this.companyOptions.find(item => item.deptName == value)
@@ -985,6 +839,26 @@ holderName:null
         this.form.companyId = form.deptId
       }
     },
+
+    departValChange(value) {
+      this.queryParams.departmentId = value;
+    },
+    handleAreaChange(value) {
+      if (value.length == 1) {
+        this.queryParams.locationShow = value[0]
+      } else if (value.length > 1) {
+        this.queryParams.locationShow = ''
+        for (let i = 0; i < value.length; i++) {
+          if (i !== value.length - 1) {
+            this.queryParams.locationShow += value[i] + '/'
+          } else {
+            this.queryParams.locationShow += value[i]
+          }
+        }
+        console.log(this.queryParams.locationShow)
+      }
+    },
+
     departChange(value) {
       let form = this.departOptions.find(item => item.parentId == value)
       if (form) {
@@ -1009,14 +883,14 @@ holderName:null
     },
     /** 提交按钮 */
     submitForm() {
-      if(!this.scopeUserList.length) return this.$message.warning('请选择知悉范围')
+      if (!this.scopeUserList.length) return this.$message.warning('请选择知悉范围')
       this.$refs["form"].validate(valid => {
         if (valid) {
           let cabinetInfo = {}
           let list = this.cabinetList.filter(e => e.id == this.form.cabinetGroupIdList[0])
           if (list.length) {
-            this.form.cabinetGroupIdList.forEach(item=>{})
-            let item = list[0].cabinetItemVoList.find(e=> e.id == this.form.cabinetGroupIdList[1])
+            this.form.cabinetGroupIdList.forEach(item => { })
+            let item = list[0].cabinetItemVoList.find(e => e.id == this.form.cabinetGroupIdList[1])
             cabinetInfo.cabinetGroupId = list[0].id
             cabinetInfo.cabinetGroupName = list[0].cabinetName
             if (item) {
@@ -1024,9 +898,15 @@ holderName:null
               cabinetInfo.cabinetCellStorageNumber = item.cabinetName
             }
           }
-          this.form.produceEndTime = this.form.produceEndTime + ' 00:00:00'
-          this.form.produceTime = this.form.produceTime + ' 00:00:00'
-          this.form.secrecyEndTime = this.form.secrecyEndTime + ' 00:00:00'
+          if (this.form.produceEndTime) {
+            this.form.produceEndTime = this.form.produceEndTime + ' 00:00:00'
+          }
+          if (this.form.produceTime) {
+            this.form.produceTime = this.form.produceTime + ' 00:00:00'
+          }
+          if (this.form.secrecyEndTime) {
+            this.form.secrecyEndTime = this.form.secrecyEndTime + ' 00:00:00'
+          }
           if (this.form.id != null) {
             let params = {
               ...this.form,
@@ -1046,7 +926,7 @@ holderName:null
               this.form.scopeList.forEach(item => {
                 let row = this.scopeUserList.find(e => e.userId == item.userId)
                 if (!row) {
-                  params.delScopeList.push({id:item.id})
+                  params.delScopeList.push({ id: item.id })
                 }
               })
             } else {
@@ -1069,9 +949,9 @@ holderName:null
             let params = {
               ...this.form,
               ...cabinetInfo,
-              addScopeList:this.scopeUserList.map(item => {
+              addScopeList: this.scopeUserList.map(item => {
                 return {
-                  userId:item.userId
+                  userId: item.userId
                 }
               })
             }
@@ -1093,12 +973,12 @@ holderName:null
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除？').then(function() {
+      this.$modal.confirm('是否确认删除？').then(function () {
         return delCarrierInfo(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => { });
     },
     /** 导入按钮操作 */
     handleImport() {
@@ -1122,7 +1002,7 @@ holderName:null
     },
     // 文件上传成功处理
     handleFileSuccess(res, file, fileList) {
-      if (res.code !== 200){
+      if (res.code !== 200) {
         this.$modal.msgError(res.msg);
         this.$refs.upload.clearFiles();
         this.upload.isUploading = false;
@@ -1142,7 +1022,7 @@ holderName:null
     /** 导出按钮操作 */
     handleExport() {
       this.download('carrier/CarrierInfo/export', {
-        ...this.queryParams,carrierIds:this.ids
+        ...this.queryParams, carrierIds: this.ids
       }, `载体信息_${new Date().getTime()}.xlsx`)
     },
     download() {
@@ -1177,7 +1057,7 @@ holderName:null
           cancelButtonText: '取消',
           type: 'warning'
         }).then(() => {
-          carrierBindEpc(id, epid,tid).then(res => {
+          carrierBindEpc(id, epid, tid).then(res => {
             if (res.code === 200) {
               that.$message({
                 message: '绑定成功',
@@ -1206,19 +1086,16 @@ holderName:null
 };
 </script>
 <style lang="scss" scoped>
-.left-tree{
+.left-tree {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  .detp-tree{
+
+  .detp-tree {
     flex: 1;
     overflow: auto;
   }
 }
 </style>
-<style lang="scss">
-
-</style>
-
-
+<style lang="scss"></style>

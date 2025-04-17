@@ -103,7 +103,7 @@ export function postExamineWithdraw(data) {
 
 export function carrierBindEpc(id, epc,tid) {
   return request({
-    url: '/carrier/CarrierInfo/bindEPC/' + id + "?epc=" + epc+"?tid="+tid,
+    url: '/carrier/CarrierInfo/bindEPC/' + id + "?epc=" + epc+"&tid="+tid,
     method: 'put'
   })
 }
@@ -115,3 +115,12 @@ export function getSelectCellList(id) {
   })
 }
 
+
+// 查询统计
+export function multiStatistics(data) {
+  return request({
+    url: `/carrier/CarrierInfo/multiStatistics`,
+    method: 'post',
+    params:data
+  })
+}

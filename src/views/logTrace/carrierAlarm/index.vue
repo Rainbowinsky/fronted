@@ -194,7 +194,7 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        izAlert: true
+        izAlert: 1
       },
       total: 0,
       loading: false,

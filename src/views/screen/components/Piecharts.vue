@@ -52,9 +52,18 @@ export default {
           orient: 'vertical',
           left: '5%',
           top: 'center',
-          itemGap: 20,
+          itemGap: 18,
           itemWidth: 15,
-          itemHeight: 15,
+          itemHeight: 13,
+          type: 'scroll', // 启用滚动模式
+          pageIconColor: '#80ceff', // 翻页按钮颜色
+          pageIconInactiveColor: '#7f7f7f', // 禁用的按钮颜色
+          pageIconSize: 12, // 按钮大小
+          pageTextStyle: {
+          color: '#ffffff' // 修改分页信息文字颜色为红色
+          },
+          pageButtonPosition: 'end', // 翻页按钮位置
+          pageFormatter: '{current}/{total}' ,// 分页信息显
           textStyle: {
             fontSize: 12,
             color: "#fff",
@@ -127,5 +136,7 @@ export default {
 .pie-echart{
   width: 100%;
   height: 100%;
+  padding-top: 5px;
 }
+
 </style>

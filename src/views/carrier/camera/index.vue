@@ -330,12 +330,17 @@ export default {
       },
       // 表单参数
       form: {},
-      seletUser: [],
       areaOptions: [],
+<<<<<<< HEAD
       locationOptions: [],
       deviceStatus: [],
       connectStatus: [],
       disabled: false,
+=======
+      locationOptions:[],
+      deviceStatus:[],
+      connectStatus:[],
+>>>>>>> f93d4655567105aa7f5f4376b9d24fb09b2bfe4b
       // 表单校验
       rules: {
         name: [
@@ -640,7 +645,11 @@ export default {
         response.data.connectStatus = response.data.connectStatus.toString()
         this.form = response.data;
 
+<<<<<<< HEAD
         this.$set(this.form, 'locationIds', getParentsById(this.areaOptions, this.form.locationId, 'id'))
+=======
+        this.$set(this.form,'locationIds',getParentsById(this.areaOptions, this.form.locationId,'id'))
+>>>>>>> f93d4655567105aa7f5f4376b9d24fb09b2bfe4b
         // this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId,'id')
         this.open = true;
         this.title = "修改摄像头信息";

@@ -21,7 +21,7 @@
         placeholder="请选择申请类型"
         v-model="queryParams.level"
         clearable>
-          <el-option 
+          <el-option
           v-for="item in levelOption"
           :key="item.dictValue"
           :label="item.dictLabel"
@@ -124,9 +124,9 @@
     <!-- 添加或修改载体出入申请对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="60%" :before-close="cancel" append-to-body>
       <el-form id="printForm" ref="form" class="class_form" :model="form" :rules="rules" label-width="110px" :inline="true">
-        <el-form-item label="申请单号" prop="inoutNumber">
-          <el-input v-model="form.inoutNumber" :disabled="disabled" placeholder="请输入申请单号" />
-        </el-form-item>
+<!--        <el-form-item label="申请单号" prop="inoutNumber">-->
+<!--          <el-input v-model="form.inoutNumber" :disabled="disabled" placeholder="请输入申请单号" />-->
+<!--        </el-form-item>-->
         <el-form-item label="申请标题" prop="inoutTitle">
           <el-input v-model="form.inoutTitle" :disabled="disabled" placeholder="请输入任务标题" />
         </el-form-item>
@@ -334,7 +334,7 @@ export default {
     disabledStartDate() {
       let that = this
       return {
-        disabledDate(time) { 
+        disabledDate(time) {
           // 年份
           if (that.form.returnDate) {
             return time.getTime() > new Date(that.form.returnDate).getTime();
@@ -347,7 +347,7 @@ export default {
     disabledEndDate() {
       let that = this
       return {
-        disabledDate(time) { 
+        disabledDate(time) {
           // 年份
           if (that.form.inoutDate) {
             return time.getTime() < new Date(that.form.inoutDate).getTime() - 8.64e7;

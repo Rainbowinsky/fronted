@@ -182,12 +182,16 @@ export default {
         clearInterval(this.times);
         this.times = null;
         // 关闭scoket
-        this.ws.closeWebsocket()
-        this.ws.unsubscribe('msg')
+        if(this.ws) {
+          this.ws.closeWebsocket()
+          this.ws.unsubscribe('msg')
+        }
         this.$store.dispatch('LogOut').then(() => {
           location.href = '/index';
         })
-      }).catch(() => {});
+      }).catch((e) => {
+        console.log(e)
+      });
     },
     async changeDrop(bool){
       if(!bool){
