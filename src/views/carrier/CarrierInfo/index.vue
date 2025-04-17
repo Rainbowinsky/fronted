@@ -30,16 +30,16 @@
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="区域" prop="locationIds">
+      <el-form-item label="区域" >
         <el-cascader
-        v-model="queryParams.locationIds"
+        v-model="locationIds"
         :options="areaOptions"
         @change="handleAreaChange"
         :disabled="disabled"
         :props="{
           checkStrictly:true,
           label:'regionName',
-          value:'id',
+          value:'regionName',
         }"
         clearable></el-cascader>
       </el-form-item>
@@ -127,6 +127,8 @@
       <el-table-column label="载体类型" align="center" prop="typeName" />
       <el-table-column label="密级" align="center" prop="securityLevelName" />
       <el-table-column label="状态" align="center" prop="statusName" />
+      <el-table-column label="部门" align="center" prop="departmentName"/>
+      <el-table-column label="区域" align="center" prop="locationShow"/>
       <el-table-column label="创建时间" align="center" prop="createTime" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -453,8 +455,9 @@ export default {
         responsiblePerson: null,
         holderName: null,
         departmentId:null,
-        locationId:null,
+        pathName:null,
       },
+      locationIds:[],
       disabled: false,
       // 表单参数
       form: {
@@ -512,6 +515,7 @@ export default {
           return time.getTime() < new Date().getTime() - 86400000;
         }
       },
+
       pickerStartDate: this.disabledStartDate(),
       pickerEndDate: this.disabledEndDate(),
       columns: [
@@ -614,12 +618,6 @@ export default {
       let res = await listLocation()
       this.areaOptions = this.handleTree(res.rows);
     },
-    handleAreaChange(value) {
-      this.queryParams.parentId = ''
-      console.log(value);
-    
-    },
-
     disabledStartDate() {
       let that = this
       return {
@@ -843,8 +841,24 @@ export default {
     },
 
     departValChange(value) {
-      this.queryParams.departmentId = value[value.length - 1];
+      this.queryParams.departmentId = value;
     },
+    handleAreaChange(value) {
+      if (value.length == 1) {
+        this.queryParams.locationShow = value[0]
+      } else if (value.length > 1) {
+        this.queryParams.locationShow = ''
+        for (let i = 0; i < value.length; i++) {
+          if (i !== value.length - 1) {
+            this.queryParams.locationShow += value[i] + '/'
+          } else {
+            this.queryParams.locationShow += value[i]
+          }
+        }
+        console.log(this.queryParams.locationShow)
+      }
+    },
+
     departChange(value) {
       let form = this.departOptions.find(item => item.parentId == value)
       if (form) {

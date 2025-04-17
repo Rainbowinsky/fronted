@@ -71,7 +71,7 @@
 
             <el-table height="500" v-loading="loading" :data="tableList" :queryParams="queryParams">
               <el-table-column prop="departmentName" label="部门" v-if="queryParams.izDepartmentId"></el-table-column>
-              <el-table-column prop="izLocationId" label="区域" v-if="queryParams.izLocationId"></el-table-column>
+              <el-table-column prop="locationShow" label="区域" v-if="queryParams.izLocationId"></el-table-column>
               <el-table-column prop="typeName" label="类型" v-if="queryParams.izType"></el-table-column>
               <el-table-column prop="securityLevelName" label="密级" v-if="queryParams.izSecurityLevel"></el-table-column>
               <el-table-column prop="statusName" label="状态" v-if="queryParams.izStatus"></el-table-column>
@@ -132,6 +132,7 @@ export default {
       statusOptions: [],
       showSearch: true,
       disabled: false,
+      selectStatus: false,
       total: 0,
       queryParams: {
         pageNum: 1,
@@ -214,12 +215,12 @@ export default {
     },
 
     async getList() {
-      await multiStatistics(this.queryParams).then(res => {
-        if (res.code == 200) {
-          this.total = res.total
-          this.tableList = res.rows
-        }
-      })
+        await multiStatistics(this.queryParams).then(res => {
+          if (res.code == 200) {
+            this.total = res.total
+            this.tableList = res.rows
+          }
+        })
     },
     resetQueryList() {
       this.resetForm("queryForm");
@@ -236,8 +237,9 @@ export default {
         izStatus: true,
         izDepartmentId: true,
         izLocationId: true,
-      },
-        this.locations = []
+      };
+      this.labels = ['izSecurityLevel', 'izType', 'izStatus', 'izDepartmentId', 'izLocationId']
+      this.locations = []
       this.handleQueryList();
     },
     setDate() {
@@ -304,11 +306,13 @@ export default {
         const checkboxList = this.$refs.labelsCheck.$children;
         if (checkboxList.length > 0) {
           const firstLabel = checkboxList[0].label;
-          if (!this.queryParams.labels.includes(firstLabel)) {
-            this.queryParams.labels.push(firstLabel);
+          if (!this.labels.includes(firstLabel)) {
+            this.labels.push(firstLabel);
+            this.queryParams.izDepartmentId = true;
           }
         }
       }
+      this.getList();
     },
     departValChange(value) {
       this.queryParams.departmentId = value;
@@ -378,5 +382,4 @@ export default {
 .tab-fade-leave-to {
   opacity: 0;
 }
-
 </style>
