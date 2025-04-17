@@ -42,3 +42,25 @@ export function delInductionDoor(id) {
     method: 'delete'
   })
 }
+// 查询摄像头
+export function selectLocationCameraList(locationId) {
+  return request({
+    url: `/carrier/camera/selectLocationCameraList/${locationId}`,
+    method: 'get'
+  })
+}
+// 查询绑定摄像头
+export function getCameraListByCabinetId(locationId) {
+  return request({
+    url: `/carrier/InductionDoor/getCameraListByIndoorId/${locationId}`,
+    method: 'get'
+  })
+}
+// 绑定摄像头
+export function connectionCamera(data) {
+  return request({
+    url: `/carrier/cabinet/connectionCamera`,
+    method: 'post',
+    data
+  })
+}
