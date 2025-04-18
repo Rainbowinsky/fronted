@@ -41,9 +41,16 @@
       <template slot="action" scope="{scope}">
         <el-row :gutter="20" type="flex" justify="space-between">
           <div class="oveFlowP" style="padding-top: 5px;">
-            {{ scope.row.izHandle ? '已处理' : '未处理' }}
+            <template v-if="scope.row.izHandle">
+              已处理
+            </template>
+            <template v-else>
+              <el-tooltip placement="top" content="点击处理">
+                <el-button @click="showHandlerFrom(scope.row)" size="small">未处理</el-button>
+              </el-tooltip>
+            </template>
           </div>
-          <el-button type="text" v-show="scope.row.izHandle" @click="seeDetail(scope.row)">详情</el-button>
+<!--          <el-button type="text" v-show="scope.row.izHandle" @click="seeDetail(scope.row)">详情</el-button>-->
         </el-row>
       </template>
     </TableComp>
@@ -77,9 +84,27 @@
         </el-descriptions-item>
 
       </el-descriptions>
+      <el-row #footer class="dialog-footer">
+        <el-button @click="dialogVisible = false">关闭</el-button>
+      </el-row>
+    </el-dialog>
+
+    <el-dialog
+      title="告警处理"
+      width="30%"
+      :visible.sync="handlerForm.izShowHandler"
+    >
+      <el-form class="demo-ruleForm" label-width="80px" :model="handlerForm">
+        <el-form-item label="处理结果">
+          <el-input v-model="handlerForm.result"></el-input>
+        </el-form-item>
+      </el-form>
+
       <span slot="footer" class="dialog-footer">
-          <el-button @click="dialogVisible = false">关闭</el-button>
+        <el-button @click="submitHandlerForm">提交</el-button>
+          <el-button @click="cancelHandlerForm">关闭</el-button>
         </span>
+
     </el-dialog>
   </div>
 </template>
@@ -89,12 +114,18 @@ import {
   enumscarrierType,
   enumsorsecurity
 } from "@/api/capture";
+import {handleAlarmLog} from "@/api/carrier/InductionDoor";
 
 export default {
   data() {
     return {
       showSearch: false,
       dialogVisible: false,
+      handlerForm: {
+        id: "",
+        izShowHandler: false,
+        result: ""
+      },
       descriptions: {
         imgList: []
       },
@@ -282,6 +313,31 @@ export default {
         this.total = parseInt(res.data.total)
       })
 
+    },
+    showHandlerFrom(row) {
+      this.handlerForm.izShowHandler = true;
+      this.handlerForm.id = row.id;
+    },
+    submitHandlerForm() {
+      if (!this.handlerForm.result) {
+        this.$modal.alert("请填写处理结果");
+        return;
+      }
+      handleAlarmLog(this.handlerForm.id, this.handlerForm.result).then(e => {
+        if (e.code === 200) {
+          this.$modal.msg("提交成功");
+        } else {
+          this.$modal.alertError(e.msg);
+        }
+      }).finally(() => {
+        this.handlerForm.izShowHandler = false;
+        this.getLists();
+      });
+    },
+    cancelHandlerForm() {
+      this.handlerForm.izShowHandler = false;
+      this.handlerForm.id = "";
+      this.handlerForm.result = "";
     },
   }
 }

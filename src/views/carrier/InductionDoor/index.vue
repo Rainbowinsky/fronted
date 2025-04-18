@@ -17,7 +17,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      
+
       <el-form-item label="品牌" prop="brand">
         <el-input
           v-model="queryParams.brand"
@@ -107,7 +107,7 @@
       <el-table-column label="设备名称" align="center" prop="name" />
       <el-table-column label="设备sn" align="center" prop="sn" />
       <el-table-column label="关联摄像头" align="center" prop="cameraName" />
-      <!-- <el-table-column label="所在区域" align="center" prop="location" /> -->
+       <el-table-column width="200" label="所在区域" align="center" prop="location" />
       <el-table-column label="ip地址" align="center" prop="ip" />
       <el-table-column label="端口" align="center" prop="port" />
       <el-table-column label="品牌" align="center" prop="brand" />
@@ -134,7 +134,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -233,8 +233,8 @@
 </template>
 
 <script>
-import { 
-  listInductionDoor, getInductionDoor, delInductionDoor, 
+import {
+  listInductionDoor, getInductionDoor, delInductionDoor,
   addInductionDoor, updateInductionDoor,selectLocationCameraList,
   getCameraListByCabinetId, connectionCamera
 } from "@/api/carrier/InductionDoor";
@@ -317,7 +317,7 @@ export default {
         name: [
           { required: true, message: "名称不能为空", trigger: "blur" }
         ],
-        
+
       }
     };
   },

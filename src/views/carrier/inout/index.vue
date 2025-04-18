@@ -127,9 +127,9 @@
 <!--        <el-form-item label="申请单号" prop="inoutNumber">-->
 <!--          <el-input v-model="form.inoutNumber" :disabled="disabled" placeholder="请输入申请单号" />-->
 <!--        </el-form-item>-->
-        <el-form-item label="申请标题" prop="inoutTitle">
-          <el-input v-model="form.inoutTitle" :disabled="disabled" placeholder="请输入任务标题" />
-        </el-form-item>
+<!--        <el-form-item label="申请标题" prop="inoutTitle">-->
+<!--          <el-input v-model="form.inoutTitle" :disabled="disabled" placeholder="请输入任务标题" />-->
+<!--        </el-form-item>-->
         <el-form-item label="用途" prop="purpose">
           <el-input v-model="form.purpose" :disabled="disabled" placeholder="请输申请用途" />
         </el-form-item>
@@ -272,12 +272,12 @@ export default {
       },
       // 表单校验
       rules: {
-        inoutNumber: [
-          { required: true, message: "申请单号不能为空", trigger: "blur" }
-        ],
-        inoutTitle: [
-          { required: true, message: "标题不能为空", trigger: "blur" }
-        ],
+        // inoutNumber: [
+        //   { required: true, message: "申请单号不能为空", trigger: "blur" }
+        // ],
+        // inoutTitle: [
+        //   { required: true, message: "标题不能为空", trigger: "blur" }
+        // ],
         inoutDate: [
           { required: true, message: "预计带出时间不能为空", trigger: "blur" }
         ],

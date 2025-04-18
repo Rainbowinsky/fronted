@@ -159,9 +159,9 @@
 <!--          <el-form-item label="申请单号" prop="borrowNumber">-->
 <!--            <el-input v-model="form.borrowNumber" :disabled="disabled" placeholder="请输入申请单号" />-->
 <!--          </el-form-item>-->
-          <el-form-item label="申请标题" prop="borrowTitle">
-            <el-input v-model="form.borrowTitle" :disabled="disabled" placeholder="请输入借阅申请标题" />
-          </el-form-item>
+<!--          <el-form-item label="申请标题" prop="borrowTitle">-->
+<!--            <el-input v-model="form.borrowTitle" :disabled="disabled" placeholder="请输入借阅申请标题" />-->
+<!--          </el-form-item>-->
           <el-form-item label="用途" prop="purpose">
             <el-input v-model="form.purpose" :disabled="disabled" placeholder="请输申请用途" />
           </el-form-item>
@@ -311,9 +311,9 @@ export default {
         // borrowNumber: [
         //   { required: true, message: "申请单号不能为空", trigger: "blur" }
         // ],
-        borrowTitle: [
-          { required: true, message: "标题不能为空", trigger: "blur" }
-        ],
+        // borrowTitle: [
+        //   { required: true, message: "标题不能为空", trigger: "blur" }
+        // ],
         // applicant: [
         //   { required: true, message: "申请人不能为空", trigger: "blur" }
         // ],
