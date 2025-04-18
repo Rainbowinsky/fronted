@@ -27,7 +27,7 @@
       </el-form-item>
       <!-- <el-form-item label="申请类型" prop="level">
         <el-select v-model="queryParams.level" clearable placeholder="请选择申请类型">
-          <el-option 
+          <el-option
             v-for="item in levelOption"
             :key="item.dictValue"
             :label="item.dictLabel"
@@ -129,7 +129,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -145,9 +145,9 @@
           <el-form-item label="申请单号" prop="applyNumber" v-if="disabled">
             <el-input v-model="form.applyNumber" disabled placeholder="请输入申请单号" />
           </el-form-item>
-          <el-form-item label="申请标题" prop="applyTitle">
-            <el-input v-model="form.applyTitle" :disabled="disabled" placeholder="请输入任务标题" />
-          </el-form-item>
+<!--          <el-form-item label="申请标题" prop="applyTitle">-->
+<!--            <el-input v-model="form.applyTitle" :disabled="disabled" placeholder="请输入任务标题" />-->
+<!--          </el-form-item>-->
           <el-form-item label="用途" prop="purpose">
             <el-input v-model="form.purpose" :disabled="disabled" placeholder="请输申请用途" />
           </el-form-item>
@@ -157,7 +157,7 @@
             v-model="form.level"
             :disabled="disabled"
             clearable>
-              <el-option 
+              <el-option
               v-for="item in levelOption"
               :key="item.dictValue"
               :label="item.dictLabel"
@@ -272,7 +272,7 @@ export default {
         purpose: '',
         level:'',
         date:[],
-        remark:'',    
+        remark:'',
         distributeDetailList:[],
       },
       // 表单校验
@@ -280,9 +280,9 @@ export default {
         applyNumber: [
           { required: true, message: "申请单号不能为空", trigger: "blur" }
         ],
-        applyTitle: [
-          { required: true, message: "标题不能为空", trigger: "blur" }
-        ],
+        // applyTitle: [
+        //   { required: true, message: "标题不能为空", trigger: "blur" }
+        // ],
         // allowInout: [
         //   { required: true, message: "是否允许进出不能为空", trigger: "blur" }
         // ],
@@ -384,7 +384,7 @@ export default {
         applyTitle: '',
         purpose: '',
         level:'',
-        remark:'',    
+        remark:'',
         date:[],
         distributeDetailList:[],
       };

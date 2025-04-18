@@ -135,9 +135,9 @@
           <!-- <el-form-item label="申请单号" prop="applyNumber">
             <el-input v-model="form.applyNumber" :disabled="disabled" placeholder="请输入申请单号" />
           </el-form-item> -->
-          <el-form-item label="申请标题" prop="applyTitle">
-            <el-input v-model="form.applyTitle" :disabled="disabled" placeholder="请输入任务标题" />
-          </el-form-item>
+<!--          <el-form-item label="申请标题" prop="applyTitle">-->
+<!--            <el-input v-model="form.applyTitle" :disabled="disabled" placeholder="请输入任务标题" />-->
+<!--          </el-form-item>-->
           <el-form-item label="用途" prop="purpose">
             <el-input v-model="form.purpose" :disabled="disabled" placeholder="请输申请用途" />
           </el-form-item>
@@ -236,7 +236,7 @@
           :page.sync="borrowPages.pageNum"
           :limit.sync="borrowPages.pageSize"
           />
-           @pagination="getScopeCarrier" 
+           @pagination="getScopeCarrier"
       </div> -->
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm" v-if="!disabled">提 交</el-button>
@@ -301,12 +301,12 @@ export default {
       carrCaptureDetailList:[],
       // 表单校验
       rules: {
-        applyNumber: [
-          { required: true, message: "申请单号不能为空", trigger: "blur" }
-        ],
-        applyTitle: [
-          { required: true, message: "标题不能为空", trigger: "blur" }
-        ],
+        // applyNumber: [
+        //   { required: true, message: "申请单号不能为空", trigger: "blur" }
+        // ],
+        // applyTitle: [
+        //   { required: true, message: "标题不能为空", trigger: "blur" }
+        // ],
         captureDate: [
           { required: true, message: "日期不能为空", trigger: "blur" }
         ],
@@ -489,7 +489,7 @@ export default {
         }
       }
       )
-    
+
     },
     changeContainerType(value) {
       if (value) {

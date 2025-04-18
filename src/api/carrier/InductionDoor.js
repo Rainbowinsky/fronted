@@ -64,3 +64,13 @@ export function connectionCamera(data) {
     data
   })
 }
+//处理通道门告警信息
+export function handleAlarmLog(id, result) {
+  return request({
+    method:"POST",
+    url:`/carrier/CarrierOperationLog/handleAlarmLog/${id}`,
+    params:{
+      result: result
+    }
+  })
+}

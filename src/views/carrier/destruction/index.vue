@@ -125,9 +125,9 @@
         <!-- <el-form-item label="申请单号" prop="destructionNumber">
           <el-input v-model="form.destructionNumber" :disabled="disabled" placeholder="请输入申请单号" />
         </el-form-item> -->
-        <el-form-item label="申请标题" prop="destructionTitle">
-          <el-input v-model="form.destructionTitle" :disabled="disabled" placeholder="请输入申请标题" />
-        </el-form-item>
+<!--        <el-form-item label="申请标题" prop="destructionTitle">-->
+<!--          <el-input v-model="form.destructionTitle" :disabled="disabled" placeholder="请输入申请标题" />-->
+<!--        </el-form-item>-->
         <el-form-item label="用途" prop="purpose">
           <el-input v-model="form.purpose" :disabled="disabled" placeholder="请输申请用途" />
         </el-form-item>
@@ -148,7 +148,7 @@
           :disabled="disabled"
           @change="changeDestructionBy"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in seletUser"
             :key="item.userId"
             :label="item.copyUserName"
@@ -296,9 +296,9 @@ export default {
         // destructionNumber: [
         //   { required: true, message: "申请单号不能为空", trigger: "blur" }
         // ],
-        destructionTitle: [
-          { required: true, message: "标题不能为空", trigger: "blur" }
-        ],
+        // destructionTitle: [
+        //   { required: true, message: "标题不能为空", trigger: "blur" }
+        // ],
         destructionDate: [
           { required: true, message: "预计销毁时间不能为空", trigger: "change" }
         ],
@@ -450,7 +450,7 @@ export default {
           this.$nextTick(() => {
             this.$refs.seltCarrier.init()
           })
-        } 
+        }
       });
     },
     handleApprove(row) {
