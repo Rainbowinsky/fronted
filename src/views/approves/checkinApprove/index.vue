@@ -234,8 +234,11 @@
               </el-table-column>
               <el-table-column label="创建时间" align="center" prop="createTime" />
               <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-                <template slot-scope="scope">
+                <!-- <template slot-scope="scope">
                   <el-button size="mini" type="text" @click="handleApprove(scope.row, 'view')">详情</el-button>
+                </template> -->
+                <template slot-scope="scope">
+                  <dict-tag :options="dict.type.order_apply_status" :value="scope.row.applyStatus" />
                 </template>
               </el-table-column>
             </el-table>

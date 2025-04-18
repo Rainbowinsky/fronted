@@ -70,10 +70,13 @@
       <!-- <el-table-column label="申请人" align="center" prop="applicant" /> -->
       <el-table-column label="预计销毁时间" align="center" prop="destructionDate" width="180"></el-table-column>
       <el-table-column label="状态" align="center" prop="stateName">
-        <template slot-scope="{row}">
+        <!-- <template slot-scope="{row}">
           <div style="color: #07c854;">
             {{ row.stateName }}
           </div>
+        </template> -->
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.destruction_status" :value="scope.row.state" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -220,6 +223,7 @@ import SelectCarrier from "@/components/SelectCarrier/index.vue";
 
 export default {
   name: "Destruction",
+  dicts:['destruction_status'],
   data() {
     return {
       // 遮罩层

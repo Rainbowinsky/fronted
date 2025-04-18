@@ -52,10 +52,13 @@
       <!-- <el-table-column label="申请人" align="center" prop="applicant" /> -->
       <el-table-column label="预计申领日期" align="center" prop="inoutDate" width="180"></el-table-column>
       <el-table-column label="状态" align="center" prop="state">
-        <template slot-scope="{row}">
+        <!-- <template slot-scope="{row}">
           <div style="color: #07c854;" v-if="statusOption.length">
             {{statusOption.find(e => e.dictValue == row.state).dictLabel}}
           </div>
+        </template> -->
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.inout_status" :value="scope.row.state" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -148,6 +151,7 @@ import SelectCarrier from "@/components/SelectCarrier/index.vue";
 
 export default {
   name: "Inout",
+  dicts: ['inout_status'],
   data() {
     return {
       // 遮罩层

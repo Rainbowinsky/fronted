@@ -135,8 +135,11 @@
       <el-table-column label="载体类型" align="center" prop="typeName" />
       <el-table-column label="密级" align="center" prop="securityLevelName" />
       <el-table-column label="状态" align="center" prop="applyStatus">
-        <template slot-scope="{row}">
+        <!-- <template slot-scope="{row}">
           <div>{{ row.applyStatus == -1? '已撤销' : row.applyStatus == 0? '审批中' : row.applyStatus == 1? '审批通过' : row.applyStatus == 2? '驳回' : '草稿'}}</div>
+        </template> -->
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.order_apply_status" :value="scope.row.applyStatus" />
         </template>
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="createTime" />
@@ -500,7 +503,7 @@ import {listLocation} from "@/api/carrier/location";
 
 export default {
   name: "CarrierApply",
-  dicts: ['sys_normal_disable', 'sys_user_sex'],
+  dicts: ['sys_normal_disable', 'sys_user_sex','order_apply_status'],
   data() {
     let validareCode = (rule, value, callback) => {
       let regex = /^[^\u4e00-\u9fa5]+$/;

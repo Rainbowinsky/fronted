@@ -43,8 +43,11 @@
       </el-table-column>
       <!-- <el-table-column label="单据状态" align="center" prop="state" /> -->
       <el-table-column label="状态" align="center" prop="stateName" >
-        <template slot-scope="{row}">
+        <!-- <template slot-scope="{row}">
           <div style="color: #07c854;">{{ row.stateName }}</div>
+        </template> -->
+        <template slot-scope="scope">
+          <dict-tag  :options="dict.type.distribute_status" :value="scope.row.state" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -130,6 +133,7 @@ import { listData } from "@/api/system/dict/data";
 
 export default {
   name: "distributeManager",
+  dicts:['distribute_status'],
   data() {
     return {
       // 遮罩层

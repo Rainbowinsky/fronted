@@ -71,8 +71,11 @@
       <el-table-column label="分发开始时间" align="center" prop="distributeStartDate" />
       <el-table-column label="分发结束时间" align="center" prop="distributeEndDate" />
       <el-table-column label="状态" align="center" prop="stateName">
-        <template slot-scope="{row}">
+        <!-- <template slot-scope="{row}">
           <div style="color: #07c854;">{{ row.stateName }}</div>
+        </template> -->
+        <template slot-scope="scope">
+          <dict-tag  :options="dict.type.distribute_status" :value="scope.row.state" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -168,6 +171,7 @@ import SelectCarrier from "@/components/SelectCarrier/index.vue";
 
 export default {
   name: "Distribute",
+  dicts:['distribute_status'],
   data() {
     return {
       flowApprove: false, // true 审批页面

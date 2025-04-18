@@ -80,7 +80,7 @@
                 </el-tag>
               </template> -->
               <template slot-scope="scope">
-                <dict-tag  v-if="statusOption.length" :options="dict.type.borrow_status" :value="scope.row.state" />
+                <dict-tag   :options="dict.type.borrow_status" :value="scope.row.state" />
               </template>
 
 
@@ -193,7 +193,7 @@
                     <!-- 审批完成 -->
                 <!-- </div> -->
                 <template slot-scope="scope">
-                  <dict-tag  v-if="statusOption.length" :options="dict.type.borrow_status" :value="scope.row.state" />
+                  <dict-tag   :options="dict.type.borrow_status" :value="scope.row.state" />
                 </template>
 
               <!-- </template> -->
@@ -306,7 +306,7 @@
                 <!-- </div> -->
               <!-- </template> -->
               <template slot-scope="scope">
-                <dict-tag  v-if="statusOption.length" :options="dict.type.borrow_status" :value="scope.row.state" />
+                <dict-tag  :options="dict.type.borrow_status" :value="scope.row.state" />
               </template>
 
             </el-table-column>

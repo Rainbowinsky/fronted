@@ -89,7 +89,10 @@
       <el-table-column label="预计收缴日期" align="center" prop="captureDate" width="180">
       </el-table-column>
       <!-- <el-table-column label="单据状态" align="center" prop="state" /> -->
-      <el-table-column label="状态" align="center" prop="stateName">
+      <el-table-column label="状态" align="center" prop="state">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.capture_status" :value="scope.row.state" />
+        </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -257,6 +260,7 @@ import SelectCarrier from "@/components/SelectCarrier/index.vue";
 
 export default {
   name: "Borrow",
+  dicts: ['capture_status'],
   data() {
     return {
       // 遮罩层

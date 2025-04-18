@@ -31,10 +31,13 @@
       </el-table-column>
       <!-- <el-table-column label="单据状态" align="center" prop="state" /> -->
       <el-table-column label="状态" align="center" prop="processFlag" >
-        <template slot-scope="{row}">
+        <!-- <template slot-scope="{row}">
           <div style="color: #07c854;" v-if="statusOption.length">
             {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }}
           </div>
+        </template> -->
+        <template slot-scope="scope">
+          <dict-tag   :options="dict.type.borrow_status" :value="scope.row.state" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -130,6 +133,7 @@ import { listData } from "@/api/system/dict/data";
 
 export default {
   name: "Borrow",
+  dicts: ['borrow_status'],
   data() {
     return {
       // 遮罩层
