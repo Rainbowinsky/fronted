@@ -124,3 +124,14 @@ export function multiStatistics(data) {
     params:data
   })
 }
+
+
+
+// 知悉范围载体列表
+export function getResponsibleCarrier(params) {
+  return request({
+    url: '/carrier/CarrierInfo/getResponsibleCarrier',
+    method: 'get',
+    params
+  })
+}
