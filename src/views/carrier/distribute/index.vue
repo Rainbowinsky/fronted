@@ -478,17 +478,29 @@ export default {
     submitForm() {
       this.$refs.form.validate(valid => {
         if (valid) {
+
           let selectList = this.$refs.seltCarrier.selectList
-          let params = {
-            ...this.form,
-            distributeDetailList:selectList.filter(e => e.distributeTo && e.cabinetCellId).map(key => {
+          let distributeDetailList = selectList.filter(e => e.distributeTo && e.cabinetCellIdsName).map(key => {
               return {
                 ...key,
                 carrierSn: key.number,
                 carrierId: key.id,
                 id:'',
               }
-            }),
+            })
+          if(selectList.length > 0) {
+            for(let i = 0; i < selectList.length; i++) {
+              if(!selectList[i].distributeTo) {
+                this.$message.warning(selectList[i].number + '载体未选择接收人')
+                return
+              } else if (!selectList[i].cabinetCellIdsName) {
+                this.$message.warning(selectList[i].number + '载体未选择柜格')
+                return
+              }
+            }
+            let params = {
+            ...this.form,
+            distributeDetailList:distributeDetailList.length > 0 ? distributeDetailList : [],
             distributeStartDate:this.form.date.length? this.form.date[0] : '',
             distributeEndDate:this.form.date.length? this.form.date[1] : '',
           }
@@ -498,6 +510,11 @@ export default {
             this.cancel()
             this.getList();
           });
+          } else {
+            this.$message.warning('请选择载体')
+            return
+          }
+         
         }
       })
     },

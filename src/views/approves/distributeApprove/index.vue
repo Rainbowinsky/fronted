@@ -42,9 +42,10 @@
               <el-table-column label="申请标题" align="center" prop="applyTitle" />
               <el-table-column label="申请用途" align="center" prop="purpose" />
               <el-table-column label="申请类型" align="center" prop="level">
-                <template slot-scope="{row}">
-                  <div>{{ row.level == '0' ? '内部借阅' : '外部借阅' }}</div>
-                </template>
+                <!-- <template slot-scope="{row}">
+                  <div>{{ row.level == '1' ? '内部分发' : '外部分发' }}</div>
+                </template> -->
+                <div> 载体分发</div>
               </el-table-column>
               <el-table-column label="申请人" align="center" prop="applicantName" />
               <el-table-column label="经办人" align="center" prop="operators" />
@@ -111,9 +112,10 @@
               <el-table-column label="申请用途" align="center" prop="purpose" />
               <!-- <el-table-column label="申请类型" align="center" prop="levelName" /> -->
               <el-table-column label="申请类型" align="center" prop="level">
-                <template slot-scope="{row}">
+                <!-- <template slot-scope="{row}">
                   <div>{{ row.level == '0' ? '内部借阅' : '外部借阅' }}</div>
-                </template>
+                </template> -->
+                <div> 载体分发 </div>
               </el-table-column>
               <el-table-column label="申请人" align="center" prop="applicantName" />
               <el-table-column label="经办人" align="center" prop="operators" />
@@ -182,9 +184,10 @@
               <el-table-column label="申请标题" align="center" prop="applyTitle" />
               <el-table-column label="申请用途" align="center" prop="purpose" />
               <el-table-column label="申请类型" align="center" prop="level">
-                <template slot-scope="{row}">
+                <!-- <template slot-scope="{row}">
                   <div>{{ row.level == '0' ? '内部借阅' : '外部借阅' }}</div>
-                </template>
+                </template> -->
+                <div> 载体分发</div>
               </el-table-column>
               <el-table-column label="申请人" align="center" prop="applicantName" />
               <el-table-column label="经办人" align="center" prop="operators" />

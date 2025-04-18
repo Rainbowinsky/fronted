@@ -153,7 +153,7 @@
 </template>
 <script>
 import { listData } from "@/api/system/dict/data";
-import { getScopeCarrier,getSelectCellList } from "@/api/carrier/CarrierInfo";
+import { getScopeCarrier,getSelectCellList,getResponsibleCarrier } from "@/api/carrier/CarrierInfo";
 
 export default {
   props: {
@@ -201,6 +201,7 @@ export default {
   },
   methods: {
     async init() {
+      this.getSelectCellList(this.$store.getters.userId);
       this.getScopeCarrier()
       this.carrierOptions = await this.getlistData('carrier_type')
       this.secrecyLevel = await this.getlistData('secrecy_level')
@@ -235,7 +236,8 @@ export default {
     async getScopeCarrier() {
       this.loading = true
       let { pageNum, pageSize } = this.carrier
-      let res = await getScopeCarrier({pageNum, pageSize,...this.dialogForm})
+      if(this.userField == 'distributeTo') {
+        let res = await getResponsibleCarrier({pageNum, pageSize,...this.dialogForm})
       if (res.code == 200) {
         this.carrier.list = res.rows
         this.carrier.total = res.total
@@ -245,6 +247,20 @@ export default {
         })
       }
       this.loading = false
+      } else {
+        let res = await getScopeCarrier({pageNum, pageSize,...this.dialogForm})
+      if (res.code == 200) {
+        this.carrier.list = res.rows
+        this.carrier.total = res.total
+        this.carrier.list.forEach(item => {
+          let idx = this.selectList.findIndex(i => i.id == item.id)
+          if(idx > -1) this.$set(item,'selectState',true)
+        })
+      }
+      this.loading = false
+      }
+
+     
     },
     selectChange(value) {
       this.dialogForm.securityLevelName = this.secrecyLevel.find(item => item.dictValue == value).dictLabel
@@ -260,16 +276,14 @@ export default {
     selectUserChange(value,row) {
       let inoutToName = this.seletUser.find(e=> e.userId == value).nickName
       this.$set(row,this.userField=='distributeTo'? 'distributeToName' : 'inoutToName' ,inoutToName)
-      if(this.userField=='distributeTo') {
-        this.getSelectCellList(row)
-      }
     },
     selectCabinetChange(value,row) {
       let cabinet = this.selectCellList.find(e=> e.targetId == value).cabinet
+      let targetId = this.selectCellList.find(e=> e.targetId == value).targetId
       this.$set(row,'cabinetCellIdsName' ,cabinet)
     },
-    async getSelectCellList(row) {
-      let res = await getSelectCellList(row.distributeTo)
+    async getSelectCellList(id) {
+      let res = await getSelectCellList(id)
       if (res.code == 200) {
         this.selectCellList = res.data || []
       }

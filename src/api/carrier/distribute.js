@@ -5,7 +5,7 @@ export function listDistribute(data) {
   return request({
     url: '/carrier/distribute/list',
     method: 'post',
-    data
+    params:data
   })
 }
 
@@ -14,7 +14,7 @@ export function postDistributeFlowList(data) {
   return request({
     url: '/carrier/distribute/selectDistributeFlowList',
     method: 'post',
-    data
+    params:data
   })
 }
 
@@ -75,7 +75,7 @@ export function postDistributeFlowReccordList(data) {
   return request({
     url: '/carrier/distribute/selectDistributeFlowReccordList',
     method: 'post',
-    data
+    params:data
   })
 }
 
