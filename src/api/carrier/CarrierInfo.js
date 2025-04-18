@@ -124,3 +124,18 @@ export function multiStatistics(data) {
     params:data
   })
 }
+// 生成查询户籍化编码
+export function mediumqueryRFID(id) {
+  return request({
+    url: `/carrier/CarrierInfo/generateCode/`+id,
+    method: 'post',
+  })
+}
+
+export function mediuregisterRfid(data) {
+  return request({
+    url:"/carrier/CarrierInfo/registerRfid",
+    method:'post',
+    data: data
+  })
+}
