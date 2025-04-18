@@ -127,10 +127,20 @@ export function multiStatistics(data) {
 
 
 
-// 知悉范围载体列表
+// 负责人载体列表
 export function getResponsibleCarrier(params) {
   return request({
     url: '/carrier/CarrierInfo/getResponsibleCarrier',
+    method: 'get',
+    params
+  })
+}
+
+
+// 持有人载体列表
+export function getHolderCarrier(params) {
+  return request({
+    url: '/carrier/CarrierInfo/getHolderCarrier',
     method: 'get',
     params
   })

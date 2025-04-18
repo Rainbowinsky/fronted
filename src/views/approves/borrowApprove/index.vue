@@ -74,11 +74,16 @@
             </el-table-column>
             <!-- <el-table-column label="单据状态" align="center" prop="state" /> -->
             <el-table-column label="状态" align="center" prop="state">
-              <template slot-scope="{row}">
+              <!-- <template slot-scope="{row}">
                 <el-tag style="color: #07c854;" v-if="statusOption.length">
                   {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }}
                 </el-tag>
+              </template> -->
+              <template slot-scope="scope">
+                <dict-tag  v-if="statusOption.length" :options="dict.type.borrow_status" :value="scope.row.state" />
               </template>
+
+
             </el-table-column>
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
               <template slot-scope="scope">
@@ -181,13 +186,17 @@
             </el-table-column>
             <!-- <el-table-column label="单据状态" align="center" prop="state" /> -->
             <el-table-column label="状态" align="center" prop="state">
-              <template slot-scope="{row}">
+              <!-- <template slot-scope="{row}"> -->
                 <!-- 后端要求暂时写死 -->
-                <div style="color: #07c854;" v-if="statusOption.length">
+                <!-- <div style="color: #07c854;" v-if="statusOption.length"> -->
                   <!-- {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }} -->
-                    审批完成
-                </div>
-              </template>
+                    <!-- 审批完成 -->
+                <!-- </div> -->
+                <template slot-scope="scope">
+                  <dict-tag  v-if="statusOption.length" :options="dict.type.borrow_status" :value="scope.row.state" />
+                </template>
+
+              <!-- </template> -->
             </el-table-column>
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
               <template slot-scope="scope">
@@ -289,13 +298,17 @@
             </el-table-column>
             <!-- <el-table-column label="单据状态" align="center" prop="state" /> -->
             <el-table-column label="状态" align="center" prop="state">
-              <template slot-scope="{row}">
+              <!-- <template slot-scope="{row}"> -->
                 <!-- 后端要求暂时写死 -->
-                <div style="color: #07c854;" v-if="statusOption.length">
+                <!-- <div style="color: #07c854;" v-if="statusOption.length"> -->
                   <!-- {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }} -->
-                    审批完成
-                </div>
+                    <!-- 审批完成 -->
+                <!-- </div> -->
+              <!-- </template> -->
+              <template slot-scope="scope">
+                <dict-tag  v-if="statusOption.length" :options="dict.type.borrow_status" :value="scope.row.state" />
               </template>
+
             </el-table-column>
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
               <template slot-scope="scope">
@@ -331,6 +344,7 @@ import { mapGetters } from "vuex";
 export default {
   name: "BorrowApprove",
   // dicts: ['borrow_status'],
+  dicts: ['borrow_status'],
   data() {
     return {
       activeName:'1',
@@ -435,6 +449,7 @@ export default {
     this.getList();
     this.getHistoryList();
     this.getMakeCopyList();
+
     // this.bizCodeOption = await this.getlistData('biz_code')
     this.carrierOptions = await this.getlistData('carrier_type')
     this.secrecyLevel = await this.getlistData('secrecy_level')

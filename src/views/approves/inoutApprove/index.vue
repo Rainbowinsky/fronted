@@ -60,10 +60,14 @@
             <!-- <el-table-column label="申请人" align="center" prop="applicant" /> -->
             <el-table-column label="预计申领日期" align="center" prop="inoutDate" width="180"></el-table-column>
             <el-table-column label="状态" align="center" prop="state">
-              <template slot-scope="{row}">
+              <!-- <template slot-scope="{row}">
                 <div style="color: #07c854;" v-if="statusOption.length">
                   {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }}
                 </div>
+              </template> -->
+
+              <template slot-scope="scope">
+                <dict-tag :options="dict.type.inout_status" :value="scope.row.state" />
               </template>
             </el-table-column>
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -152,11 +156,16 @@
             <!-- <el-table-column label="申请人" align="center" prop="applicant" /> -->
             <el-table-column label="预计申领日期" align="center" prop="inoutDate" width="180"></el-table-column>
             <el-table-column label="状态" align="center" prop="state">
-              <template slot-scope="{row}">
+              <!-- <template slot-scope="{row}">
                 <div style="color: #07c854;" v-if="statusOption.length">
                   {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }}
                 </div>
-              </template>
+              </template> -->
+
+                <template slot-scope="scope">
+                  <dict-tag :options="dict.type.inout_status" :value="scope.row.state" />
+                </template>
+
             </el-table-column>
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
               <template slot-scope="scope">
@@ -237,10 +246,13 @@
             <!-- <el-table-column label="申请人" align="center" prop="applicant" /> -->
             <el-table-column label="预计申领日期" align="center" prop="inoutDate" width="180"></el-table-column>
             <el-table-column label="状态" align="center" prop="state">
-              <template slot-scope="{row}">
+              <!-- <template slot-scope="{row}">
                 <div style="color: #07c854;" v-if="statusOption.length">
                   {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }}
                 </div>
+              </template> -->
+              <template slot-scope="scope">
+                <dict-tag :options="dict.type.inout_status" :value="scope.row.state" />
               </template>
             </el-table-column>
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -275,6 +287,7 @@ import { listData } from "@/api/system/dict/data";
 import { mapGetters } from "vuex";
 export default {
   name: "InoutApprove",
+  dicts: ['inout_status'],
   data() {
     return {
       activeName:'1',
@@ -406,7 +419,7 @@ export default {
     },
     async getMakeCopyList() {
       this.loading = true;
-      let res = await getExamineInoutRecords(this.makeCopyParams)
+      let res = await getExamineInoutCopys(this.makeCopyParams)
       this.makeCopy.list = res.rows;
       this.makeCopy.total = res.total;
       this.loading = false;

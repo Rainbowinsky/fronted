@@ -39,11 +39,15 @@
             <el-table-column label="申请人" align="center" prop="applicantName" />
             <el-table-column label="申请用途" align="center" prop="purpose" />
             <el-table-column label="预计销毁时间" align="center" prop="destructionDate" width="180"></el-table-column>
-            <el-table-column label="状态" align="center" prop="stateName">
-              <template slot-scope="{row}">
+            <el-table-column label="状态" align="center" prop="state">
+              <!-- <template slot-scope="{row}">
                 <div style="color: #07c854;">
                   {{ row.stateName }}
                 </div>
+              </template> -->
+
+              <template slot-scope="scope">
+                <dict-tag :options="dict.type.destruction_status" :value="scope.row.state" />
               </template>
             </el-table-column>
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -112,11 +116,15 @@
             <el-table-column label="申请用途" align="center" prop="purpose" />
             <el-table-column label="预计销毁时间" align="center" prop="destructionDate" width="180"></el-table-column>
             <el-table-column label="状态" align="center" prop="stateName">
-              <template slot-scope="{row}">
+              <!-- <template slot-scope="{row}">
                 <div style="color: #07c854;">
                   {{ row.stateName }}
                 </div>
+              </template> -->
+              <template slot-scope="scope">
+                <dict-tag :options="dict.type.destruction_status" :value="scope.row.state" />
               </template>
+
             </el-table-column>
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
               <template slot-scope="scope">
@@ -183,10 +191,14 @@
             <el-table-column label="申请用途" align="center" prop="purpose" />
             <el-table-column label="预计销毁时间" align="center" prop="destructionDate" width="180"></el-table-column>
             <el-table-column label="状态" align="center" prop="stateName">
-              <template slot-scope="{row}">
+              <!-- <template slot-scope="{row}">
                 <div style="color: #07c854;">
                   {{ row.stateName }}
                 </div>
+              </template> -->
+
+              <template slot-scope="scope">
+                <dict-tag :options="dict.type.destruction_status" :value="scope.row.state" />
               </template>
             </el-table-column>
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -369,6 +381,7 @@ import { listUser } from "@/api/system/user";
 import { mapGetters } from "vuex";
 export default {
   name: "DestructionApprove",
+  dicts:['destruction_status'],
   data() {
     return {
       activeName: "1",

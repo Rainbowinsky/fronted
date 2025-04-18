@@ -48,13 +48,17 @@
                 <div> 载体分发</div>
               </el-table-column>
               <el-table-column label="申请人" align="center" prop="applicantName" />
-              <el-table-column label="经办人" align="center" prop="operators" />
+              <!-- <el-table-column label="经办人" align="center" prop="operators" /> -->
               <el-table-column label="分发开始时间" align="center" prop="distributeStartDate" />
               <el-table-column label="分发结束时间" align="center" prop="distributeEndDate" />
               <el-table-column label="状态" align="center" prop="stateName">
-                <template slot-scope="{row}">
+                <!-- <template slot-scope="{row}">
                   <div style="color: #07c854;">{{ row.stateName }}</div>
+                </template> -->
+                <template slot-scope="scope">
+                  <dict-tag  :options="dict.type.distribute_status" :value="scope.row.state" />
                 </template>
+
               </el-table-column>
               <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
                 <template slot-scope="scope">
@@ -118,13 +122,17 @@
                 <div> 载体分发 </div>
               </el-table-column>
               <el-table-column label="申请人" align="center" prop="applicantName" />
-              <el-table-column label="经办人" align="center" prop="operators" />
+              <!-- <el-table-column label="经办人" align="center" prop="operators" /> -->
               <el-table-column label="分发开始时间" align="center" prop="distributeStartDate" />
               <el-table-column label="分发结束时间" align="center" prop="distributeEndDate" />
               <el-table-column label="状态" align="center" prop="stateName">
-                <template slot-scope="{row}">
+                <!-- <template slot-scope="{row}">
                   <div style="color: #07c854;">{{ row.stateName }}</div>
+                </template> -->
+                <template slot-scope="scope">
+                  <dict-tag  :options="dict.type.distribute_status" :value="scope.row.state" />
                 </template>
+
               </el-table-column>
               <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
                 <template slot-scope="scope">
@@ -190,12 +198,15 @@
                 <div> 载体分发</div>
               </el-table-column>
               <el-table-column label="申请人" align="center" prop="applicantName" />
-              <el-table-column label="经办人" align="center" prop="operators" />
+              <!-- <el-table-column label="经办人" align="center" prop="operators" /> -->
               <el-table-column label="分发开始时间" align="center" prop="distributeStartDate" />
               <el-table-column label="分发结束时间" align="center" prop="distributeEndDate" />
               <el-table-column label="状态" align="center" prop="stateName">
-                <template slot-scope="{row}">
+                <!-- <template slot-scope="{row}">
                   <div style="color: #07c854;">{{ row.stateName }}</div>
+                </template> -->
+                <template slot-scope="scope">
+                  <dict-tag  :options="dict.type.distribute_status" :value="scope.row.state" />
                 </template>
               </el-table-column>
               <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -342,6 +353,7 @@ import { listUser } from "@/api/system/user";
 import { mapGetters } from "vuex";
 export default {
   name: "DistributeApprove",
+  dicts: ['distribute_status'],
   data() {
     return {
       activeName: "1",
