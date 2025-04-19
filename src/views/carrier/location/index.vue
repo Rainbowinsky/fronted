@@ -49,7 +49,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item> -->
-      
+
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -126,7 +126,7 @@
       <!-- <el-table-column label="地理位置" align="center" prop="location" />
       <el-table-column label="楼栋" align="center" prop="building" />
       <el-table-column label="门牌科室" align="center" prop="room" /> -->
-      <el-table-column label="位置描述" align="center" prop="desc" />
+      <el-table-column label="位置描述" align="center" prop="room" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -153,7 +153,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <!-- <pagination
       v-show="total>0"
       :total="total"
@@ -192,7 +192,7 @@
           <el-input v-model="form.room" placeholder="请输入门牌，科室" />
         </el-form-item> -->
         <el-form-item label="位置描述" prop="desc">
-          <el-input v-model="form.desc" placeholder="请输入位置描述" />
+          <el-input v-model="form.room" placeholder="请输入位置描述" />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
