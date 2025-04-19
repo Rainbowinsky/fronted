@@ -106,7 +106,7 @@
         </el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="primary" plain size="mini" @click="help = true">户籍化编码登记程序下载说明</el-button>
+        <el-button type="primary" plain size="mini" @click="help = true">驱动程序下载</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList">
       </right-toolbar>
@@ -430,28 +430,40 @@
       </div>
     </el-dialog>
     <!-- 发卡器 说明 -->
-    <el-dialog :close-on-click-modal="false" title="RFID登记程序下载说明" :visible.sync="help" width="50%" append-to-body>
-      <ul style="height: 60vh; overflow-y: auto; padding-right: 20px">
-        <li v-for="(item, index) in helpList" :key="index">
-          <p>
-            点击
-            <el-link :underline="false" style="margin-bottom: 3px" type="primary" v-show="item.btnTitle">{{
-              item.btnTitle
-            }}
-            </el-link>
-            按钮,
-            {{ item.title }}
-          </p>
-          <el-image class="helpImage" :src="item.imgUrl" :preview-src-list="[item.imgUrl]">
-          </el-image>
-          <!-- <img class="helpImage"  alt="" /> -->
-          <el-divider></el-divider>
-        </li>
-      </ul>
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="download">下载程序zip包</el-button>
-        <el-button @click="help = false">取 消</el-button>
-      </div>
+    <el-dialog  :close-on-click-modal="false" title="下载" center :visible.sync="help" width="40%" append-to-body>
+<!--      <ul style="height: 60vh; overflow-y: auto; padding-right: 20px">-->
+<!--        <li v-for="(item, index) in helpList" :key="index">-->
+<!--          <p>-->
+<!--            点击-->
+<!--            <el-link :underline="false" style="margin-bottom: 3px" type="primary" v-show="item.btnTitle">{{-->
+<!--              item.btnTitle-->
+<!--            }}-->
+<!--            </el-link>-->
+<!--            按钮,-->
+<!--            {{ item.title }}-->
+<!--          </p>-->
+<!--          <el-image class="helpImage" :src="item.imgUrl" :preview-src-list="[item.imgUrl]">-->
+<!--          </el-image>-->
+<!--          &lt;!&ndash; <img class="helpImage"  alt="" /> &ndash;&gt;-->
+<!--          <el-divider></el-divider>-->
+<!--        </li>-->
+<!--      </ul>-->
+      <el-row type="flex" style="width: 100%" justify="space-around">
+        <el-button @click="download('win32')" type="text">win32位下载</el-button>
+        <el-button @click="download('win')" type="text">win64位下载</el-button>
+        <el-button  @click="download('linux')" type="text">linux通用下载</el-button>
+      </el-row>
+      <el-row type="flex" style="width: 100%" justify="space-around">
+        <el-button @click="download('win32')">
+          <img src="@/assets/images/windows.png" alt="windows">
+        </el-button>
+        <el-button @click="download('win')">
+          <img src="@/assets/images/windows.png" alt="windows">
+        </el-button>
+        <el-button  @click="download('linux')">
+          <img src="@/assets/images/linux.png" alt="linux">
+        </el-button>
+      </el-row>
     </el-dialog>
 
     <!-- 登记rfid -->
@@ -1166,9 +1178,9 @@ export default {
         ...this.queryParams, carrierIds: this.ids
       }, `载体信息_${new Date().getTime()}.xlsx`)
     },
-    download() {
+    download(name) {
       let host = window.location.origin
-      window.open(`${host}/download/RFID-Register.zip`)
+      window.open(`${host}/download/${name}.zip`)
     },
     //录入rfid
     bindEPCInfo(id) {
