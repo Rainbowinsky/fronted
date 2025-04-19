@@ -1,23 +1,37 @@
 <template>
   <div class="app-container container">
     <div class="left-container">
-      <el-descriptions title="登记申请" :column="3" size="medium">
-        <el-descriptions-item label="载体名称">{{ form.name }}</el-descriptions-item>
-        <el-descriptions-item label="rfid编码">{{ form.rfid }}</el-descriptions-item>
-        <el-descriptions-item label="载体编号">{{ form.number }}</el-descriptions-item>
-        <el-descriptions-item label="密级">{{ form.securityLevelName }}</el-descriptions-item>
-        <el-descriptions-item label="负责人">{{ form.responsiblePerson }}</el-descriptions-item>
-        <el-descriptions-item label="存放柜子">{{ form.cabinetGroupName }}</el-descriptions-item>
-        <el-descriptions-item label="载体类型">{{ form.typeName }}</el-descriptions-item>
-        <el-descriptions-item label="当前持有者">{{ form.holderName }}</el-descriptions-item>
-        <el-descriptions-item label="唯一码">{{ form.uniqueCode }}</el-descriptions-item>
-        <el-descriptions-item label="设备序列号">{{ form.deviceSerialNumber }}</el-descriptions-item>
-        <el-descriptions-item label="文号">{{ form.documentNumber }}</el-descriptions-item>
-        <el-descriptions-item label="部门">{{ form.departmentName }}</el-descriptions-item>
-        <el-descriptions-item label="生产单位">{{ form.companyName }}</el-descriptions-item>
-        <el-descriptions-item label="保密期限(天)">{{ form.secrecyPeriod }}</el-descriptions-item>
-        <el-descriptions-item label="使用寿命(天)">{{ form.usefulLife }}</el-descriptions-item>
-      </el-descriptions>
+      <h4>基础信息</h4>
+      <div class="info-box">
+        <el-descriptions title="" :column="3" size="medium">
+          <el-descriptions-item label="载体名称">{{ form.name }}</el-descriptions-item>
+          <el-descriptions-item label="rfid编码">{{ form.rfid }}</el-descriptions-item>
+          <el-descriptions-item label="载体编号">{{ form.number }}</el-descriptions-item>
+          <el-descriptions-item label="载体类型">{{ form.typeName }}</el-descriptions-item>
+          <el-descriptions-item label="载体序列号">{{ form.deviceSerialNumber }}</el-descriptions-item>
+          <el-descriptions-item label="文号">{{ form.documentNumber }}</el-descriptions-item>
+          <el-descriptions-item label="部门">{{ form.departmentName }}</el-descriptions-item>
+          <el-descriptions-item label="负责人">{{ form.responsiblePerson }}</el-descriptions-item>
+          <el-descriptions-item label="当前持有者">{{ form.holderName }}</el-descriptions-item>
+          <el-descriptions-item label="存放区域">{{ form.locationShow }}</el-descriptions-item>
+          <el-descriptions-item label="存放柜子">{{ form.cabinetGroupName }}</el-descriptions-item>
+          <el-descriptions-item label="备注">{{ form.remark }}</el-descriptions-item>
+        </el-descriptions>
+      </div>
+
+      <h4>保密信息</h4>
+      <div class="info-box">
+        <el-descriptions title="" :column="3" size="medium">
+          <el-descriptions-item label="密级">{{ form.securityLevelName }}</el-descriptions-item>
+        
+          <el-descriptions-item label="保密期限截止日期">{{ form.secrecyEndTime }}</el-descriptions-item>
+          <el-descriptions-item label="保密期限(天)">{{ form.secrecyPeriod }}</el-descriptions-item>
+          <el-descriptions-item label="载体产生时间">{{ form.produceTime }}</el-descriptions-item>
+          <el-descriptions-item label="使用寿命截至时间">{{ form.produceEndTime }}</el-descriptions-item>
+          <el-descriptions-item label="使用寿命(天)">{{ form.usefulLife }}</el-descriptions-item>
+        </el-descriptions>
+      </div>
+
       <h4>知悉范围</h4>
       <el-table v-loading="loading" height="280" ref="userTable" :data="carrierColumn" >
         <el-table-column label="用户编号" align="center" prop="userId"  />
@@ -181,6 +195,14 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
+.info-box {
+  border: 1px solid rgb(220, 223, 230);
+  border-radius: 5px;
+  padding: 10px;
+  background-color: rgba(220, 223, 230, 0.20);
+  margin-bottom: 15px;
+}
+
 .container{
   display: flex;
   .left-container{

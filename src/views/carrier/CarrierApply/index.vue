@@ -166,39 +166,6 @@
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="载体产生时间" prop="produceTime">
-                <el-date-picker clearable v-model="form.produceTime" type="date" value-format="yyyy-MM-dd"
-                  @change="produceTimeChange" :disabled="disabled" :picker-options="pickerStartDate" placeholder="请选择">
-                </el-date-picker>
-              </el-form-item>
-            </el-col>
-            <el-col :span="17">
-              <el-form-item label="备注" prop="remark" class="remark-content">
-                <el-input v-model="form.remark" :disabled="disabled" type="textarea" style="width: 100%" />
-              </el-form-item>
-            </el-col>
-          </el-col>
-          <h3>保密信息</h3>
-          <el-col :span="24" class="info-box">
-            <el-col :span="8">
-              <el-form-item label="密级" prop="securityLevel">
-                <el-select placeholder="请选择密级" v-model="form.securityLevel" @change="selectChange" :disabled="disabled"
-                  clearable>
-                  <el-option v-for="item in secrecyLevel" :key="item.dictValue" :label="item.dictLabel"
-                    :value="item.dictValue">
-                  </el-option>
-                </el-select>
-              </el-form-item>
-            </el-col>
-
-            <!-- <el-form-item label="所属单位" prop="companyId">
-            <el-select placeholder="请选择所属单位" v-model="form.companyId" :disabled="disabled" @change="companyChange"
-              clearable>
-              <el-option v-for="item in deptOptions" :key="item.id" :label="item.label" :value="item.id">
-              </el-option>
-            </el-select>
-          </el-form-item> -->
-            <el-col :span="8">
               <el-form-item label="部门" prop="departmentId">
                 <el-cascader v-model="form.departmentId" :options="departOptions" @change="departChange"
                   :disabled="disabled" :props="{
@@ -248,6 +215,33 @@
                 <!-- <el-input v-model="form.cabinetGroupName" :disabled="disabled" placeholder="请选择存放柜子" /> -->
               </el-form-item>
             </el-col>
+            <el-col :span="17">
+              <el-form-item label="备注" prop="remark" class="remark-content">
+                <el-input v-model="form.remark" :disabled="disabled" type="textarea" style="width: 100%" />
+              </el-form-item>
+            </el-col>
+          </el-col>
+          <h3>保密信息</h3>
+          <el-col :span="24" class="info-box">
+            <el-col :span="24">
+              <el-form-item label="密级" prop="securityLevel">
+                <el-select placeholder="请选择密级" v-model="form.securityLevel" @change="selectChange" :disabled="disabled"
+                  clearable>
+                  <el-option v-for="item in secrecyLevel" :key="item.dictValue" :label="item.dictLabel"
+                    :value="item.dictValue">
+                  </el-option>
+                </el-select>
+              </el-form-item>
+            </el-col>
+
+            <!-- <el-form-item label="所属单位" prop="companyId">
+            <el-select placeholder="请选择所属单位" v-model="form.companyId" :disabled="disabled" @change="companyChange"
+              clearable>
+              <el-option v-for="item in deptOptions" :key="item.id" :label="item.label" :value="item.id">
+              </el-option>
+            </el-select>
+          </el-form-item> -->
+           
             <el-col :span="8">
               <el-form-item label="保密期限截止日期" prop="secrecyEndTime">
                 <el-date-picker clearable v-model="form.secrecyEndTime" @change="secrecyEndTimeChange" type="date"
@@ -258,6 +252,13 @@
             <el-col :span="8">
               <el-form-item label="保密期限(天)" prop="secrecyPeriod">
                 <el-input v-model="form.secrecyPeriod" disabled placeholder="请输入保密期限(天)" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item label="载体产生时间" prop="produceTime">
+                <el-date-picker clearable v-model="form.produceTime" type="date" value-format="yyyy-MM-dd"
+                  @change="produceTimeChange" :disabled="disabled" :picker-options="pickerStartDate" placeholder="请选择">
+                </el-date-picker>
               </el-form-item>
             </el-col>
             <el-col :span="8">
