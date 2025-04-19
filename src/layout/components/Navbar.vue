@@ -47,13 +47,16 @@
         </div>
         <el-dropdown-menu slot="dropdown">
           <router-link to="/user/profile">
-            <el-dropdown-item>个人中心</el-dropdown-item>
+            <el-dropdown-item  style="text-align: center;" >个人中心</el-dropdown-item>
           </router-link>
-          <el-dropdown-item @click.native="setting = true">
+          <el-dropdown-item @click.native="setting = true" style="text-align: center;">
             <span>布局设置</span>
           </el-dropdown-item>
-          <el-dropdown-item divided @click.native="logout">
+          <el-dropdown-item divided @click.native="logout"  style="text-align: center;">
             <span>退出登录</span>
+          </el-dropdown-item>
+          <el-dropdown-item divided   style="text-align: center;">
+            <span>版本:V3.1.0</span>
           </el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>

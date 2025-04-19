@@ -152,7 +152,7 @@ export function getResponsibleCarrier(params) {
 }
 
 
-// 持有人载体列表
+// 持有人载体列表添加载体信息
 export function getHolderCarrier(params) {
   return request({
     url: '/carrier/CarrierInfo/getHolderCarrier',
