@@ -345,6 +345,7 @@ export default {
     },
     /** 新增按钮操作 */
     handleAdd(row,type) {
+      this.reset();
       this.isArea = type == 'add';
       this.form.parentId = row.id;
       if (type) this.areaDisabled = true;
@@ -380,12 +381,14 @@ export default {
               this.$modal.msgSuccess("修改成功");
               this.open = false;
               this.getList();
+            
             });
           } else {
             addLocation(params).then(response => {
               this.$modal.msgSuccess("新增成功");
               this.open = false;
               this.getList();
+              this.reset();
             });
           }
         }

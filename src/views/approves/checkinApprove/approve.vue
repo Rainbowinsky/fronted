@@ -34,8 +34,8 @@
       <h4>知悉范围</h4>
       <el-table v-loading="loading" height="280" ref="userTable" :data="carrierColumn" >
         <el-table-column label="用户编号" align="center" prop="userId"  />
-        <el-table-column label="用户名称" align="center" prop="userName":show-overflow-tooltip="true" />
-        <el-table-column label="用户昵称" align="center" prop="nickName" :show-overflow-tooltip="true" />
+        <el-table-column label="账号" align="center" prop="userName":show-overflow-tooltip="true" />
+        <el-table-column label="姓名" align="center" prop="nickName" :show-overflow-tooltip="true" />
         <el-table-column label="单位部门" align="center"  prop="dept.deptName" :show-overflow-tooltip="true" />
         <el-table-column label="手机号码" align="center"  prop="phonenumber"  width="120" />
         <el-table-column label="状态" align="center" key="status" >
