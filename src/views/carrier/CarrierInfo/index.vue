@@ -186,11 +186,6 @@
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="载体编号" prop="number" v-if="disabled">
-                <el-input v-model="form.number" :disabled="disabled" placeholder="请输入载体编号" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
               <el-form-item label="文号" prop="documentNumber">
                 <el-input v-model="form.documentNumber" :disabled="disabled" placeholder="请输入文号" />
               </el-form-item>
@@ -297,7 +292,7 @@
             </el-col>
             <el-col :span="8">
 
-              <el-form-item label="使用寿命" prop="usefulLife">
+              <el-form-item label="使用寿命(天)" prop="usefulLife">
                 <el-input v-model="form.usefulLife" disabled placeholder="请输入使用寿命(天)" />
               </el-form-item>
             </el-col>
@@ -672,60 +667,60 @@ export default {
       ],
       // 表单校验
       rules: {
-        name: [
-          { required: true, message: "载体名称不能为空", trigger: "blur" }
-        ],
-        deviceSerialNumber: [
-          { required: true, message: "sn码不能为空", trigger: "blur" }
-        ],
-        number: [
-          { required: true, message: "载体编号不能为空", trigger: "blur" }
-        ],
-        type: [
-          { required: true, message: "载体类型不能为空", trigger: "change" }
-        ],
-        rfid: [
-          { required: true, message: "rfid编码不能为空", trigger: "blur" }
-        ],
-        responsiblePersonId: [
-          { required: true, message: "责任人不能为空", trigger: "change" }
-        ],
-        cabinetGroupIdList: [
-          { required: true, message: "存放柜子不能为空", trigger: "change" }
-        ],
-        secrecyPeriod: [
-          { required: true, message: "密保不能为空", trigger: "blur" }
-        ],
-        produceEndTime: [
-          { required: true, message: " 使用寿命截至时间", trigger: "change" }
-        ],
-        produceTime: [
-          { required: true, message: "载体产生时间", trigger: "change" }
-        ],
-        secrecyEndTime: [
-          { required: true, message: "保密期限截止日期", trigger: "change" }
-        ],
-        securityLevel: [
-          { required: true, message: "密级不能为空", trigger: "change" }
-        ],
-        usefulLife: [
-          { required: true, message: "使用寿命不能为空", trigger: "blur" }
-        ],
-        holderNameId: [
-          { required: true, message: "当前持有者不能为空", trigger: "chang" }
-        ],
-        companyName: [
-          { required: true, message: "生产单位不能为空", trigger: "chang" }
-        ],
-        departmentId: [
-          { required: true, message: "部门不能为空", trigger: "chang" }
-        ],
-        documentNumber: [
-          { required: true, message: "文号不能为空", trigger: "blur" }
-        ],
-        uniqueCode: [
-          { required: true, message: "唯一码不能为空", trigger: "blur" }
-        ],
+        // name: [
+        //   { required: true, message: "载体名称不能为空", trigger: "blur" }
+        // ],
+        // deviceSerialNumber: [
+        //   { required: true, message: "sn码不能为空", trigger: "blur" }
+        // ],
+        // number: [
+        //   { required: true, message: "载体编号不能为空", trigger: "blur" }
+        // ],
+        // type: [
+        //   { required: true, message: "载体类型不能为空", trigger: "change" }
+        // ],
+        // rfid: [
+        //   { required: true, message: "rfid编码不能为空", trigger: "blur" }
+        // ],
+        // responsiblePersonId: [
+        //   { required: true, message: "责任人不能为空", trigger: "change" }
+        // ],
+        // cabinetGroupIdList: [
+        //   { required: true, message: "存放柜子不能为空", trigger: "change" }
+        // ],
+        // secrecyPeriod: [
+        //   { required: true, message: "密保不能为空", trigger: "blur" }
+        // ],
+        // produceEndTime: [
+        //   { required: true, message: " 使用寿命截至时间", trigger: "change" }
+        // ],
+        // produceTime: [
+        //   { required: true, message: "载体产生时间", trigger: "change" }
+        // ],
+        // secrecyEndTime: [
+        //   { required: true, message: "保密期限截止日期", trigger: "change" }
+        // ],
+        // securityLevel: [
+        //   { required: true, message: "密级不能为空", trigger: "change" }
+        // ],
+        // usefulLife: [
+        //   { required: true, message: "使用寿命不能为空", trigger: "blur" }
+        // ],
+        // holderNameId: [
+        //   { required: true, message: "当前持有者不能为空", trigger: "chang" }
+        // ],
+        // companyName: [
+        //   { required: true, message: "生产单位不能为空", trigger: "chang" }
+        // ],
+        // departmentId: [
+        //   { required: true, message: "部门不能为空", trigger: "chang" }
+        // ],
+        // documentNumber: [
+        //   { required: true, message: "文号不能为空", trigger: "blur" }
+        // ],
+        // uniqueCode: [
+        //   { required: true, message: "唯一码不能为空", trigger: "blur" }
+        // ],
       },
       upload: {
         // 是否显示弹出层（用户导入）
@@ -1358,6 +1353,14 @@ export default {
 
 ::v-deep .el-input {
   width: 100%;
+}
+
+.info-box {
+  border: 1px solid rgb(220, 223, 230);
+  border-radius: 5px;
+  padding-top: 10px;
+  background-color: rgba(220, 223, 230, 0.20);
+  margin-bottom: 15px;
 }
 </style>
 <style lang="scss"></style>
