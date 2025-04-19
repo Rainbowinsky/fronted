@@ -297,15 +297,13 @@
           <el-col :span="20" :xs="24">
             <el-form :model="userParams" ref="userForm" size="small" :inline="true" v-show="showSearch"
               label-width="68px">
-              <el-form-item label="用户名称" prop="userName">
+              <el-form-item label="账号" prop="userName">
                 <el-input v-model="userParams.userName" placeholder="请输入用户名称" clearable style="width: 240px"
-                  @keyup.enter.native="handleQuery" />
+                  @keyup.enter.native="deptQuery" />
               </el-form-item>
-              <el-form-item label="状态" prop="status">
-                <el-select v-model="userParams.status" placeholder="用户状态" clearable style="width: 240px">
-                  <el-option v-for="dict in dict.type.sys_normal_disable" :key="dict.value" :label="dict.label"
-                    :value="dict.value" />
-                </el-select>
+              <el-form-item label="姓名" prop="nickName">
+                <el-input v-model="userParams.nickName" placeholder="请输入用户姓名" clearable style="width: 240px"
+                @keyup.enter.native="deptQuery" />
               </el-form-item>
               <el-form-item>
                 <el-button type="primary" icon="el-icon-search" size="mini" @click="deptQuery">搜索</el-button>
@@ -317,9 +315,9 @@
               <el-table-column :reserve-selection="true" type="selection" :selectable="checkSelectable" width="50"
                 align="center" />
               <el-table-column label="用户编号" align="center" key="userId" prop="userId" v-if="columns[0].visible" />
-              <el-table-column label="用户名称" align="center" key="userName" prop="userName" v-if="columns[1].visible"
+              <el-table-column label="账号" align="center" key="userName" prop="userName" v-if="columns[1].visible"
                 :show-overflow-tooltip="true" />
-              <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName" v-if="columns[2].visible"
+              <el-table-column label="姓名" align="center" key="nickName" prop="nickName" v-if="columns[2].visible"
                 :show-overflow-tooltip="true" />
               <el-table-column label="单位部门" align="center" key="deptName" prop="dept.deptName" v-if="columns[3].visible"
                 :show-overflow-tooltip="true" />
@@ -491,6 +489,7 @@ export default {
       departOptions: [],
       userParams: {
         userName: undefined,
+        nickName: undefined,
         phonenumber: undefined,
         status: undefined,
         deptId: undefined,

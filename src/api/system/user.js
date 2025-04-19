@@ -161,3 +161,13 @@ export function putNotice(data) {
     data,
   })
 }
+
+
+// 修改通知公告
+export function listPersons(query) {
+  return request({
+    url: '/system/user/listPersons',
+    method: 'get',
+    params: query
+  })
+}

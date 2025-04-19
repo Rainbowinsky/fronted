@@ -23,7 +23,6 @@
       <div class="info-box">
         <el-descriptions title="" :column="3" size="medium">
           <el-descriptions-item label="密级">{{ form.securityLevelName }}</el-descriptions-item>
-        
           <el-descriptions-item label="保密期限截止日期">{{ form.secrecyEndTime }}</el-descriptions-item>
           <el-descriptions-item label="保密期限(天)">{{ form.secrecyPeriod }}</el-descriptions-item>
           <el-descriptions-item label="载体产生时间">{{ form.produceTime }}</el-descriptions-item>
