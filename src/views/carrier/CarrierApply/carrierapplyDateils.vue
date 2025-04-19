@@ -2,11 +2,13 @@
   <div class="app-container container">
     <div class="left-container">
       <el-descriptions title="" :column="2" size="medium">
-        <el-descriptions-item label="载体名称">{{ form.name }}</el-descriptions-item>
+        <el-descriptions-item  label="载体名称">{{ form.name }}</el-descriptions-item>
+        <el-descriptions-item  label="" :colon="false"></el-descriptions-item>
         <el-descriptions-item label="rfid编码">{{ form.rfid }}</el-descriptions-item>
         <el-descriptions-item label="载体编号">{{ form.number }}</el-descriptions-item>
         <el-descriptions-item label="密级">{{ form.securityLevelName }}</el-descriptions-item>
         <el-descriptions-item label="负责人">{{ form.responsiblePerson }}</el-descriptions-item>
+        <el-descriptions-item label="存放区域">{{ form.locationShow }}</el-descriptions-item>
         <el-descriptions-item label="存放柜子">{{ form.cabinetGroupName }}</el-descriptions-item>
         <el-descriptions-item label="载体类型">{{ form.typeName }}</el-descriptions-item>
         <el-descriptions-item label="当前持有者">{{ form.holderName }}</el-descriptions-item>
@@ -159,7 +161,7 @@ export default {
       getCheckin(id).then(response => {
         this.getFlowInstanceId(response.data.instanceId)
         this.form = response.data;
-        this.carrier.list = this.userList.filter(item1 => 
+        this.carrier.list = this.userList.filter(item1 =>
           response.data.scopeList.some(item2=> item1.userId == item2.userId)
         )
         this.carrier.total = this.carrier.list.length

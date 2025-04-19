@@ -14,7 +14,7 @@
                 <span class="user_name">{{ users.userName }}</span>
                 <span>
                   <i class="el-icon-success" v-if="users.approvalStatus == 1"> 已同意</i>
-                  <i class="el-icon-success" v-if="users.approvalStatus == 2"> 驳回</i>
+                  <i class="el-icon-error" v-if="users.approvalStatus == 2"> 驳回</i>
                   <i v-if="users.approvalStatus == 0"> 审批中</i>
                 </span>
                 <span>{{ users.approvalTime }}</span>
@@ -160,6 +160,9 @@ export default {
         }
         .el-icon-success{
           color: #67c23a;
+        }
+        .el-icon-error{
+          color: #ffba00;
         }
         span{
           flex:1;

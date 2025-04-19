@@ -82,14 +82,17 @@
       <el-table-column label="申请用途" align="center" prop="purpose" />
       <el-table-column label="申请类型" align="center" prop="level" >
         <template slot-scope="{row}">
-          <div>{{ collectionOptions.find(item => item.dictValue == row.level).dictLabel }}</div>
+          <div>{{ row.level == null?'':collectionOptions.find(item => item.dictValue == row.level).dictLabel }}</div>
         </template>
       </el-table-column>
       <!-- <el-table-column label="申请人" align="center" prop="applicant" /> -->
       <el-table-column label="预计收缴日期" align="center" prop="captureDate" width="180">
       </el-table-column>
       <!-- <el-table-column label="单据状态" align="center" prop="state" /> -->
-      <el-table-column label="状态" align="center" prop="stateName">
+      <el-table-column label="状态" align="center" prop="state">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.capture_status" :value="scope.row.state" />
+        </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -135,9 +138,9 @@
           <!-- <el-form-item label="申请单号" prop="applyNumber">
             <el-input v-model="form.applyNumber" :disabled="disabled" placeholder="请输入申请单号" />
           </el-form-item> -->
-          <el-form-item label="申请标题" prop="applyTitle">
-            <el-input v-model="form.applyTitle" :disabled="disabled" placeholder="请输入任务标题" />
-          </el-form-item>
+<!--          <el-form-item label="申请标题" prop="applyTitle">-->
+<!--            <el-input v-model="form.applyTitle" :disabled="disabled" placeholder="请输入任务标题" />-->
+<!--          </el-form-item>-->
           <el-form-item label="用途" prop="purpose">
             <el-input v-model="form.purpose" :disabled="disabled" placeholder="请输申请用途" />
           </el-form-item>
@@ -155,7 +158,7 @@
             :value="item.dictValue">
             </el-option>
           </el-select>
-          </el-form-item>
+           </el-form-item>
           <el-form-item label="预计收缴日期" prop="captureDate">
             <el-date-picker clearable
               v-model="form.captureDate"
@@ -170,7 +173,6 @@
             <el-select
             placeholder="请选择容器类型"
             v-model="form.containerType"
-            :disabled="disabled"
             @change="changeContainerType"
             clearable>
               <el-option
@@ -186,13 +188,12 @@
             filterable
             placeholder="请选择收缴容器"
             v-model="form.containerId"
-            :disabled="disabled"
             clearable>
               <el-option
               v-for="item in collectionList"
-              :key="item.identifierCode"
+              :key="item.id"
               :label="item.identifierCode"
-              :value="item.identifierCode">
+              :value="item.id">
               </el-option>
             </el-select>
           </el-form-item>
@@ -217,7 +218,7 @@
       <div v-if="!disabled">
         <select-carrier :seletUser="[]" ref="seltCarrier"/>
       </div>
-      <div v-else>
+      <!-- <div v-else>
         <el-table v-loading="loading" :data="borrowColumn" >
           <el-table-column label="载体编号" align="center" prop="carrierSn" />
           <el-table-column label="载体名称" align="center" prop="carrierName" />
@@ -227,7 +228,7 @@
           <el-table-column label="状态" align="center" prop="state">
           <template slot-scope="{row}">
             <div style="color: #07c854;" v-if="carrierStatusOption.length">
-              {{ carrierStatusOption.find(e=>e.dictValue==row.state).dictLabel }}
+              {{ carrierStatusOption.find(e=>e.dictValue==row.state)==undefined?'':carrierStatusOption.find(e=>e.dictValue==row.state).dictLabel }}
             </div>
           </template>
         </el-table-column>
@@ -238,8 +239,8 @@
           :page.sync="borrowPages.pageNum"
           :limit.sync="borrowPages.pageSize"
           />
-          <!-- @pagination="getScopeCarrier" -->
-      </div>
+           @pagination="getScopeCarrier"
+      </div> -->
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm" v-if="!disabled">提 交</el-button>
         <el-button @click="cancel">取 消</el-button>
@@ -259,6 +260,7 @@ import SelectCarrier from "@/components/SelectCarrier/index.vue";
 
 export default {
   name: "Borrow",
+  dicts: ['capture_status'],
   data() {
     return {
       // 遮罩层
@@ -303,12 +305,12 @@ export default {
       carrCaptureDetailList:[],
       // 表单校验
       rules: {
-        applyNumber: [
-          { required: true, message: "申请单号不能为空", trigger: "blur" }
-        ],
-        applyTitle: [
-          { required: true, message: "标题不能为空", trigger: "blur" }
-        ],
+        // applyNumber: [
+        //   { required: true, message: "申请单号不能为空", trigger: "blur" }
+        // ],
+        // applyTitle: [
+        //   { required: true, message: "标题不能为空", trigger: "blur" }
+        // ],
         captureDate: [
           { required: true, message: "日期不能为空", trigger: "blur" }
         ],
@@ -369,12 +371,12 @@ export default {
     SelectCarrier
   },
   computed: {
-    borrowColumn() {
-      if (this.form.carrCaptureDetailList.length > 0) {
-        this.borrowPages.total = this.form.carrCaptureDetailList.length
-        return this.form.carrCaptureDetailList.slice((this.borrowPages.pageNum - 1) * this.borrowPages.pageSize , this.borrowPages.pageNum * this.borrowPages.pageSize)
-      }
-    }
+    // borrowColumn() {
+    //   if (this.form.carrCaptureDetailList.length > 0) {
+    //     this.borrowPages.total = this.form.carrCaptureDetailList.length
+    //     return this.form.carrCaptureDetailList.slice((this.borrowPages.pageNum - 1) * this.borrowPages.pageSize , this.borrowPages.pageNum * this.borrowPages.pageSize)
+    //   }
+    // }
   },
   // activated() {
   //   let params = this.$route.params;
@@ -384,6 +386,7 @@ export default {
   // },
   async created() {
     this.collectionOptions = await this.getlistData('collection_type')
+    console.log(this.collectionOptions);
     this.getList();
     // this.bizCodeOption = await this.getlistData('biz_code')
     this.carrierOptions = await this.getlistData('carrier_type')
@@ -398,10 +401,11 @@ export default {
       let res = await listData({ dictType })
       return res.rows
     },
-    /** 查询借阅申请列表 */
+    /** 查询收缴申请列表 */
     getList() {
       this.loading = true;
       getCaptureList(this.queryParams).then(response => {
+        console.log(response.rows);
         this.captureList = response.rows;
         this.total = response.total;
         this.loading = false;
@@ -420,6 +424,7 @@ export default {
         pageNum: 1,
         pageSize: 10,
       },
+      this.collectionList = [];
       this.$refs.seltCarrier.selectList = []
       this.draft = null;
       this.open = false;
@@ -432,6 +437,7 @@ export default {
         borrowTitle:'',
         // applicant: '',
         applicantName:'',
+        containerId:'',
         allowInout: 0,
         borrowDate: '',
         purpose:'',
@@ -476,10 +482,18 @@ export default {
       this.outDoorsOption = res.rows || []
     },
     async getSelectVesselTypeList(state) {
-      let res = await getSelectVesselTypeList(state)
-      if (res.code == 200) {
-        this.collectionList = res.rows || []
+      await getSelectVesselTypeList(state).then(res => {
+        if (res.code == 200) {
+          if(res.rows.length > 0) {
+            this.collectionList = res.rows
+          } else {
+            this.collectionList = []
+          }
+          console.log(this.collectionList)
+        }
       }
+      )
+
     },
     changeContainerType(value) {
       if (value) {

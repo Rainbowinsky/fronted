@@ -103,11 +103,15 @@
       </el-table-column>
       <!-- <el-table-column label="单据状态" align="center" prop="state" /> -->
       <el-table-column label="状态" align="center" prop="state">
-        <template slot-scope="{row}">
+        <!-- <template slot-scope="{row}">
           <div style="color: #07c854;" v-if="statusOption.length">
             {{ statusOption.find(e=>e.dictValue==row.state).dictLabel }}
           </div>
+        </template> -->
+        <template slot-scope="scope">
+          <dict-tag   :options="dict.type.borrow_status" :value="scope.row.state" />
         </template>
+
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -159,9 +163,9 @@
 <!--          <el-form-item label="申请单号" prop="borrowNumber">-->
 <!--            <el-input v-model="form.borrowNumber" :disabled="disabled" placeholder="请输入申请单号" />-->
 <!--          </el-form-item>-->
-          <el-form-item label="申请标题" prop="borrowTitle">
-            <el-input v-model="form.borrowTitle" :disabled="disabled" placeholder="请输入借阅申请标题" />
-          </el-form-item>
+<!--          <el-form-item label="申请标题" prop="borrowTitle">-->
+<!--            <el-input v-model="form.borrowTitle" :disabled="disabled" placeholder="请输入借阅申请标题" />-->
+<!--          </el-form-item>-->
           <el-form-item label="用途" prop="purpose">
             <el-input v-model="form.purpose" :disabled="disabled" placeholder="请输申请用途" />
           </el-form-item>
@@ -260,6 +264,7 @@ import { listData } from "@/api/system/dict/data";
 import SelectCarrier from "@/components/SelectCarrier/index.vue";
 export default {
   name: "Borrow",
+  dicts: ['borrow_status'],
   data() {
     return {
       // 遮罩层
@@ -311,9 +316,9 @@ export default {
         // borrowNumber: [
         //   { required: true, message: "申请单号不能为空", trigger: "blur" }
         // ],
-        borrowTitle: [
-          { required: true, message: "标题不能为空", trigger: "blur" }
-        ],
+        // borrowTitle: [
+        //   { required: true, message: "标题不能为空", trigger: "blur" }
+        // ],
         // applicant: [
         //   { required: true, message: "申请人不能为空", trigger: "blur" }
         // ],

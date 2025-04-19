@@ -117,6 +117,6 @@ export default {
 }
 .echart-box{
   width: 80%;
-  height: 650px;
+  height: calc(100vh - 350px);
 }
 </style>

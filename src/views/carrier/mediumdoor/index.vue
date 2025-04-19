@@ -102,7 +102,7 @@
         <el-table-column type="selection" width="50" align="center"/>
         <el-table-column label="载体名称" align="center" prop="name"/>
         <el-table-column label="载体编号" align="center" prop="number" :show-overflow-tooltip="true"/>
-        <el-table-column label="载体唯一标识" align="center" prop="encryptedRegistrationCode"
+        <el-table-column label="载体唯一标识" align="center" prop="rfid"
                          :show-overflow-tooltip="true"/>
         <el-table-column label="载体状态" align="center" prop="statusName">
           <!-- <template slot-scope="scope">
@@ -276,7 +276,7 @@ export default {
         ...this.queryMediumParams,
       };
       listCarrierInfo(para).then((res) => {
-
+        console.log(res)
         this.mediumList = res.rows;
         this.totalMedium = res.total;
       });
@@ -402,6 +402,7 @@ export default {
               type: 'success',
               message: '删除成功!'
             });
+            this.getList();
           }
         })
 

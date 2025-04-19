@@ -498,7 +498,7 @@ export default {
     },
     async handleSelectUser(idx) {
       this.recordIdx = idx
-      let req = await listUser({pageNum:1,pageSize:9999})
+      let req = await listUser({pageNum:-1,pageSize:9999})
       this.seletUser = req.rows
       this.dialogUser = true
     },
@@ -572,10 +572,12 @@ export default {
     async handleUpdate(row,type) {
       this.reset();
       const id = row.id || this.ids
-      let req = await listUser()
+      let req = await listUser({pageNum:-1,pageSize:9999})
+      console.log(req)
       await this.getDeptUserTree()
       this.secrecyLevel = await this.getlistData('secrecy_level')
       getTemplate(id).then(response => {
+        console.log(response.data.defineText)
         let form = response.data;
         form.secLevels = form.secLevel.split(',')
         let definelist = form.defineText.split('@')
@@ -592,6 +594,7 @@ export default {
             userList:this.findUserData(arr,req.rows,'userName')
           })
         })
+        console.log(process);
         process.push({
           content:'抄送人员',
           icon: 'el-icon-position',
@@ -613,6 +616,8 @@ export default {
         })
       });
     },
+
+
     findUserData(data, rows, type) {
       const commonData = rows.filter(item1 => 
         data.some(item2 => item1[type] === item2)

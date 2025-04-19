@@ -2,6 +2,8 @@
   <div class="app-container">
     <el-tabs v-model="activeName" @tab-click="handleClick">
         <el-tab-pane label="待审批" name="1">
+          <transition name="tab-fade">
+            <div v-if="activeName === '1'" :key="'tab1'">
           <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
             <el-form-item label="申请单号" prop="destructionNumber">
               <el-input
@@ -37,11 +39,15 @@
             <el-table-column label="申请人" align="center" prop="applicantName" />
             <el-table-column label="申请用途" align="center" prop="purpose" />
             <el-table-column label="预计销毁时间" align="center" prop="destructionDate" width="180"></el-table-column>
-            <el-table-column label="状态" align="center" prop="stateName">
-              <template slot-scope="{row}">
+            <el-table-column label="状态" align="center" prop="state">
+              <!-- <template slot-scope="{row}">
                 <div style="color: #07c854;">
                   {{ row.stateName }}
                 </div>
+              </template> -->
+
+              <template slot-scope="scope">
+                <dict-tag :options="dict.type.destruction_status" :value="scope.row.state" />
               </template>
             </el-table-column>
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -68,8 +74,12 @@
             :limit.sync="queryParams.pageSize"
             @pagination="getList"
           />
+          </div>
+          </transition>
         </el-tab-pane>
         <el-tab-pane label="审批历史" name="2">
+          <transition name="tab-fade">
+            <div v-if="activeName === '2'" :key="'tab2'">
           <el-form :model="historyParams" ref="historyForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
             <el-form-item label="申请单号" prop="destructionNumber">
               <el-input
@@ -106,11 +116,15 @@
             <el-table-column label="申请用途" align="center" prop="purpose" />
             <el-table-column label="预计销毁时间" align="center" prop="destructionDate" width="180"></el-table-column>
             <el-table-column label="状态" align="center" prop="stateName">
-              <template slot-scope="{row}">
+              <!-- <template slot-scope="{row}">
                 <div style="color: #07c854;">
                   {{ row.stateName }}
                 </div>
+              </template> -->
+              <template slot-scope="scope">
+                <dict-tag :options="dict.type.destruction_status" :value="scope.row.state" />
               </template>
+
             </el-table-column>
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
               <template slot-scope="scope">
@@ -135,8 +149,12 @@
             :limit.sync="historyParams.pageSize"
             @pagination="getHistoryList"
           />
+          </div>
+          </transition>
         </el-tab-pane>
         <el-tab-pane label="抄送我" name="3">
+          <transition name="tab-fade">
+            <div v-if="activeName === '3'" :key="'tab3'">
           <el-form :model="makeCopyParams" ref="makeCopyForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
             <el-form-item label="申请单号" prop="destructionNumber">
               <el-input
@@ -173,10 +191,14 @@
             <el-table-column label="申请用途" align="center" prop="purpose" />
             <el-table-column label="预计销毁时间" align="center" prop="destructionDate" width="180"></el-table-column>
             <el-table-column label="状态" align="center" prop="stateName">
-              <template slot-scope="{row}">
+              <!-- <template slot-scope="{row}">
                 <div style="color: #07c854;">
                   {{ row.stateName }}
                 </div>
+              </template> -->
+
+              <template slot-scope="scope">
+                <dict-tag :options="dict.type.destruction_status" :value="scope.row.state" />
               </template>
             </el-table-column>
             <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -196,6 +218,8 @@
             :limit.sync="makeCopyParams.pageSize"
             @pagination="getMakeCopyList"
           />
+          </div>
+          </transition>
         </el-tab-pane>
     </el-tabs>
     
@@ -357,6 +381,7 @@ import { listUser } from "@/api/system/user";
 import { mapGetters } from "vuex";
 export default {
   name: "DestructionApprove",
+  dicts:['destruction_status'],
   data() {
     return {
       activeName: "1",
@@ -614,5 +639,15 @@ export default {
   ::v-deep .el-tabs__content{
     overflow: visible;
   }
+  
+::v-deep .tab-fade-enter-active,
+.tab-fade-leave-active {
+  transition: opacity 1.3s;
+}
+
+::v-deep .tab-fade-enter,
+.tab-fade-leave-to {
+  opacity: 0;
+}
 
 </style>

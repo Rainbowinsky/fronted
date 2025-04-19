@@ -115,3 +115,48 @@ export function getSelectCellList(id) {
   })
 }
 
+
+// 查询统计
+export function multiStatistics(data) {
+  return request({
+    url: `/carrier/CarrierInfo/multiStatistics`,
+    method: 'post',
+    params:data
+  })
+}
+// 生成查询户籍化编码
+export function mediumqueryRFID(id) {
+  return request({
+    url: `/carrier/CarrierInfo/generateCode/`+id,
+    method: 'post',
+  })
+}
+
+export function mediuregisterRfid(data) {
+  return request({
+    url:"/carrier/CarrierInfo/registerRfid",
+    method:'post',
+    data: data
+  })
+}
+
+
+
+// 负责人载体列表
+export function getResponsibleCarrier(params) {
+  return request({
+    url: '/carrier/CarrierInfo/getResponsibleCarrier',
+    method: 'get',
+    params
+  })
+}
+
+
+// 持有人载体列表
+export function getHolderCarrier(params) {
+  return request({
+    url: '/carrier/CarrierInfo/getHolderCarrier',
+    method: 'get',
+    params
+  })
+}

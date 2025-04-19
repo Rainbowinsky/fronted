@@ -2,32 +2,19 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" label-width="100px">
       <el-form-item label="申请单号" prop="applyNumber">
-        <el-input
-          v-model="queryParams.applyNumber"
-          placeholder="请输入申请单号"
-          clearable
-        />
+        <el-input v-model="queryParams.applyNumber" placeholder="请输入申请单号" clearable />
       </el-form-item>
       <el-form-item label="申请标题" prop="applyTitle">
-        <el-input
-          v-model="queryParams.applyTitle"
-          placeholder="请输入申请单号"
-          clearable
-        />
+        <el-input v-model="queryParams.applyTitle" placeholder="请输入申请单号" clearable />
       </el-form-item>
       <el-form-item label="预计分发时间" prop="date">
-        <el-date-picker
-          v-model="queryParams.date"
-          type="daterange"
-          range-separator="至"
-          value-format="yyyy-MM-dd"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期">
+        <el-date-picker v-model="queryParams.date" type="daterange" range-separator="至" value-format="yyyy-MM-dd"
+          start-placeholder="开始日期" end-placeholder="结束日期">
         </el-date-picker>
       </el-form-item>
       <!-- <el-form-item label="申请类型" prop="level">
         <el-select v-model="queryParams.level" clearable placeholder="请选择申请类型">
-          <el-option 
+          <el-option
             v-for="item in levelOption"
             :key="item.dictValue"
             :label="item.dictLabel"
@@ -42,14 +29,8 @@
     </el-form>
     <el-row :gutter="10" class="mb8" v-show="!flowApprove">
       <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-          v-hasPermi="['carrier:distribute:add']"
-        >新增</el-button>
+        <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd"
+          v-hasPermi="['carrier:distribute:add']">新增</el-button>
       </el-col>
       <!-- <el-col :span="1.5">
         <el-button
@@ -63,15 +44,8 @@
         >修改</el-button>
       </el-col> -->
       <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['carrier:distribute:remove']"
-        >删除</el-button>
+        <el-button type="danger" plain icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete"
+          v-hasPermi="['carrier:distribute:remove']">删除</el-button>
       </el-col>
       <!-- <el-col :span="1.5">
         <el-button
@@ -96,58 +70,41 @@
       <el-table-column label="经办人" align="center" prop="operators" />
       <el-table-column label="分发开始时间" align="center" prop="distributeStartDate" />
       <el-table-column label="分发结束时间" align="center" prop="distributeEndDate" />
-      <el-table-column label="状态" align="center" prop="stateName" >
-        <template slot-scope="{row}">
+      <el-table-column label="状态" align="center" prop="stateName">
+        <!-- <template slot-scope="{row}">
           <div style="color: #07c854;">{{ row.stateName }}</div>
+        </template> -->
+        <template slot-scope="scope">
+          <dict-tag  :options="dict.type.distribute_status" :value="scope.row.state" />
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            @click="handleWithdraw(scope.row)"
-            v-if="scope.row.state == 1"
-          >撤销</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            @click="handleUpdate(scope.row,'onceMore')"
-            v-if="scope.row.state == -1 || scope.row.state == -2"
-          >再次提交</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['carrier:distribute:remove']"
-          >删除</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            @click="handleApprove(scope.row,'page')"
-          >详情</el-button>
+          <el-button size="mini" type="text" @click="handleWithdraw(scope.row)"
+            v-if="scope.row.state == 1">撤销</el-button>
+          <el-button size="mini" type="text" @click="handleUpdate(scope.row, 'onceMore')"
+            v-if="scope.row.state == -1 || scope.row.state == -2">再次提交</el-button>
+          <el-button size="mini" type="text" @click="handleDelete(scope.row)"
+            v-hasPermi="['carrier:distribute:remove']">删除</el-button>
+          <el-button size="mini" type="text" @click="handleApprove(scope.row, 'page')">详情</el-button>
         </template>
       </el-table-column>
     </el-table>
-    
-    <pagination
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+
+    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+      @pagination="getList" />
 
     <!-- 添加或修改载体分发申请对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="80%" :before-close="cancel" append-to-body>
       <el-row :gutter="10">
-        <el-form id="printForm" ref="form" class="class_form" :model="form" :rules="rules" label-width="110px" :inline="true">
+        <el-form id="printForm" ref="form" class="class_form" :model="form" :rules="rules" label-width="110px"
+          :inline="true">
           <el-form-item label="申请单号" prop="applyNumber" v-if="disabled">
             <el-input v-model="form.applyNumber" disabled placeholder="请输入申请单号" />
           </el-form-item>
-          <el-form-item label="申请标题" prop="applyTitle">
-            <el-input v-model="form.applyTitle" :disabled="disabled" placeholder="请输入任务标题" />
-          </el-form-item>
+          <!--          <el-form-item label="申请标题" prop="applyTitle">-->
+          <!--            <el-input v-model="form.applyTitle" :disabled="disabled" placeholder="请输入任务标题" />-->
+          <!--          </el-form-item>-->
           <el-form-item label="用途" prop="purpose">
             <el-input v-model="form.purpose" :disabled="disabled" placeholder="请输申请用途" />
           </el-form-item>
@@ -157,7 +114,7 @@
             v-model="form.level"
             :disabled="disabled"
             clearable>
-              <el-option 
+              <el-option
               v-for="item in levelOption"
               :key="item.dictValue"
               :label="item.dictLabel"
@@ -166,43 +123,35 @@
             </el-select>
           </el-form-item> -->
           <el-form-item label="预计分发时间" prop="date">
-            <el-date-picker
-              v-model="form.date"
-              type="daterange"
-              range-separator="至"
-              value-format="yyyy-MM-dd"
-              start-placeholder="开始日期"
-              end-placeholder="结束日期">
+            <el-date-picker v-model="form.date" type="daterange" range-separator="至" value-format="yyyy-MM-dd"
+              start-placeholder="开始日期" end-placeholder="结束日期">
             </el-date-picker>
           </el-form-item>
           <el-col :span="24">
             <el-form-item label="备注" prop="remark">
-              <el-input style="width: 550px;" type="textarea" :rows="3" v-model="form.remark" :disabled="disabled" placeholder="请输入备注" />
+              <el-input style="width: 550px;" type="textarea" :rows="3" v-model="form.remark" :disabled="disabled"
+                placeholder="请输入备注" />
             </el-form-item>
           </el-col>
         </el-form>
       </el-row>
       <h2>分发载体</h2>
       <div v-if="!disabled">
-        <select-carrier :userField="'distributeTo'" :seletUser="seletUser" ref="seltCarrier"/>
+        <select-carrier :userField="'distributeTo'" :seletUser="seletUser" ref="seltCarrier" />
       </div>
       <div v-else>
-        <el-table v-loading="loading" :data="columnList" >
+        <el-table v-loading="loading" :data="columnList">
           <el-table-column label="载体编号" align="center" prop="carrierSn" />
           <el-table-column label="载体名称" align="center" prop="carrierName" />
           <el-table-column label="责任人" align="center" prop="responsiblePerson" />
           <el-table-column label="载体类型" align="center" prop="typeName" />
           <el-table-column label="保密级别" align="center" prop="securityLevelName" />
-          <el-table-column label="状态" align="center" prop="stateName" ></el-table-column>
-          <el-table-column label="分发人(领用人)" align="center" prop="distributeToName" ></el-table-column>
+          <el-table-column label="状态" align="center" prop="stateName"></el-table-column>
+          <el-table-column label="分发人(领用人)" align="center" prop="distributeToName"></el-table-column>
         </el-table>
-        <pagination
-          v-show="borrowPages.total>0"
-          :total="borrowPages.total"
-          :page.sync="borrowPages.pageNum"
-          :limit.sync="borrowPages.pageSize"
-          />
-          <!-- @pagination="getScopeCarrier" -->
+        <pagination v-show="borrowPages.total > 0" :total="borrowPages.total" :page.sync="borrowPages.pageNum"
+          :limit.sync="borrowPages.pageSize" />
+        <!-- @pagination="getScopeCarrier" -->
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm" v-if="!disabled">提 交</el-button>
@@ -213,7 +162,7 @@
 </template>
 
 <script>
-import { listDistribute, getDistribute, delDistribute, addDistribute, updateDistribute,postDistributeExamineWithdraw } from "@/api/carrier/distribute";
+import { listDistribute, getDistribute, delDistribute, addDistribute, updateDistribute, postDistributeExamineWithdraw } from "@/api/carrier/distribute";
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listData } from "@/api/system/dict/data";
 import { listUser } from "@/api/system/user";
@@ -222,12 +171,13 @@ import SelectCarrier from "@/components/SelectCarrier/index.vue";
 
 export default {
   name: "Distribute",
+  dicts:['distribute_status'],
   data() {
     return {
-      flowApprove:false, // true 审批页面
+      flowApprove: false, // true 审批页面
       // 遮罩层
       loading: true,
-      dataLoading:true,
+      dataLoading: true,
       // 选中数组
       ids: [],
       // 非单个禁用
@@ -250,39 +200,39 @@ export default {
       queryParams: {
         pageNum: 1,
         pageSize: 10,
-        applyNumber:'',
+        applyNumber: '',
         applyTitle: '',
         level: '',
-        date:[],
+        date: [],
       },
       carrierOptions: [],
-      secrecyLevel:[],
+      secrecyLevel: [],
       statusOption: [],
       seletUser: [],
       dialogForm: {
         number: '',
         name: '',
         type: '',
-        securityLevel:'',
+        securityLevel: '',
       },
       // 表单参数
       form: {
         applyNumber: '',
         applyTitle: '',
         purpose: '',
-        level:'',
-        date:[],
-        remark:'',    
-        distributeDetailList:[],
+        level: '',
+        date: [],
+        remark: '',
+        distributeDetailList: [],
       },
       // 表单校验
       rules: {
         applyNumber: [
           { required: true, message: "申请单号不能为空", trigger: "blur" }
         ],
-        applyTitle: [
-          { required: true, message: "标题不能为空", trigger: "blur" }
-        ],
+        // applyTitle: [
+        //   { required: true, message: "标题不能为空", trigger: "blur" }
+        // ],
         // allowInout: [
         //   { required: true, message: "是否允许进出不能为空", trigger: "blur" }
         // ],
@@ -302,13 +252,13 @@ export default {
       borrowPages: {
         pageNum: 1,
         pageSize: 10,
-        total:0
+        total: 0
       },
       carrier: {
         list: [],
         pageNum: 1,
         pageSize: 10,
-        total:0
+        total: 0
       }
     };
   },
@@ -319,7 +269,7 @@ export default {
     columnList() {
       if (this.form.distributeDetailList.length > 0) {
         this.borrowPages.total = this.form.distributeDetailList.length
-        return this.form.distributeDetailList.slice((this.borrowPages.pageNum - 1) * this.borrowPages.pageSize , this.borrowPages.pageNum * this.borrowPages.pageSize)
+        return this.form.distributeDetailList.slice((this.borrowPages.pageNum - 1) * this.borrowPages.pageSize, this.borrowPages.pageNum * this.borrowPages.pageSize)
       }
     }
   },
@@ -343,7 +293,7 @@ export default {
     },
     async getlistUser() {
       let req = await listUser({ pageNum: 1, pageSize: 99999 })
-      this.seletUser = req.rows.map(e=>{
+      this.seletUser = req.rows.map(e => {
         return {
           ...e,
           copyUserName: `${e.nickName} (${e.userName})`
@@ -355,8 +305,8 @@ export default {
       this.loading = true;
       let params = {
         ...this.queryParams,
-        distributeStartDate: this.queryParams.date.length? this.queryParams.date[0] : '',
-        distributeEndDate: this.queryParams.date.length? this.queryParams.date[1] : '',
+        distributeStartDate: this.queryParams.date.length ? this.queryParams.date[0] : '',
+        distributeEndDate: this.queryParams.date.length ? this.queryParams.date[1] : '',
       }
       listDistribute(params).then(response => {
         this.distributeList = response.rows;
@@ -367,13 +317,13 @@ export default {
     // 取消按钮
     cancel() {
       this.$refs.seltCarrier.resetCarrierQuery()
-      this.$refs.seltCarrier.carrier= {
+      this.$refs.seltCarrier.carrier = {
         list: [],
         total: 0,
         pageNum: 1,
         pageSize: 10,
       },
-      this.$refs.seltCarrier.selectList = []
+        this.$refs.seltCarrier.selectList = []
       this.open = false;
       this.reset();
     },
@@ -383,16 +333,16 @@ export default {
         applyNumber: '',
         applyTitle: '',
         purpose: '',
-        level:'',
-        remark:'',    
-        date:[],
-        distributeDetailList:[],
+        level: '',
+        remark: '',
+        date: [],
+        distributeDetailList: [],
       };
       this.carrier = {
-        list:[],
+        list: [],
         pageNum: 1,
         pageSize: 10,
-        total:0
+        total: 0
       }
       this.disabled = false;
       this.resetForm("form");
@@ -411,7 +361,7 @@ export default {
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
-      this.single = selection.length!==1
+      this.single = selection.length !== 1
       this.multiple = !selection.length
     },
     handleCarrierQuery() {
@@ -420,7 +370,7 @@ export default {
     },
     resetCarrierQuery(refresh) {
       this.resetForm("dialogForm");
-      if(refresh) this.handleCarrierQuery()
+      if (refresh) this.handleCarrierQuery()
     },
     // async getOutDoors() {
     //   let res = await getOutDoors()
@@ -429,7 +379,7 @@ export default {
     async getScopeCarrier() {
       this.dataLoading = true
       let { pageNum, pageSize } = this.carrier
-      let res = await getScopeCarrier({pageNum, pageSize,...this.dialogForm})
+      let res = await getScopeCarrier({ pageNum, pageSize, ...this.dialogForm })
       if (res.code == 200) {
         this.carrier.list = res.rows
         this.carrier.total = res.total
@@ -447,13 +397,13 @@ export default {
       this.title = "添加分发申请";
     },
     /** 修改按钮操作 */
-    async handleUpdate(row,type) {
+    async handleUpdate(row, type) {
       this.disabled = type == 'view'
       this.getlistUser();
       // this.getOutDoors();
       const id = row.id || this.ids
       getDistribute(id).then(response => {
-        response.data.date = [response.data.distributeStartDate,response.data.distributeEndDate]
+        response.data.date = [response.data.distributeStartDate, response.data.distributeEndDate]
         this.form = response.data;
         this.open = true;
         if (type == 'onceMore') {
@@ -462,15 +412,15 @@ export default {
             this.$refs.seltCarrier.init()
           })
         }
-        this.title = type == 'view'? "查看" : type == 'onceMore'? "添加分发申请" : "修改";
+        this.title = type == 'view' ? "查看" : type == 'onceMore' ? "添加分发申请" : "修改";
       });
     },
-    handleApprove(row,type) {
+    handleApprove(row, type) {
       this.$router.push({
-        path:'/distribute/distributeDateils',
-        query:{
-          id:row.id,
-          viewType:type
+        path: '/distribute/distributeDateils',
+        query: {
+          id: row.id,
+          viewType: type
         }
       })
     },
@@ -479,36 +429,53 @@ export default {
       this.$refs.form.validate(valid => {
         if (valid) {
           let selectList = this.$refs.seltCarrier.selectList
-          let params = {
-            ...this.form,
-            distributeDetailList:selectList.filter(e => e.distributeTo && e.cabinetCellId).map(key => {
+          if (selectList.length > 0) {
+            for (let i = 0; i < selectList.length; i++) {
+              if (!selectList[i].distributeTo) {
+                this.$message.warning(selectList[i].number + '载体未选择接收人')
+                return
+              } else if (!selectList[i].cabinetCellIdsName) {
+                this.$message.warning(selectList[i].number + '载体未选择柜格')
+                return
+              }
+            }
+
+            let distributeDetailList = selectList.filter(e => e.distributeTo && e.cabinetCellIdsName).map(key => {
               return {
                 ...key,
                 carrierSn: key.number,
                 carrierId: key.id,
-                id:'',
+                id: '',
               }
-            }),
-            distributeStartDate:this.form.date.length? this.form.date[0] : '',
-            distributeEndDate:this.form.date.length? this.form.date[1] : '',
+            })
+            let params = {
+              ...this.form,
+              distributeDetailList: distributeDetailList.length > 0 ? distributeDetailList : [],
+              distributeStartDate: this.form.date.length ? this.form.date[0] : '',
+              distributeEndDate: this.form.date.length ? this.form.date[1] : '',
+            }
+            // if(params.distributeDetailList.length == 0) return this.$modal.msgError("请选择分发人和柜格")
+            addDistribute(params).then(response => {
+              this.$modal.msgSuccess("新增成功");
+              this.cancel()
+              this.getList();
+            });
+          } else {
+            this.$message.warning('请选择载体')
+            return
           }
-          // if(params.distributeDetailList.length == 0) return this.$modal.msgError("请选择分发人和柜格")
-          addDistribute(params).then(response => {
-            this.$modal.msgSuccess("新增成功");
-            this.cancel()
-            this.getList();
-          });
+
         }
       })
     },
 
     async handleWithdraw(row) {
-      this.$modal.confirm('是否确认撤销').then(async ()=> {
+      this.$modal.confirm('是否确认撤销').then(async () => {
         let params = {
           approvalStatus: '-1', //撤回
           businessId: row.id,
           carrierId: row.carrierId,
-          instanceId:row.instanceId,
+          instanceId: row.instanceId,
         }
         let res = await postDistributeExamineWithdraw(params)
         if (res.code == 200) {
@@ -517,12 +484,12 @@ export default {
         }
       })
     },
-    selectUserChange(value,row) {
-      let distributeToName = this.seletUser.find(e=> e.userId == value).nickName
-      this.$set(row,'distributeToName',distributeToName)
+    selectUserChange(value, row) {
+      let distributeToName = this.seletUser.find(e => e.userId == value).nickName
+      this.$set(row, 'distributeToName', distributeToName)
     },
     applicantChange(value) {
-      this.form.applicantName = this.seletUser.find(e=> e.userId == value).userName
+      this.form.applicantName = this.seletUser.find(e => e.userId == value).userName
     },
     selectChange(value) {
       this.dialogForm.securityLevelName = this.secrecyLevel.find(item => item.dictValue == value).dictLabel
@@ -530,12 +497,12 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids;
-      this.$modal.confirm('是否确认删除').then(function() {
+      this.$modal.confirm('是否确认删除').then(function () {
         return delDistribute(ids);
       }).then(() => {
         this.getList();
         this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
+      }).catch(() => { });
     },
     /** 导出按钮操作 */
     handleExport() {
