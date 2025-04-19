@@ -263,6 +263,7 @@ export default {
       this.connectprinter()
     },
     handleUseTemplate(item) {
+  
       this.open = true
       this.tempInfo = item
       this.getCarrierLabelList()
@@ -335,12 +336,13 @@ export default {
       this.open = false
     },
     handleSaveFieId() {
+      console.log(this.form.fieldsDetails)
       this.$refs.form.validate(async valid => {
         if (valid) {
           this.tableList.forEach(item => {
             if (item.uid == this.fileRow.uid) {
               item.fieldsDetail=this.form.fieldsDetails.join(',')
-              item.fieldsNum=this.form.fieldsDetails.length
+              item.fieldsNum= this.form.fieldsDetails.length
               item.title=this.form.title
               item.description = this.form.description
               item.specification = this.form.specification
@@ -358,7 +360,6 @@ export default {
     handleOnError(err, file, fileList) {
     },
     handleFileSuccess(res, file, fileList) {
-      console.log(file,'filefile')
       if (res.code == 200) {
         this.tableList.push({
           uid: file.uid,
@@ -370,10 +371,24 @@ export default {
       console.log(this.tableList,'tableList')
     },
     handleSetFieId(row) {
-      this.dialogFie = true
+    
       this.fileRow = row
-      row.fieldsDetails = row.fieldsDetails? row.fieldsDetails : []
-      this.form = JSON.parse(JSON.stringify(row))
+      let details = [] 
+      if(row.fieldsDetail) {
+       details =  row.fieldsDetail.split(',')
+      }
+      if(!row.fieldsDetails){
+        row.fieldsDetails = details
+      } else {
+        row.fieldsDetails = row.fieldsDetails? row.fieldsDetails : []
+      }
+
+      this.form = {...row}
+      this.form.fieldsDetails = details
+
+      this.dialogFie = true
+      this.$refs.form.resetFields()
+
     },
     // 删除
     handleRemove(row, idx) {
