@@ -8,8 +8,10 @@
         v-print="printObj"
       >打印</el-button>
       <div class="content" id="printForm">
-          <!-- <span>盘点编号：</span> -->
-          <span>打印日期：{{ form.currDate }}</span>
+        <div style="height: 20px;">
+          <span style="float: left;">盘点编号：{{ form.inventoryNumber }}</span>
+          <span style="float: right;">打印日期：{{ form.currDate }}</span>
+        </div>
         <div class="title-box">
           <div class="title">载体盘点任务结果打印单</div>
           <div>任务目标：{{ form.title }}</div>
@@ -101,7 +103,7 @@ export default {
       this.dialogVisible = false
     },
     handlePint() {
-      
+
     },
     getDate() {
       const today = new Date();
@@ -131,7 +133,7 @@ export default {
       font-size: 18px;
       font-weight: 700;
     }
-    
+
   }
   .head-info{
     display: grid;
