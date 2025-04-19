@@ -1173,9 +1173,15 @@ export default {
         ...this.queryParams, carrierIds: this.ids
       }, `载体信息_${new Date().getTime()}.xlsx`)
     },
-    download(name) {
+     download(filename) {
       let host = window.location.origin
-      window.open(`${host}/download/${name}.zip`)
+      const a = document.createElement('a');
+      a.href = `${host}/download/${name}.zip`;
+      a.download = filename || 'downloaded-file'; // 设置下载的文件名
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+       this.help = false;
     },
     //录入rfid
     bindEPCInfo(id) {
