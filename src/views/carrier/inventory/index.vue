@@ -8,13 +8,20 @@
           clearable
         />
       </el-form-item>
+      <el-form-item label="盘点编号" prop="inventoryNumber">
+        <el-input
+          v-model="queryParams.inventoryNumber"
+          placeholder="请输入盘点编号"
+          clearable
+        />
+      </el-form-item>
       <el-form-item label="负责人" prop="inventoryStaffId">
         <el-select
           filterable
           placeholder="请选择负责人"
           v-model="queryParams.inventoryStaffId"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in seletUser"
             :key="item.userId"
             :label="`${item.nickName} (${item.userName})`"
@@ -27,7 +34,7 @@
         placeholder="请选择盘点状态"
         v-model="queryParams.status"
         clearable>
-          <el-option 
+          <el-option
           v-for="item in inventoryStatus"
           :key="item.dictValue"
           :label="item.dictLabel"
@@ -110,6 +117,7 @@
     <el-table v-loading="loading" :data="inventoryList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="盘点任务标题" align="center" prop="title" />
+      <el-table-column label="盘点编号" align="center" prop="inventoryNumber" />
       <el-table-column label="盘点时间" align="center" prop="inventoryDate" width="180">
       </el-table-column>
       <el-table-column label="负责人" align="center" prop="inventoryStaff" />
@@ -167,7 +175,7 @@
           </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -193,7 +201,7 @@
           :disabled="disabled"
           @change="inventoryChange"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in seletUser"
             :key="item.userId"
             :label="`${item.nickName} (${item.userName})`"
@@ -209,7 +217,7 @@
           :disabled="disabled"
           @change="responsibleChange"
           clearable>
-            <el-option 
+            <el-option
             v-for="item in seletUser"
             :key="item.userId"
             :label="`${item.nickName} (${item.userName})`"
@@ -514,7 +522,7 @@ export default {
           this.open2 = false
         }
       }
-      
+
     },
     changeCarrierStatus(value) {
       this.form2.statusName = this.inventoryStatus.find(e => e.dictValue == value).dictLabel
@@ -549,12 +557,12 @@ export default {
         this.getlistInventoryDetail();
       }
     },
-    
+
     async getlistUser() {
       let req = await listUser({ pageNum: 1, pageSize: 9999 })
       this.seletUser = req.rows
     },
-    pagination(e) { 
+    pagination(e) {
     },
     // 获取类型
     async getDictData(type) {
@@ -618,7 +626,7 @@ export default {
       this.resetForm("queryForm");
       this.handleQuery();
     },
-    
+
     // 多选框选中数据
     handleSelectionChange(selection) {
       this.ids = selection.map(item => item.id)
@@ -677,7 +685,7 @@ export default {
           let res = await getStartInventoryCabinet(row.id)
         }).catch(() => {
         });
-      
+
     },
     async getlistLocation() {
       let res = await listLocation()
