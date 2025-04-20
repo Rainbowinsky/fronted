@@ -134,9 +134,8 @@
               操作<i class="el-icon-arrow-down el-icon--right"></i>
             </span>
             <el-dropdown-menu slot="dropdown">
-              <el-dropdown-item @click.native="bindEPCInfo(scope.row.id)"
-                icon="el-icon-circle-plus">绑定标签</el-dropdown-item>
-              <el-dropdown-item @click.native="rfidck(scope.row)" icon="el-icon-circle-plus">登记编码</el-dropdown-item>
+              <el-dropdown-item v-hasPermi="['carrier:carrierInfo:bindEpc']" @click.native="bindEPCInfo(scope.row.id)"  icon="el-icon-circle-plus">绑定标签</el-dropdown-item>
+              <el-dropdown-item  v-hasPermi="['carrier:carrierInfo:readRfid']"  @click.native="rfidck(scope.row)" icon="el-icon-circle-plus">登记编码</el-dropdown-item>
               <el-dropdown-item @click.native="handleUpdate(scope.row, 'edit')"
                 v-hasPermi="['carrier:CarrierInfo:edit']" icon="el-icon-edit">修改</el-dropdown-item>
               <el-dropdown-item @click.native="handleDelete(scope.row)" v-hasPermi="['carrier:CarrierInfo:remove']"
