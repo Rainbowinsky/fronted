@@ -47,7 +47,8 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="cabinetList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="cabinetList" @selection-change="handleSelectionChange" :default-expand-all="isExpandAll"
+              :tree-props="{children: 'cabinetItemList', hasChildren: 'hasChildren'}">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column v-for="item in columns" :key="item.prop" :prop="item.prop" :label="item.label"
         :formatter="item.formatter"></el-table-column>
@@ -60,6 +61,8 @@
             v-hasPermi="['carrier:cabinet:remove']">删除</el-button>
           <el-button size="mini" type="text" icon="el-icon-video-camera-solid"
             @click="openCamera(scope.row)">关联摄像头</el-button>
+          <el-button size="mini" type="text" icon="el-icon-video-camera-solid"
+                     @click="handDetails(scope.row)">柜格详情</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -198,7 +201,7 @@ import {
 import { listData } from "@/api/system/dict/data";
 import { listLocation } from "@/api/carrier/location";
 import { getParentsById } from "@/utils/ruoyi.js";
- 
+
 
 export default {
   name: "Cabinet",
@@ -234,6 +237,7 @@ export default {
       }
     }
     return {
+      isExpandAll:true,
       cameraList: [],
       cameraOpt: [],
       cameraForm: {},
@@ -564,6 +568,14 @@ export default {
       this.download('carrier/cabinet/export', {
         ...this.queryParams
       }, `cabinet_${new Date().getTime()}.xlsx`)
+    },
+    handDetails(row){
+      this.$router.push({
+        path: '/CabinetItem/index',
+        query: {
+          id: row.id,
+        }
+      })
     }
   }
 };
