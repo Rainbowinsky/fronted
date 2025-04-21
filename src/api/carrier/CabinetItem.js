@@ -42,3 +42,31 @@ export function delCabinetItem(id) {
     method: 'delete'
   })
 }
+
+//分配权限
+export function addCabinetAuth(data) {
+  return request({
+    url: '/system/authorization/addCabinetAuth',
+    method: 'post',
+    data: data
+  })
+}
+
+export function getNormalCabinetAuth(id) {
+  return request({
+    url: '/system/authorization/getNormalCabinetAuth/' + id,
+    method: 'get',
+  })
+}
+
+export function getExpireCabinetAuth(id) {
+  return request({
+    url: '/system/authorization/getExpireCabinetAuth/' + id,
+    method: 'get',
+  })
+}
+
+
+
+
+//{id}
