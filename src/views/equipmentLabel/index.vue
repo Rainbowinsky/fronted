@@ -252,6 +252,7 @@ export default {
     this.specifications = await this.getlistData('label_specification')
     this.templateFields = await this.getlistData('label_template_fields')
     this.getTemplateList()
+    this.connectprinter()
   },
   methods: {
     async getlistData(dictType) {
