@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      
+
       <el-form-item label="柜格编号" prop="number">
         <el-input
           v-model="queryParams.number"
@@ -10,71 +10,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="控制电路板通信地址" prop="address">
-        <el-input
-          v-model="queryParams.address"
-          placeholder="请输入控制电路板通信地址"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="控制电路板端口号" prop="port">
-        <el-input
-          v-model="queryParams.port"
-          placeholder="请输入控制电路板端口号"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="预约开始时间" prop="startDate">
-        <el-date-picker clearable
-          v-model="queryParams.startDate"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择预约开始时间">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="预约结束时间" prop="endDate">
-        <el-date-picker clearable
-          v-model="queryParams.endDate"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="请选择预约结束时间">
-        </el-date-picker>
-      </el-form-item>
-      <el-form-item label="com口" prop="com">
-        <el-input
-          v-model="queryParams.com"
-          placeholder="请输入com口"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="天线通信列表" prop="communication">
-        <el-input
-          v-model="queryParams.communication"
-          placeholder="请输入天线通信列表"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="取件人id" prop="pickUpId">
-        <el-input
-          v-model="queryParams.pickUpId"
-          placeholder="请输入取件人id"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="取件人名称" prop="pickUpName">
-        <el-input
-          v-model="queryParams.pickUpName"
-          placeholder="请输入取件人名称"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      
+
       <el-form-item label="sn" prop="sn">
         <el-input
           v-model="queryParams.sn"
@@ -90,38 +26,38 @@
     </el-form>
 
     <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-          v-hasPermi="['carrier:CabinetItem:add']"
-        >新增</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['carrier:CabinetItem:edit']"
-        >修改</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['carrier:CabinetItem:remove']"
-        >删除</el-button>
-      </el-col>
+<!--      <el-col :span="1.5">-->
+<!--        <el-button-->
+<!--          type="primary"-->
+<!--          plain-->
+<!--          icon="el-icon-plus"-->
+<!--          size="mini"-->
+<!--          @click="handleAdd"-->
+<!--          v-hasPermi="['carrier:CabinetItem:add']"-->
+<!--        >新增</el-button>-->
+<!--      </el-col>-->
+<!--      <el-col :span="1.5">-->
+<!--        <el-button-->
+<!--          type="success"-->
+<!--          plain-->
+<!--          icon="el-icon-edit"-->
+<!--          size="mini"-->
+<!--          :disabled="single"-->
+<!--          @click="handleUpdate"-->
+<!--          v-hasPermi="['carrier:CabinetItem:edit']"-->
+<!--        >修改</el-button>-->
+<!--      </el-col>-->
+<!--      <el-col :span="1.5">-->
+<!--        <el-button-->
+<!--          type="danger"-->
+<!--          plain-->
+<!--          icon="el-icon-delete"-->
+<!--          size="mini"-->
+<!--          :disabled="multiple"-->
+<!--          @click="handleDelete"-->
+<!--          v-hasPermi="['carrier:CabinetItem:remove']"-->
+<!--        >删除</el-button>-->
+<!--      </el-col>-->
       <el-col :span="1.5">
         <el-button
           type="warning"
@@ -138,24 +74,25 @@
     <el-table v-loading="loading" :data="CabinetItemList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="柜格编号" align="center" prop="number" />
-      <el-table-column label="控制电路板通信地址" align="center" prop="address" />
-      <el-table-column label="控制电路板端口号" align="center" prop="port" />
-      <el-table-column label="预约开始时间" align="center" prop="startDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.startDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="预约结束时间" align="center" prop="endDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.endDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="com口" align="center" prop="com" />
-      <el-table-column label="天线通信列表" align="center" prop="communication" />
-      <el-table-column label="取件人id" align="center" prop="pickUpId" />
-      <el-table-column label="取件人名称" align="center" prop="pickUpName" />
+<!--      <el-table-column label="控制电路板通信地址" align="center" prop="address" />-->
+<!--      <el-table-column label="控制电路板端口号" align="center" prop="port" />-->
+<!--      <el-table-column label="预约开始时间" align="center" prop="startDate" width="180">-->
+<!--        <template slot-scope="scope">-->
+<!--          <span>{{ parseTime(scope.row.startDate, '{y}-{m}-{d}') }}</span>-->
+<!--        </template>-->
+<!--      </el-table-column>-->
+<!--      <el-table-column label="预约结束时间" align="center" prop="endDate" width="180">-->
+<!--        <template slot-scope="scope">-->
+<!--          <span>{{ parseTime(scope.row.endDate, '{y}-{m}-{d}') }}</span>-->
+<!--        </template>-->
+<!--      </el-table-column>-->
+<!--      <el-table-column label="备注" align="center" prop="remark" />-->
+<!--      <el-table-column label="com口" align="center" prop="com" />-->
+<!--      <el-table-column label="天线通信列表" align="center" prop="communication" />-->
+<!--      <el-table-column label="取件人id" align="center" prop="pickUpId" />-->
+<!--      <el-table-column label="取件人名称" align="center" prop="pickUpName" />-->
       <el-table-column label="sn编码" align="center" prop="sn" />
+      <el-table-column label="是否主柜" align="center" prop="izMaster" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -165,17 +102,17 @@
             @click="handleUpdate(scope.row)"
             v-hasPermi="['carrier:CabinetItem:edit']"
           >修改</el-button>
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['carrier:CabinetItem:remove']"
-          >删除</el-button>
+<!--          <el-button-->
+<!--            size="mini"-->
+<!--            type="text"-->
+<!--            icon="el-icon-delete"-->
+<!--            @click="handleDelete(scope.row)"-->
+<!--            v-hasPermi="['carrier:CabinetItem:remove']"-->
+<!--          >删除</el-button>-->
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -184,60 +121,6 @@
       @pagination="getList"
     />
 
-    <!-- 添加或修改柜格对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        
-        <el-form-item label="柜格编号" prop="number">
-          <el-input v-model="form.number" placeholder="请输入柜格编号" />
-        </el-form-item>
-        <el-form-item label="控制电路板通信地址" prop="address">
-          <el-input v-model="form.address" placeholder="请输入控制电路板通信地址" />
-        </el-form-item>
-        <el-form-item label="控制电路板端口号" prop="port">
-          <el-input v-model="form.port" placeholder="请输入控制电路板端口号" />
-        </el-form-item>
-        <el-form-item label="预约开始时间" prop="startDate">
-          <el-date-picker clearable
-            v-model="form.startDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择预约开始时间">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="预约结束时间" prop="endDate">
-          <el-date-picker clearable
-            v-model="form.endDate"
-            type="date"
-            value-format="yyyy-MM-dd"
-            placeholder="请选择预约结束时间">
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
-        </el-form-item>
-        <el-form-item label="com口" prop="com">
-          <el-input v-model="form.com" placeholder="请输入com口" />
-        </el-form-item>
-        <el-form-item label="天线通信列表" prop="communication">
-          <el-input v-model="form.communication" placeholder="请输入天线通信列表" />
-        </el-form-item>
-        <el-form-item label="取件人id" prop="pickUpId">
-          <el-input v-model="form.pickUpId" placeholder="请输入取件人id" />
-        </el-form-item>
-        <el-form-item label="取件人名称" prop="pickUpName">
-          <el-input v-model="form.pickUpName" placeholder="请输入取件人名称" />
-        </el-form-item>
-        
-        <el-form-item label="sn编号" prop="sn">
-          <el-input v-model="form.sn" placeholder="请输入sn" />
-        </el-form-item>
-      </el-form>
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
-      </div>
-    </el-dialog>
   </div>
 </template>
 
@@ -297,12 +180,15 @@ export default {
     };
   },
   created() {
+    let { id } = this.$route.query
+    this.queryParams.cabinetId = id;
     this.getList();
   },
   methods: {
     /** 查询柜格列表 */
     getList() {
       this.loading = true;
+      console.log(this.queryParams);
       listCabinetItem(this.queryParams).then(response => {
         this.CabinetItemList = response.rows;
         this.total = response.total;
