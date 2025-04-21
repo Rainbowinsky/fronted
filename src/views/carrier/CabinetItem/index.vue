@@ -26,38 +26,6 @@
     </el-form>
 
     <el-row :gutter="10" class="mb8">
-<!--      <el-col :span="1.5">-->
-<!--        <el-button-->
-<!--          type="primary"-->
-<!--          plain-->
-<!--          icon="el-icon-plus"-->
-<!--          size="mini"-->
-<!--          @click="handleAdd"-->
-<!--          v-hasPermi="['carrier:CabinetItem:add']"-->
-<!--        >新增</el-button>-->
-<!--      </el-col>-->
-<!--      <el-col :span="1.5">-->
-<!--        <el-button-->
-<!--          type="success"-->
-<!--          plain-->
-<!--          icon="el-icon-edit"-->
-<!--          size="mini"-->
-<!--          :disabled="single"-->
-<!--          @click="handleUpdate"-->
-<!--          v-hasPermi="['carrier:CabinetItem:edit']"-->
-<!--        >修改</el-button>-->
-<!--      </el-col>-->
-<!--      <el-col :span="1.5">-->
-<!--        <el-button-->
-<!--          type="danger"-->
-<!--          plain-->
-<!--          icon="el-icon-delete"-->
-<!--          size="mini"-->
-<!--          :disabled="multiple"-->
-<!--          @click="handleDelete"-->
-<!--          v-hasPermi="['carrier:CabinetItem:remove']"-->
-<!--        >删除</el-button>-->
-<!--      </el-col>-->
       <el-col :span="1.5">
         <el-button
           type="warning"
@@ -74,23 +42,6 @@
     <el-table v-loading="loading" :data="CabinetItemList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="柜格编号" align="center" prop="number" />
-<!--      <el-table-column label="控制电路板通信地址" align="center" prop="address" />-->
-<!--      <el-table-column label="控制电路板端口号" align="center" prop="port" />-->
-<!--      <el-table-column label="预约开始时间" align="center" prop="startDate" width="180">-->
-<!--        <template slot-scope="scope">-->
-<!--          <span>{{ parseTime(scope.row.startDate, '{y}-{m}-{d}') }}</span>-->
-<!--        </template>-->
-<!--      </el-table-column>-->
-<!--      <el-table-column label="预约结束时间" align="center" prop="endDate" width="180">-->
-<!--        <template slot-scope="scope">-->
-<!--          <span>{{ parseTime(scope.row.endDate, '{y}-{m}-{d}') }}</span>-->
-<!--        </template>-->
-<!--      </el-table-column>-->
-<!--      <el-table-column label="备注" align="center" prop="remark" />-->
-<!--      <el-table-column label="com口" align="center" prop="com" />-->
-<!--      <el-table-column label="天线通信列表" align="center" prop="communication" />-->
-<!--      <el-table-column label="取件人id" align="center" prop="pickUpId" />-->
-<!--      <el-table-column label="取件人名称" align="center" prop="pickUpName" />-->
       <el-table-column label="sn编码" align="center" prop="sn" />
       <el-table-column label="是否主柜" align="center" prop="izMaster" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -102,13 +53,6 @@
             @click="handleUpdate(scope.row)"
             v-hasPermi="['carrier:CabinetItem:edit']"
           >修改</el-button>
-<!--          <el-button-->
-<!--            size="mini"-->
-<!--            type="text"-->
-<!--            icon="el-icon-delete"-->
-<!--            @click="handleDelete(scope.row)"-->
-<!--            v-hasPermi="['carrier:CabinetItem:remove']"-->
-<!--          >删除</el-button>-->
         </template>
       </el-table-column>
     </el-table>

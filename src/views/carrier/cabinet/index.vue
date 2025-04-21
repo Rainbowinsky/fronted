@@ -569,12 +569,11 @@ export default {
         ...this.queryParams
       }, `cabinet_${new Date().getTime()}.xlsx`)
     },
+
     handDetails(row){
       this.$router.push({
-        path: '/CabinetItem/index',
-        query: {
-          id: row.id,
-        }
+        name: 'CabinetItem',
+        params:{id:row.id}
       })
     }
   }
