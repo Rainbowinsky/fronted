@@ -62,6 +62,7 @@
           <el-button size="mini" type="text" icon="el-icon-video-camera-solid"
             @click="openCamera(scope.row)">关联摄像头</el-button>
           <el-button size="mini" type="text" icon="el-icon-video-camera-solid"
+           v-hasPermi="['carrier:cabinet:cabinetItem']"
                      @click="handDetails(scope.row)">柜格详情</el-button>
         </template>
       </el-table-column>
