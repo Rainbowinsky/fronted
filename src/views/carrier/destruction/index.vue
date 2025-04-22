@@ -186,7 +186,7 @@
       </el-form>
       <h2>销毁载体</h2>
       <div v-if="!disabled">
-        <select-carrier ref="seltCarrier" />
+        <select-carrier ref="seltCarrier" :seletUser="[]" />
       </div>
       <div v-else>
         <el-table v-loading="loading" :data="columnList" >

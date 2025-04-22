@@ -257,7 +257,7 @@
 
 <script>
 import { postCaptureFlowList, getcaptureInfo, addDistribute, postCaptureFlowReccordList, postCaptureFlowCopyToReccordList } from "@/api/capture/index";
-// import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
+import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listData } from "@/api/system/dict/data";
 import { listUser } from "@/api/system/user";
 import { mapGetters } from "vuex";
