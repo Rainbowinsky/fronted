@@ -15,9 +15,21 @@
     </el-form>
 
     <el-row :gutter="10" class="mb8">
+      <el-button icon="arrow-left" class="pan-back-btn" size="mini" @click="goBack">
+        返回
+      </el-button>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-
+    <div class="cabinet-info"> 
+      <el-descriptions title="在位柜信息" :column="3" size="medium">
+        <el-descriptions-item label="柜组名称">{{ cabinet.cabinetName }}</el-descriptions-item>
+        <el-descriptions-item label="ip地址">{{ cabinet.ipAddress }}</el-descriptions-item>
+        <el-descriptions-item label="放置地点">{{ cabinet.placement }}</el-descriptions-item>
+        <el-descriptions-item label="柜格数">{{ cabinet.cellCount }}</el-descriptions-item>
+        <el-descriptions-item label="连接状态">{{cabinet.connectStatus }}</el-descriptions-item>
+        <el-descriptions-item label="设备启用状态">{{cabinet.status}}</el-descriptions-item>
+      </el-descriptions>
+    </div>
     <el-table v-loading="loading" :data="CabinetItemList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="柜格编号" align="center" prop="number" />
@@ -134,6 +146,13 @@
 <script>
 import { getDeptTree } from "@/api/flow/template";
 import { listCabinetItem, addCabinetAuth, getNormalCabinetAuth, getExpireCabinetAuth } from "@/api/carrier/CabinetItem";
+
+import {
+ getCabinet
+} from "@/api/carrier/cabinet";
+import { listData } from "@/api/system/dict/data";
+
+
 export default {
   name: "CabinetItem",
   data() {
@@ -189,7 +208,8 @@ export default {
         number: null,
         sn: null,
       },
-
+      connectStatus: [],
+      deviceStatus:[],
       selectedId: null,
       dialogOpen: false,
       title: null,
@@ -209,7 +229,11 @@ export default {
         endTime: [
           { required: true, message: "结束时间不能为空", trigger: "change" }
         ],
-      }
+      },
+      locationOptions:{},
+      smallTree:{},
+      areaOptions:{},
+      cabinet: {}
     };
   },
   watch: {
@@ -218,11 +242,15 @@ export default {
       this.$refs.tree.filter(val);
     }
   },
-  created() {
+  async created() {
     let { id } = this.$route.query
     this.queryParams.cabinetId = id;
-    this.getList();
-    this.getDeptUserTree();
+    this.connectStatus = await this.getlistData('connect_status')
+    this.deviceStatus = await this.getlistData('device_status')
+    await this.getDeptUserTree();
+    await this.getCabinet(id)
+    await this.getList();
+ 
   },
   methods: {
     /** 查询柜格列表 */
@@ -232,6 +260,16 @@ export default {
         this.CabinetItemList = response.rows;
         this.total = response.total;
         this.loading = false;
+      });
+    },
+
+    getCabinet(id){
+      getCabinet(id).then(response => {
+        response.data.connectStatus = response.data.connectStatus.toString()
+        this.cabinet = response.data
+
+        this.cabinet.connectStatus = this.connectStatus.find(item => item.dictValue == this.cabinet.connectStatus)?.dictLabel || '' 
+        this.cabinet.status = this.deviceStatus.find(item => item.dictValue == this.cabinet.status)?.dictLabel || '' 
       });
     },
     // 取消按钮
@@ -280,6 +318,9 @@ export default {
           }
         },
       }
+    },
+    goBack() {
+      this.$router.back(); // 或者使用 this.$router.go(-1)
     },
     // 表单重置
     reset() {
@@ -380,6 +421,10 @@ export default {
       this.dialogOpen = true;
       this.title = '分配柜格权限';
     },
+    async getlistData(dictType) {
+      let res = await listData({ dictType })
+      return res.rows || []
+    },
 
     handleCheckChange(data, checked) {
       this.permissionForm.userIds = checked.checkedNodes.filter(e => e.type == -1).map(e => {
@@ -408,5 +453,11 @@ export default {
 ::v-deep .tab-fade-enter,
 .tab-fade-leave-to {
   opacity: 0;
+}
+
+.pan-back-btn {
+  background: #959594;
+  color: #e3edf3;
+  border: none!important;
 }
 </style>

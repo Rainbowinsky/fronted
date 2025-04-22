@@ -638,7 +638,9 @@ export default {
       this.form.distributeDetailList.forEach(item => {
         let idx = this.carrier.list.findIndex(e => e.id == item.id || e.id == item.carrierId)
         if (idx > -1) {
-          this.$refs.userTable.toggleRowSelection(this.carrier.list[idx], true)
+          if(this.$refs.userTable) {
+            this.$refs.userTable.toggleRowSelection(this.carrier.list[idx], true)
+          }
         }
       })
     },

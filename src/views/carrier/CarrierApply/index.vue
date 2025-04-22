@@ -647,7 +647,9 @@ export default {
     },
     // 取消按钮
     closeDialog() {
-      this.$refs.userTable.clearSelection()
+      if(this.$refs.userTable) {
+        this.$refs.userTable.clearSelection()
+      }
       this.deptReset()
       this.reset();
       this.open = false;
@@ -790,7 +792,9 @@ export default {
             this.userList.forEach(item => {
               let idx = scopeUserList.findIndex(e => e.userId == item.userId)
               if (idx > -1) {
-                this.$refs.userTable.toggleRowSelection(item, true)
+                if(this.$refs.userTable) {
+                  this.$refs.userTable.toggleRowSelection(item, true)
+                 }
               }
             })
           }

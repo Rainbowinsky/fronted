@@ -71,7 +71,7 @@
       @pagination="getList" />
 
     <!-- 添加或修改在位柜对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="60%" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="70%" append-to-body>
       <el-row :gutter="10">
         <el-form class="class_form" ref="form" :model="form" :rules="rules" label-width="130px" :inline="true">
           <el-col :span="8">
@@ -572,8 +572,10 @@ export default {
 
     handDetails(row){
       this.$router.push({
-        name: 'CabinetItem',
-        params:{id:row.id}
+        path: 'CabinetItem',
+        query: {
+          id:  row.id
+        }
       })
     }
   }

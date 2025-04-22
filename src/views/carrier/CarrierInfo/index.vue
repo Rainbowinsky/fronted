@@ -666,24 +666,24 @@ export default {
       ],
       // 表单校验
       rules: {
-        // name: [
-        //   { required: true, message: "载体名称不能为空", trigger: "blur" }
-        // ],
+        name: [
+          { required: true, message: "载体名称不能为空", trigger: "blur" }
+        ],
         // deviceSerialNumber: [
         //   { required: true, message: "sn码不能为空", trigger: "blur" }
         // ],
         // number: [
         //   { required: true, message: "载体编号不能为空", trigger: "blur" }
         // ],
-        // type: [
-        //   { required: true, message: "载体类型不能为空", trigger: "change" }
-        // ],
+        type: [
+          { required: true, message: "载体类型不能为空", trigger: "change" }
+        ],
         // rfid: [
         //   { required: true, message: "rfid编码不能为空", trigger: "blur" }
         // ],
-        // responsiblePersonId: [
-        //   { required: true, message: "责任人不能为空", trigger: "change" }
-        // ],
+        responsiblePersonId: [
+          { required: true, message: "负责人不能为空", trigger: "change" }
+        ],
         // cabinetGroupIdList: [
         //   { required: true, message: "存放柜子不能为空", trigger: "change" }
         // ],
@@ -699,21 +699,21 @@ export default {
         // secrecyEndTime: [
         //   { required: true, message: "保密期限截止日期", trigger: "change" }
         // ],
-        // securityLevel: [
-        //   { required: true, message: "密级不能为空", trigger: "change" }
-        // ],
+        securityLevel: [
+          { required: true, message: "密级不能为空", trigger: "change" }
+        ],
         // usefulLife: [
         //   { required: true, message: "使用寿命不能为空", trigger: "blur" }
         // ],
-        // holderNameId: [
-        //   { required: true, message: "当前持有者不能为空", trigger: "chang" }
-        // ],
+        holderNameId: [
+          { required: true, message: "当前持有者不能为空", trigger: "chang" }
+        ],
         // companyName: [
         //   { required: true, message: "生产单位不能为空", trigger: "chang" }
         // ],
-        // departmentId: [
-        //   { required: true, message: "部门不能为空", trigger: "chang" }
-        // ],
+        departmentId: [
+          { required: true, message: "部门不能为空", trigger: "chang" }
+        ],
         // documentNumber: [
         //   { required: true, message: "文号不能为空", trigger: "blur" }
         // ],
@@ -815,7 +815,9 @@ export default {
     },
     // 取消按钮
     closeDialog() {
-      this.$refs.userTable.clearSelection()
+      if(this.$refs.userTable) {
+        this.$refs.userTable.clearSelection()
+       }
       this.deptReset()
       this.reset();
       this.open = false;
