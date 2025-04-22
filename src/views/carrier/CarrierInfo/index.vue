@@ -161,7 +161,7 @@
             </el-col>
             <el-col :span="8">
               <el-form-item label="rfid编码" prop="rfid">
-                <el-input v-model="form.rfid" :disabled="disabled" placeholder="请输入rfid编码" />
+                <el-input v-model="form.rfid" disabled placeholder="请输入rfid编码" />
               </el-form-item>
             </el-col>
             <el-col :span="8">
