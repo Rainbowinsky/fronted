@@ -72,8 +72,8 @@
             v-hasPermi="['carrier:camera:edit']">修改</el-button>
           <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)"
             v-hasPermi="['carrier:camera:remove']">删除</el-button>
-          <el-button size="mini" type="text" icon="el-icon-video-camera-solid"
-            @click="openCamera(scope.row)">关联设备</el-button>
+          <!-- <el-button size="mini" type="text" icon="el-icon-video-camera-solid"
+            @click="openCamera(scope.row)">关联设备</el-button> -->
         </template>
       </el-table-column>
     </el-table>

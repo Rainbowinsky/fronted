@@ -20,23 +20,40 @@
       </el-button>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <div class="cabinet-info"> 
+    <div class="cabinet-info">
       <el-descriptions title="在位柜信息" :column="3" size="medium">
         <el-descriptions-item label="柜组名称">{{ cabinet.cabinetName }}</el-descriptions-item>
         <el-descriptions-item label="ip地址">{{ cabinet.ipAddress }}</el-descriptions-item>
         <el-descriptions-item label="放置地点">{{ cabinet.placement }}</el-descriptions-item>
         <el-descriptions-item label="柜格数">{{ cabinet.cellCount }}</el-descriptions-item>
-        <el-descriptions-item label="连接状态">{{cabinet.connectStatus }}</el-descriptions-item>
-        <el-descriptions-item label="设备启用状态">{{cabinet.status}}</el-descriptions-item>
+        <el-descriptions-item label="连接状态">{{ cabinet.connectStatus }}</el-descriptions-item>
+        <el-descriptions-item label="设备启用状态">{{ cabinet.status }}</el-descriptions-item>
       </el-descriptions>
     </div>
-    <el-table v-loading="loading" :data="CabinetItemList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="CabinetItemList" @selection-change="handleSelectionChange" tooltip-effect="dark" row-key="guid">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="柜格编号" align="center" prop="number" />
       <el-table-column label="sn编码" align="center" prop="sn" />
       <el-table-column label="柜格信息" align="center" prop="izMaster">
         <template slot-scope="scope">
           {{ scope.row.izMaster === '1' ? '主柜-柜格' : '副柜-柜格' }}
+        </template>
+      </el-table-column>
+      <el-table-column label="文件列表" align="center" prop="carriers" width="400" >
+        <template slot-scope="scope" >
+          <el-tooltip placement="top" v-if="scope.row.carriers">
+            <template #content >
+                {{ scope.row.carriers ? scope.row.carriers: '-' }}
+            </template>
+            <div class="carriers_detail">
+              <div class="carriers_info" >
+                {{ scope.row.carriers ? scope.row.carriers: '-' }}
+              </div>
+              <!-- <el-button v-if="scope.row.carriers" size="mini" type="text" icon="el-icon-edit"
+              @click="carriersInfo(scope.row)">详情</el-button> -->
+            </div>
+          </el-tooltip>
+          <div v-if="!scope.row.carriers"> <span> - </span> </div>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -83,7 +100,7 @@
                 <div class="detp-tree">
                   <el-tree ref="tree" :data="depTreeOption" :props="defaultProps" show-checkbox
                     :expand-on-click-node="false" :filter-node-method="filterNode" node-key="id" highlight-current
-                    @check="handleCheckChange"  />
+                    @check="handleCheckChange" />
                 </div>
               </el-form-item>
 
@@ -120,17 +137,17 @@
         <el-tab-pane label="已失效" name="outEffect">
           <transition name="tab-fade">
             <div v-if="activeName === 'outEffect'" :key="'tab2'">
-            <el-table v-loading="loading" :data="permissionList">
-              <el-table-column type="selection" width="55" align="center" />
-              <el-table-column label="姓名" align="center" prop="nickName" />
-              <el-table-column label="开始时间" align="center" prop="startTime" />
-              <el-table-column label="结束时间" align="center" prop="endTime" />
-            </el-table>
+              <el-table v-loading="loading" :data="permissionList">
+                <el-table-column type="selection" width="55" align="center" />
+                <el-table-column label="姓名" align="center" prop="nickName" />
+                <el-table-column label="开始时间" align="center" prop="startTime" />
+                <el-table-column label="结束时间" align="center" prop="endTime" />
+              </el-table>
 
-            <pagination v-show="infoTotal > 0" :total="infoTotal" :page.sync="infoQueryParams.pageNum"
-              :limit.sync="infoQueryParams.pageSize" @pagination="getPermissionsList" />
+              <pagination v-show="infoTotal > 0" :total="infoTotal" :page.sync="infoQueryParams.pageNum"
+                :limit.sync="infoQueryParams.pageSize" @pagination="getPermissionsList" />
             </div>
-         </transition>
+          </transition>
         </el-tab-pane>
       </el-tabs>
 
@@ -148,7 +165,7 @@ import { getDeptTree } from "@/api/flow/template";
 import { listCabinetItem, addCabinetAuth, getNormalCabinetAuth, getExpireCabinetAuth } from "@/api/carrier/CabinetItem";
 
 import {
- getCabinet
+  getCabinet
 } from "@/api/carrier/cabinet";
 import { listData } from "@/api/system/dict/data";
 
@@ -167,6 +184,7 @@ export default {
       multiple: true,
       // 显示搜索条件
       showSearch: true,
+      showTooltip: false,
       // 总条数
       total: 0,
       // 柜格表格数据
@@ -184,11 +202,11 @@ export default {
       activeName: 'inEffect',
       pickerStartDate: this.disabledStartDate(),
       pickerEndDate: this.disabledEndDate(),
-      selectUserName:null,
+      selectUserName: null,
       selectUserList: [],
       depTreeOption: [],
       permissionList: [],
-      
+
       defaultProps: {
         children: "children",
         label: "label"
@@ -209,7 +227,7 @@ export default {
         sn: null,
       },
       connectStatus: [],
-      deviceStatus:[],
+      deviceStatus: [],
       selectedId: null,
       dialogOpen: false,
       title: null,
@@ -230,9 +248,9 @@ export default {
           { required: true, message: "结束时间不能为空", trigger: "change" }
         ],
       },
-      locationOptions:{},
-      smallTree:{},
-      areaOptions:{},
+      locationOptions: {},
+      smallTree: {},
+      areaOptions: {},
       cabinet: {}
     };
   },
@@ -250,7 +268,7 @@ export default {
     await this.getDeptUserTree();
     await this.getCabinet(id)
     await this.getList();
- 
+
   },
   methods: {
     /** 查询柜格列表 */
@@ -263,13 +281,13 @@ export default {
       });
     },
 
-    getCabinet(id){
+    getCabinet(id) {
       getCabinet(id).then(response => {
         response.data.connectStatus = response.data.connectStatus.toString()
         this.cabinet = response.data
 
-        this.cabinet.connectStatus = this.connectStatus.find(item => item.dictValue == this.cabinet.connectStatus)?.dictLabel || '' 
-        this.cabinet.status = this.deviceStatus.find(item => item.dictValue == this.cabinet.status)?.dictLabel || '' 
+        this.cabinet.connectStatus = this.connectStatus.find(item => item.dictValue == this.cabinet.connectStatus)?.dictLabel || ''
+        this.cabinet.status = this.deviceStatus.find(item => item.dictValue == this.cabinet.status)?.dictLabel || ''
       });
     },
     // 取消按钮
@@ -333,11 +351,11 @@ export default {
         sn: null,
       };
       this.selectUSerName = '',
-      this.permissionForm = {
-        userIds: [],
-        startDate: '',
-        endDate: '',
-      },
+        this.permissionForm = {
+          userIds: [],
+          startDate: '',
+          endDate: '',
+        },
         this.selectedId = null
       this.resetForm("form");
       this.resetForm("permissionForm");
@@ -431,7 +449,7 @@ export default {
         return e.id
       })
     },
-    
+
     filterNode(value, data) {
       if (!value) return true;
       return data.label.indexOf(value) !== -1;
@@ -458,6 +476,16 @@ export default {
 .pan-back-btn {
   background: #959594;
   color: #e3edf3;
-  border: none!important;
+  border: none !important;
+}
+
+.carriers_detail {
+  display: flex;
+  width: 100%;
+
+  .carriers_info {
+    width: calc(100%);
+    text-align: center;
+  }
 }
 </style>
