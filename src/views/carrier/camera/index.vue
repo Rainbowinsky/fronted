@@ -506,7 +506,6 @@ export default {
     },
     openCamera(e) {
       this.cameraForm.cameraId = e.id
-
       this.cameraForm.areaId = getParentsById(this.areaOptions, e.locationId, 'id')
       this.getCabinetByLocationIds(e.locationId)
       this.getIndoorByLocationIds(e.locationId)
@@ -635,9 +634,8 @@ export default {
       let req = await listUser()
       this.seletUser = req.rows
       getCamera(id).then(response => {
-        response.data.connectStatus = response.data.connectStatus.toString()
+        response.data.connectStatus = response.data.connectStatus+"";
         this.form = response.data;
-
         this.$set(this.form,'locationIds',getParentsById(this.areaOptions, this.form.locationId,'id'))
         // this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId,'id')
         this.open = true;
