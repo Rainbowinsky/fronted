@@ -381,11 +381,8 @@ export default {
     },
     async getdialoglistCarrier(id) {
       let { pageNum, pageSize } = this.dialogColumn
-      console.log(id)
       let obj = { mediumId:this.selectRow.id, pageNum: pageNum, pageSize: pageSize }
-      console.log(obj)
       await listCarrierOperationLog(obj).then(res => {
-        console.log(res)
         if (res.code == 200) {
           this.dialogColumn.list = res.rows
           this.dialogColumn.total = res.total
