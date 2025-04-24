@@ -18,7 +18,7 @@
         </div>
         <ul class="head-info">
           <li>区域：</li>
-          <li>{{ form.titlle }}</li>
+          <li>{{ form.locationName }}</li>
           <li>负责人：</li>
           <li>{{ form.responsiblePerson }}</li>
           <li>开始时间：</li>
