@@ -203,6 +203,7 @@
                     label: 'regionName',
                     value: 'id',
                   }" clearable></el-cascader>
+
               </el-form-item>
             </el-col>
             <el-col :span="8">
@@ -748,6 +749,9 @@ export default {
       await this.getlistUser()
       this.cabinetList = await this.getSelectCarrCabinet()
       // await this.getlistDept()
+
+      this.form.responsiblePersonId = this.$store.getters.userId
+      this.form.holderNameId = this.$store.getters.userId
       this.getDeptTree()
       this.title = "添加载体信息";
     },
