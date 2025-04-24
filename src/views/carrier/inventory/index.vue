@@ -102,9 +102,11 @@
         <template slot-scope="scope">
           <el-button size="mini" type="text" @click="handleUpdate(scope.row, 'view')">详情</el-button>
           <el-button size="mini" type="text" @click="handlePint(scope.row)">打印</el-button>
-          <el-button size="mini" type="text" v-if="scope.row.status !== 2" @click="handleUpdate(scope.row, 'edit',)"
-            v-hasPermi="['carrier:inventory:edit']">手动盘点</el-button>
-          <el-button size="mini" type="text" @click="handleInventoryCabinet(scope.row)">自动盘点</el-button>
+          <!-- <el-button size="mini" type="text" v-if="scope.row.status !== 2" @click="handleUpdate(scope.row, 'edit',)"
+            v-hasPermi="['carrier:inventory:edit']">手动盘点</el-button> -->
+            <el-button size="mini" type="text" v-if="scope.row.status !== 2" @click="handleUpdate(scope.row, 'edit',)"
+           >盘点</el-button>
+          <!-- <el-button size="mini" type="text" @click="handleInventoryCabinet(scope.row)">自动盘点</el-button> -->
           <!-- v-hasPermi="['carrier:inventory:edit']" -->
         </template>
       </el-table-column>
