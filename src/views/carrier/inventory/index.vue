@@ -105,8 +105,8 @@
           <!-- <el-button size="mini" type="text" v-if="scope.row.status !== 2" @click="handleUpdate(scope.row, 'edit',)"
             v-hasPermi="['carrier:inventory:edit']">手动盘点</el-button> -->
             <el-button size="mini" type="text" v-if="scope.row.status !== 2" @click="handleUpdate(scope.row, 'edit',)"
-           >盘点</el-button>
-          <!-- <el-button size="mini" type="text" @click="handleInventoryCabinet(scope.row)">自动盘点</el-button> -->
+           >手动盘点</el-button>
+          <el-button size="mini" type="text" @click="handleInventoryCabinet(scope.row)">自动盘点</el-button> 
           <!-- v-hasPermi="['carrier:inventory:edit']" -->
         </template>
       </el-table-column>
@@ -605,7 +605,8 @@ export default {
             })
           }
         })
-      }).catch(() => {
+      }).catch((e) => {
+        console.log(e);
       });
 
     },
