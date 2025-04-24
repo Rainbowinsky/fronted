@@ -66,7 +66,10 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="盘点任务标题" align="center" prop="title" />
       <el-table-column label="盘点编号" align="center" prop="inventoryNumber" />
-      <el-table-column label="盘点时间" align="center" prop="inventoryDate" width="180">
+      <el-table-column label="盘点时间" align="center" prop="planStartDate" width="180">
+        <template slot-scope="{row}">
+          {{ row.planStartDate }} - {{ row.planEndDate }}
+        </template>
       </el-table-column>
       <el-table-column label="负责人" align="center" prop="inventoryStaff" />
       <!-- <el-table-column label="盘点柜组" align="center" prop="cabinetId" /> -->
@@ -159,7 +162,7 @@
                 :disabled="disabled" :props="{
                   checkStrictly: true,
                   label: 'regionName',
-                  value: 'regionCode',
+                  value: 'id',
                 }" clearable></el-cascader>
             </el-form-item>
           </el-col>
@@ -547,8 +550,10 @@ export default {
       this.open = true;
       this.form.inventoryStaffId = this.$store.getters.userId
       this.form.responsiblePersonId = this.$store.getters.userId
-      this.form.planStartDate = new Date();
-      this.form.planEndDate = new Date();
+      this.form.planStartDate = this.dateFormat(new Date());
+      this.form.planEndDate = this.dateFormat(new Date());
+      this.form.responsiblePerson = this.seletUser.find(e => e.userId == this.$store.getters.userId).nickName
+      this.form.inventoryStaff = this.seletUser.find(e => e.userId == this.$store.getters.userId).nickName
       this.getDeptTree();
       this.getlistLocation();
       this.title = "添加盘点任务";
@@ -577,7 +582,8 @@ export default {
         this.form = response.data;
         if (type == 'edit') this.getlistInventoryDetail()
         this.open = true;
-        this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId, 'regionCode')
+        let locationId = this.form.locationId.replace(/\s/g,'');
+        this.form.locationIds = getParentsById(this.areaOptions, locationId, 'id')
         this.carrierCode = this.form.locationId
         // this.getSelectAreaCarrCabinetList();
         this.carrier.list = response.data.inventoryDetailList || []
@@ -598,18 +604,15 @@ export default {
       let res = await listLocation()
       this.areaOptions = this.handleTree(res.rows);
     },
-    handleAreaTwoChange(value) {
-      console.log(value)
-    },
+
     handleAreaChange(value) {
       this.carrier.parentId = ''
       this.carrier.regionCode = ''
-      console.log(value);
 
       if (value.length == 1) {
-        this.carrier.parentId = this.areaOptions.find(e => e.regionCode == value[0]).id
+        this.carrier.parentId = this.areaOptions.find(e => e.id == value[0]).id
       } else {
-        this.carrier.regionCode = value[value.length - 1]
+        this.carrier.regionCode = this.findRegionCodeById(this.areaOptions,value[value.length-1])
       }
       this.getSelectAreaCarrCabinetList()
     },
@@ -640,10 +643,20 @@ export default {
       let statusName = this.inventoryStatus.find(e => e.dictValue == item.status).dictLabel
       this.$set(item, 'statusName', statusName)
     },
+
+    dateFormat(dateStr) {
+      // 获取年、月和日
+      const year = dateStr.getFullYear();
+      const month = String(dateStr.getMonth() + 1).padStart(2, '0'); // 月份从0开始，所以需要加1
+      const day = String(dateStr.getDate()).padStart(2, '0');
+      // 拼接成 yyyy-MM-dd 格式的字符串
+      return `${year}-${month}-${day}`;
+    },
     /** 提交按钮 */
     submitForm() {
 
       this.$refs["form"].validate(valid => {
+        
         if (valid) {
           if (this.form.id != null) {
             let params = {
@@ -656,7 +669,9 @@ export default {
               this.getList();
             });
           } else {
+            
             let date = new Date();
+
             let title = '盘点-';
             if (this.form.locationIds) {
                 let area = this.findPathNameByRegionCode(this.areaOptions,this.form.locationIds[this.form.locationIds.length - 1])
@@ -664,6 +679,7 @@ export default {
                   title += area + " "
                 }
             }
+
             title += (date.getMonth() <= 8 ? '0' + (date.getMonth() + 1) : (date.getMonth() + 1)) + date.getDate()
             this.form.title = title;
             let params = {
@@ -690,11 +706,27 @@ export default {
     findPathNameByRegionCode(data, regionCode) {
       for (let i = 0; i < data.length; i++) {
         let item = data[i];
-        if (item.regionCode === regionCode) {
+        if (item.id === regionCode) {
           return item.pathName;
         }
         if (item.children && item.children.length > 0) {
           let result = this.findPathNameByRegionCode(item.children, regionCode);
+          if (result) {
+            return result;
+          }
+        }
+      }
+      return null;
+    },
+
+    findRegionCodeById(data, id) {
+      for (let i = 0; i < data.length; i++) {
+        let item = data[i];
+        if (item.id === id) {
+          return item.regionCode;
+        }
+        if (item.children && item.children.length > 0) {
+          let result = this.findRegionCodeById(item.children, id);
           if (result) {
             return result;
           }
