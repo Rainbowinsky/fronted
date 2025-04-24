@@ -66,10 +66,8 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="盘点任务标题" align="center" prop="title" />
       <el-table-column label="盘点编号" align="center" prop="inventoryNumber" />
-      <el-table-column label="盘点时间" align="center" prop="planStartDate" width="180">
-        <template slot-scope="{row}">
-          {{ row.planStartDate }} - {{ row.planEndDate }}
-        </template>
+      <el-table-column label="盘点时间" align="center" prop="inventoryDate" width="180">
+      
       </el-table-column>
       <el-table-column label="负责人" align="center" prop="inventoryStaff" />
       <!-- <el-table-column label="盘点柜组" align="center" prop="cabinetId" /> -->
@@ -79,16 +77,16 @@
           <span>{{ parseTime(scope.row.actualStartDate, '{y}-{m}-{d}') }}</span>
         </template>
 </el-table-column> -->
+      <el-table-column label="计划结束日期" align="center" prop="planEndDate" width="180">
+        <template slot-scope="scope">
+          <span>{{ parseTime(scope.row.planEndDate, '{y}-{m}-{d}') }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="状态" align="center" prop="statusName">
         <template slot-scope="{row}">
           <div
             :style="{ color: row.status == -1 ? '#ffba00' : row.status == 0 ? '#333333' : row.status == 1 ? '#13ce66' : '#1890ff' }">
             {{ row.statusName }}</div>
-        </template>
-      </el-table-column>
-      <el-table-column label="计划结束日期" align="center" prop="planEndDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.planEndDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
       <!-- <el-table-column label="实际结束日期" align="center" prop="actualEndDate" width="180">
