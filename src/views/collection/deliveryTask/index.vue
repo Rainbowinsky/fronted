@@ -92,12 +92,12 @@
         <span>{{dialogTitle}}</span>
       </p> -->
       <el-upload list-type="picture-card" class="avatar-uploader" :action="actionUrl" :headers="headers" :on-success="handleUploadSuccess"
-        :before-upload="beforeAvatarUpload" name="avatarfile" :on-preview="handlePictureCardPreview">
+        :before-upload="beforeAvatarUpload" name="file" :on-preview="handlePictureCardPreview">
         <img v-if="imageUrl" :src="imageUrl" class="avatar-uploader" :style="imageStyle" />
         <i class="el-icon-plus avatar-uploader-icon"></i>
         <div slot="tip" class="el-upload__tip">只能上传jpg/png文件</div>
       </el-upload>
-      <el-image 
+      <el-image
       style="width: 20px;height: 20px;"
         v-if="imageUrl" :src="imageUrl"
         :preview-src-list="[imageUrl]">
@@ -144,9 +144,12 @@
   </div>
 </template>
 <script>
+import Cookies from "js-cookie";
+
 let uploadUrl = ""
+
 if(process.env.NODE_ENV === 'development'){
-  uploadUrl ="/api/files/upload"
+  uploadUrl ="http://127.0.0.1:8182/common/upload"
 }else{
   // var fs = require("fs");
   // const path = require('path')
@@ -159,7 +162,7 @@ if(process.env.NODE_ENV === 'development'){
   // 		}
   // 	}
   // );
-  uploadUrl =`http://127.0.0.1:9201/base-api/files/upload`
+  uploadUrl =`/prod-api/common/upload`
 }
 
 import invoicesDialog from "./components/invoicesDialog.vue";
@@ -216,7 +219,7 @@ export default {
       actionUrl: uploadUrl,
       receiptId: "",
       headers: {
-        Authorization: "Bearer " + JSON.parse(localStorage.getItem("token"))
+        Authorization: "Bearer " + getToken()
       },
       dialogTitle: "",
       loading: false,
@@ -505,9 +508,10 @@ export default {
     },
     // 上传回执单成功回调
     handleUploadSuccess(e) {
+      console.log(e);
       if (e.code === 200) {
-        this.receiptId = e.data.id
-        this.imageUrl = e.data.filePath
+        this.receiptId = e.fileName
+        this.imageUrl = e.url
         this.$message({
           message: '回执上传成功',
           type: 'success'
