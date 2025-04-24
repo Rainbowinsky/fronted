@@ -120,10 +120,12 @@
       </div> -->
       <el-form id="printForm" ref="form" class="class_form" :model="form" :rules="rules" label-width="110px"
         :inline="true">
-        <!-- <el-form-item label="盘点标题" prop="title">
-          <el-input v-model="form.title" :disabled="disabled" placeholder="请输入盘点任务标题" />
-        </el-form-item> -->
         <el-row :gutter="20">
+          <el-col :span="24">
+            <el-form-item label="盘点标题" v-if="disabled" prop="title">
+              <el-input v-model="form.title" :disabled="disabled" placeholder="请输入盘点任务标题" />
+            </el-form-item>
+          </el-col>
           <el-col :span="10">
             <el-form-item label="盘点人" prop="inventoryStaffId">
               <el-select filterable placeholder="请选择盘点人" v-model="form.inventoryStaffId" :disabled="disabled"
