@@ -35,7 +35,7 @@ module.exports = {
     proxy: {
       // detail: https://cli.vuejs.org/config/#devserver-proxy
       [process.env.VUE_APP_BASE_API]: {
-        target: `http://10.168.11.172:8182`, // 本机
+        target: `http://127.0.0.1:8182`, // 本机
         // target: `http://127.0.0.1:8182`,
         // target: process.env.VUE_APP_API_BASE_URL, // 公司服务器
         // target: `http://10.168.2.130:8182`,
