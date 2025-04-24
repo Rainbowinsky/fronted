@@ -703,6 +703,8 @@ export default {
     },
     selectUserChange(value) {
       this.form.responsiblePerson = this.seletUser.find(e => e.userId == value).nickName
+      this.form.holderNameId = value
+      this.form.holderName = this.seletUser.find(e => e.userId == value).nickName
     },
     selectionUserChange(row) {
       this.scopeUserList = row

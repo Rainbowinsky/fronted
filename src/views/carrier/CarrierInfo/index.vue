@@ -866,7 +866,10 @@ export default {
       this.multiple = !selection.length
     },
     selectUserChange(value) {
+      console.log(value)
       this.form.responsiblePerson = this.seletUser.find(e => e.userId == value).nickName
+      this.form.holderNameId = value
+      this.form.holderName = this.seletUser.find(e => e.userId == value).nickName
     },
     selectionUserChange(row) {
       console.log(row, 'rowrow')
