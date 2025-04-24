@@ -66,7 +66,28 @@ export function getExpireCabinetAuth(id) {
   })
 }
 
+//柜体监测
+export function cabinetDetection(id) {
+  return request({
+    url: '/carrier/CabinetItem/cabinetDetection/' + id,
+    method: 'get',
+  })
+}
 
+//柜格监测
+export function cabinetItemDetection(id) {
+  return request({
+    url: '/carrier/CabinetItem/cabinetItemDetection/' + id,
+    method: 'get',
+  })
+}
 
+//获取柜格文件列表详情
+export function getCarriers(id,query) {
+  return request({
+    url: '/carrier/CabinetItem/getCarriers/' + id,
+    method: 'get',
+    params: query
+  })
+}
 
-//{id}

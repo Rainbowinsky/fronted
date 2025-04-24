@@ -18,6 +18,8 @@
       <el-button icon="arrow-left" class="pan-back-btn" size="mini" @click="goBack">
         返回
       </el-button>
+      <!-- <el-button size="mini" type="primary" @click="onSiteMonitoringAll()"  >全体在位监测</el-button>
+      <el-button size="mini" type="primary" @click="siteMonitoringOnTime()"  >定时监测设置</el-button> -->
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
     <div class="cabinet-info">
@@ -30,7 +32,8 @@
         <el-descriptions-item label="设备启用状态">{{ cabinet.status }}</el-descriptions-item>
       </el-descriptions>
     </div>
-    <el-table v-loading="loading" :data="CabinetItemList" @selection-change="handleSelectionChange" tooltip-effect="dark" row-key="guid">
+    <el-table v-loading="loading" :data="CabinetItemList" @selection-change="handleSelectionChange"
+      tooltip-effect="dark" row-key="guid">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="柜格编号" align="center" prop="number" />
       <el-table-column label="sn编码" align="center" prop="sn" />
@@ -39,25 +42,26 @@
           {{ scope.row.izMaster === '1' ? '主柜-柜格' : '副柜-柜格' }}
         </template>
       </el-table-column>
-      <el-table-column label="文件列表" align="center" prop="carriers" width="400" >
-        <template slot-scope="scope" >
+      <el-table-column label="文件列表" align="center" prop="carriers" width="400">
+        <template slot-scope="scope">
           <el-tooltip placement="top" v-if="scope.row.carriers">
-            <template #content >
-                {{ scope.row.carriers ? scope.row.carriers: '-' }}
+            <template #content>
+              {{ scope.row.carriers ? scope.row.carriers : '-' }}
             </template>
             <div class="carriers_detail">
-              <div class="carriers_info" >
-                {{ scope.row.carriers ? scope.row.carriers: '-' }}
+              <div class="carriers_info">
+                {{ scope.row.carriers ? scope.row.carriers : '-' }}
               </div>
-              <!-- <el-button v-if="scope.row.carriers" size="mini" type="text" icon="el-icon-edit"
-              @click="carriersInfo(scope.row)">详情</el-button> -->
+              <el-button v-if="scope.row.carriers" size="mini" type="text"
+                @click="carriersInfo(scope.row)">详情</el-button>
             </div>
           </el-tooltip>
           <div v-if="!scope.row.carriers"> <span> - </span> </div>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center">
         <template slot-scope="scope">
+          <!-- <el-button size="mini" type="text" @click="onSiteMonitoring(scope.row.id)" icon="el-icon-search" style="color: #13ce66;">在位监测</el-button> -->
           <!-- <el-button size="mini" type="text" icon="el-icon-edit" @click="assignPermissions(scope.row)"
            v-hasPermi="['carrier:CabinetItem:permission']"
             >分配权限</el-button> -->
@@ -74,7 +78,7 @@
     <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
       @pagination="getList" />
 
-    <el-dialog :title="title" width="60%" :visible.sync="dialogOpen" append-to-body @close="cancel">
+    <el-dialog :title="title" width="50%" :visible.sync="dialogOpen" append-to-body @close="cancel">
       <el-row :gutter="20">
         <el-col :span="24">
           <el-form :model="permissionForm" ref="permissionForm" :rules="permissionRules" size="small"
@@ -156,13 +160,41 @@
       </div>
     </el-dialog>
 
+    <el-dialog :title="filesListTitle" width="78%" :visible.sync="fileDialogOpen" append-to-body
+      @close="cancelFileDialog">
+      <el-table v-loading="loading" :data="carriers">
+        <el-table-column label="载体名称" align="center" prop="name" />
+        <el-table-column label="载体编号" align="center" prop="number" />
+        <el-table-column label="rfid" align="center" prop="rfid" />
+        <el-table-column label="责任人" align="center" prop="responsiblePerson" />
+        <el-table-column label="持有人" align="center" prop="holderName" />
+        <el-table-column label="载体类型" align="center" prop="typeName" />
+        <el-table-column label="密级" align="center" prop="securityLevelName" />
+        <el-table-column label="状态" align="center" prop="statusName" />
+        <el-table-column label="部门" align="center" prop="departmentName" />
+        <el-table-column label="区域" align="center" prop="locationShow" />
+        <el-table-column label="创建时间" align="center" prop="createTime" />
+      </el-table>
+
+      <pagination v-show=" carriersTotol > 0" :total="carriersTotol" :page.sync="carriersQueryParams.pageNum"
+        :limit.sync="carriersQueryParams.pageSize" @pagination="carriersInfo" />
+
+      <div slot="footer">
+        <el-button @click="cancelInfoDialog()">关闭</el-button>
+      </div>
+    </el-dialog>
+
+
+
 
   </div>
 </template>
 
 <script>
 import { getDeptTree } from "@/api/flow/template";
-import { listCabinetItem, addCabinetAuth, getNormalCabinetAuth, getExpireCabinetAuth } from "@/api/carrier/CabinetItem";
+import { listCabinetItem, addCabinetAuth, getNormalCabinetAuth, getExpireCabinetAuth, getCarriers,
+  cabinetDetection,cabinetItemDetection
+ } from "@/api/carrier/CabinetItem";
 
 import {
   getCabinet
@@ -251,7 +283,16 @@ export default {
       locationOptions: {},
       smallTree: {},
       areaOptions: {},
-      cabinet: {}
+      cabinet: {},
+      carriers: [],
+      selectRow: {},
+      fileDialogOpen: false,
+      filesListTitle: '',
+      carriersTotol: 0,
+      carriersQueryParams: {
+        pageNum: 1,
+        pageSize: 10
+      }
     };
   },
   watch: {
@@ -301,7 +342,48 @@ export default {
       this.infoRow = {},
         this.reset();
     },
+    onSiteMonitoring(id){
+      cabinetItemDetection(id).then(res => {
+        console.log(res)
+      })
+    },
+    siteMonitoringOnTime(){
 
+    },
+    onSiteMonitoringAll(){
+      let { id } = this.$route.query
+      cabinetDetection(id).then(res => {
+        console.log(res)
+      })
+    },
+    carriersInfo(row) {
+      if(!this.selectRow.id){
+        this.selectRow = row
+        console.log(this.selectRow)
+      }
+      this.filesListTitle = '文件列表'
+      getCarriers(this.selectRow.id,this.carriersQueryParams).then(res => {
+        console.log(res)
+        if(res.code == 200) {
+          this.carriers = res.rows
+          this.carriersTotol = res.total
+        } else {
+          this.carriers = []
+          this.carriersTotol = 0
+        }
+      })
+      this.fileDialogOpen = true
+    },
+
+    cancelFileDialog() {
+      this.selectRow = {}
+      this.carriersTotol = 0
+      this.carriersQueryParams = {
+        pageNum: 1,
+        pageSize: 10
+      }
+      this.fileDialogOpen = false
+    },
     handleClick(tab) {
       if (tab.name == 'inEffect') {
         this.activeName = 'inEffect'
@@ -487,5 +569,10 @@ export default {
     width: calc(100%);
     text-align: center;
   }
+}
+
+.monitoring_btn {
+  width: 120px;
+  height: 32px;
 }
 </style>
