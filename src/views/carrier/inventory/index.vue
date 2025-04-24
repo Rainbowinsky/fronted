@@ -597,7 +597,14 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(async () => {
-        let res = await getStartInventoryCabinet(row.id)
+        await getStartInventoryCabinet(row.id).then(res => {
+          if(res.code === 200) {
+            this.$message({
+                message: '自动盘点成功',
+                type: 'success'
+            })
+          }
+        })
       }).catch(() => {
       });
 
@@ -621,7 +628,12 @@ export default {
     // 打印
     handlePint(row) {
       getSelectResultPrint(row.id).then(res => {
+
         this.Pintform = res.data;
+        let locationName = res.data.title.split('-')[1].split(' ')[0]
+        if(locationName) {
+          this.Pintform.locationName = locationName
+        }
         this.$refs.pintView.dialogOpen(this.Pintform)
       });
     },
@@ -679,8 +691,10 @@ export default {
                 let area = this.findPathNameByRegionCode(this.areaOptions,this.form.locationIds[this.form.locationIds.length - 1])
                 if (area) {
                   title += area + " "
+                  this.form.locationName = area 
                 }
             }
+
 
             title += (date.getMonth() <= 8 ? '0' + (date.getMonth() + 1) : (date.getMonth() + 1)) + date.getDate()
             this.form.title = title;
