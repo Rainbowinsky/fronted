@@ -77,7 +77,7 @@
         <el-form class="class_form" ref="form" :model="form" :rules="rules" label-width="130px" :inline="true">
           <el-col :span="8">
             <el-form-item label="连接状态" prop="connectStatus" v-if="dialogEdit">
-              <el-select v-model="form.connectStatus" placeholder="请选择状态">
+              <el-select v-model="form.status" placeholder="请选择状态">
                 <el-option v-for="item in connectStatus" :key="item.dictValue" :label="item.dictLabel"
                   :value="item.dictValue">
                 </el-option>
@@ -86,7 +86,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="设备启用状态" prop="status">
-              <el-switch class="switch" v-model="form.status" active-color="#13ce66" inactive-color="#eaecf0"
+              <el-switch class="switch" v-model="form.connectStatus" active-color="#13ce66" inactive-color="#eaecf0"
                 :active-value="1" :inactive-value="0" active-text="启用" inactive-text="停用">
               </el-switch>
             </el-form-item>
@@ -325,12 +325,12 @@ export default {
         { label: '柜组名称', prop: 'cabinetName' },
         { label: 'ip地址', prop: 'ipAddress' },
         {
-          label: '连接状态', prop: 'connectStatus', formatter: (row) => {
-            return this.connectStatus.find(item => item.dictValue == row.connectStatus)?.dictLabel || ''
+          label: '连接状态', prop: 'status', formatter: (row) => {
+            return this.connectStatus.find(item => item.dictValue == row.status)?.dictLabel || ''
           }
         },
         {
-          label: '启用状态', prop: 'status', formatter: (row) => {
+          label: '启用状态', prop: 'connectStatus', formatter: (row) => {
             return this.deviceStatus.find(item => item.dictValue == row.status)?.dictLabel || ''
           }
         },
