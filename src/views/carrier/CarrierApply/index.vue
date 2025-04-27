@@ -729,9 +729,7 @@ export default {
     //     this.departOptions = res.data.filter(e => e.parentId !== '0')
     //   }
     // },
-    async getlistDept() {
 
-    },
     async getlistUser() {
       let req = await listUser({ pageNum: 1, pageSize: 9999 })
       this.seletUser = req.rows.map(e => {
@@ -747,12 +745,17 @@ export default {
       this.disabled = false;
       await this.getlistLocation();
       await this.getlistUser()
+      await this.getDeptTree()
       this.cabinetList = await this.getSelectCarrCabinet()
       // await this.getlistDept()
 
-      this.form.responsiblePersonId = this.$store.getters.userId
-      this.form.holderNameId = this.$store.getters.userId
-      this.getDeptTree()
+      let userId = this.$store.getters.userId
+      this.form.responsiblePersonId = userId
+      this.form.responsiblePerson = this.seletUser.find(e => e.userId == userId).nickName
+
+      this.form.holderNameId = userId
+      this.form.holderName = this.seletUser.find(e => e.userId == userId).nickName
+ 
       this.title = "添加载体信息";
     },
     handleWithdraw(row) {
@@ -879,8 +882,28 @@ export default {
         this.departOptions = form.children;
       }
     },
+
+    findItemById(data, id) {
+      for (let i = 0; i < data.length; i++) {
+        let item = data[i];
+        if (item.id === id) {
+          return item;
+        }
+        if (item.children && item.children.length > 0) {
+          let result = this.findItemById(item.children, id);
+          if (result) {
+            return result;
+          }
+        }
+      }
+      return null;
+    },
+
     departChange(value) {
-      this.form.departmentId = value[value.length - 1];
+     let obj = this.findItemById(this.deptOptions,value[value.length - 1])
+      this.form.departmentId = obj.id;
+      this.form.departmentName = obj.label
+
     },
     secrecyEndTimeChange(value) {
       let day = getDays(null, value)
