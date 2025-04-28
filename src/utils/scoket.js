@@ -57,6 +57,7 @@ export default class Scoket {
     try {
       // 连接建立时触发
       this.wsObj.onopen = (event) => {
+
         this.onWsOpen(event)
         // 心跳
         this.startHeartbeat()

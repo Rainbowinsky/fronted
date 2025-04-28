@@ -18,8 +18,7 @@
       <el-button icon="arrow-left" class="pan-back-btn" size="mini" @click="goBack">
         返回
       </el-button>
-      <!-- <el-button size="mini" type="primary" @click="onSiteMonitoringAll()"  >全体在位监测</el-button>
-      <el-button size="mini" type="primary" @click="siteMonitoringOnTime()"  >定时监测设置</el-button> -->
+      <el-button size="mini" type="primary" @click="siteMonitoringOnTime()">定时监测设置</el-button>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
     <div class="cabinet-info">
@@ -61,7 +60,7 @@
       </el-table-column>
       <el-table-column label="操作" align="center">
         <template slot-scope="scope">
-          <!-- <el-button size="mini" type="text" @click="onSiteMonitoring(scope.row.id)" icon="el-icon-search" style="color: #13ce66;">在位监测</el-button> -->
+          <el-button size="mini" type="text" @click="onSiteMonitoring(scope.row.id)" icon="el-icon-search" style="color: #13ce66;">柜格盘点</el-button>
           <!-- <el-button size="mini" type="text" icon="el-icon-edit" @click="assignPermissions(scope.row)"
            v-hasPermi="['carrier:CabinetItem:permission']"
             >分配权限</el-button> -->
@@ -193,7 +192,7 @@
 <script>
 import { getDeptTree } from "@/api/flow/template";
 import { listCabinetItem, addCabinetAuth, getNormalCabinetAuth, getExpireCabinetAuth, getCarriers,
-  cabinetDetection,cabinetItemDetection
+  cabinetItemDetection
  } from "@/api/carrier/CabinetItem";
 
 import {
@@ -342,20 +341,20 @@ export default {
       this.infoRow = {},
         this.reset();
     },
-    onSiteMonitoring(id){
-      cabinetItemDetection(id).then(res => {
+    onSiteMonitoring(cabinetItemId){
+      let { id } = this.$route.query
+      let params = {
+        cabinetId:id,
+        cabinetItemId:cabinetItemId
+      }
+      cabinetItemDetection(params).then(res => {
         console.log(res)
       })
     },
     siteMonitoringOnTime(){
+      console.log(this.$store)
+    },
 
-    },
-    onSiteMonitoringAll(){
-      let { id } = this.$route.query
-      cabinetDetection(id).then(res => {
-        console.log(res)
-      })
-    },
     carriersInfo(row) {
       if(!this.selectRow.id){
         this.selectRow = row

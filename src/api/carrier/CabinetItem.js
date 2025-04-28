@@ -75,10 +75,11 @@ export function cabinetDetection(id) {
 }
 
 //柜格监测
-export function cabinetItemDetection(id) {
+export function cabinetItemDetection(params) {
   return request({
-    url: '/carrier/CabinetItem/cabinetItemDetection/' + id,
+    url: '/carrier/CabinetItem/cabinetItemDetection',
     method: 'get',
+    params:params
   })
 }
 

@@ -64,6 +64,7 @@
           <el-button size="mini" type="text" icon="el-icon-video-camera-solid"
            v-hasPermi="['carrier:cabinet:cabinetItem']"
                      @click="handDetails(scope.row)">柜格详情</el-button>
+                     <el-button size="mini" type="text" @click="onSiteMonitoringAll(scope.row)">柜组盘点</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -199,6 +200,8 @@ import {
   updateCabinet, selectLocationCameraList,
   getCameraListByCabinetId, connectionCamera
 } from "@/api/carrier/cabinet";
+
+import { cabinetDetection } from "@/api/carrier/CabinetItem";
 import { listData } from "@/api/system/dict/data";
 import { listLocation } from "@/api/carrier/location";
 import { getParentsById } from "@/utils/ruoyi.js";
@@ -379,6 +382,12 @@ export default {
           });
           this.cancelBindCamera()
         }
+      })
+    },
+    onSiteMonitoringAll(row){
+      let id = row.id
+      cabinetDetection(id).then(res => {
+        console.log(res)
       })
     },
     cancelBindCamera() {
