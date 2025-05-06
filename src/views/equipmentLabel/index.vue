@@ -8,11 +8,11 @@
           :key="item.dictValue"
           :label="item.dictLabel"
           :value="item.dictValue">
-          </el-option> 
+          </el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="字段" prop="fieldsDetail">
-        <el-select v-model="queryParams.fieldsDetail" clearable placeholder="请选择字段">
+        <el-select v-model="queryParams.fieldsDetailList" multiple  clearable placeholder="请选择字段">
           <el-option v-for="item in templateFields" :key="item.dictLabel" :label="item.dictLabel" :value="item.dictValue">
           </el-option>
         </el-select>
@@ -45,6 +45,7 @@
                 <div>模板名称：<span>{{ item.title }}</span></div>
                 <div>标签尺寸：<span>{{ specifications.find(e =>e.dictValue === item.specification).dictLabel }}</span></div>
                 <div>展示字段: <span>{{ item.fieldsDetail }}</span> </div>
+                <div>创建人：<span>{{item.createBy}}</span></div>
                 <div>创建时间：<span>{{ item.createTime }}</span></div>
                 <div>描述：<span>{{ item.description }}</span></div>
               </div>
@@ -65,7 +66,7 @@
         @pagination="getTemplateList"
         />
     </div>
-    
+
     <el-dialog title="新增模板" :visible.sync="uploadVisible" width="width" :before-close="uploadBeforeClose">
       <div>
         <el-upload
@@ -114,7 +115,7 @@
             :key="item.dictValue"
             :label="item.dictLabel"
             :value="item.dictValue">
-            </el-option> 
+            </el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="标签字段" prop="fieldsDetails">
@@ -141,7 +142,11 @@
       <div class="fr">
         <el-button size="mini" type="primary" @click="batchPrint">批量打印</el-button>
       </div>
-      <el-table v-loading="loading" :data="carrier.list" >
+      <el-table v-loading="loading" :data="carrier.list"  @selection-change="handleSelectionChange">
+        <el-table-column
+          type="selection"
+          width="55">
+        </el-table-column>
         <el-table-column label="载体编号" align="center" prop="number" />
         <el-table-column label="载体名称" align="center" prop="name" />
         <el-table-column label="责任人" align="center" prop="responsiblePerson" />
@@ -172,7 +177,7 @@
       />
     </el-dialog>
 
-    <el-dialog title="预览" :visible.sync="previewVisible" width="30%" :before-close="previewCancel" append-to-body>
+    <el-dialog title="预览" :visible.sync="previewVisible"  :before-close="previewCancel" append-to-body>
       <div style="width: 100%;display: flex;justify-content: center">
         <img :src="previewImg" alt="">
       </div>
@@ -191,7 +196,8 @@ export default {
         pageNum: 1,
         pageSize: 10,
         specification: '',
-        fieldsDetail:'',
+        fieldsDetailList:[],
+        fieldsDetail:''
       },
       cardList: [],
       cardTotal:0,
@@ -246,6 +252,7 @@ export default {
         url: process.env.VUE_APP_BASE_API + "/common/upload"
       },
       ws:null,
+      selectList: [],
     }
   },
   async created() {
@@ -264,7 +271,7 @@ export default {
       this.connectprinter()
     },
     handleUseTemplate(item) {
-  
+
       this.open = true
       this.tempInfo = item
       this.getCarrierLabelList()
@@ -301,7 +308,7 @@ export default {
         this.cardTotal = res.total
        }
       })
-   
+
     },
     async postTemplate() {
       let res = await postTemplate(this.tableList)
@@ -311,23 +318,30 @@ export default {
       }
     },
     handleQuery() {
+      this.queryParams.fieldsDetail=this.queryParams.fieldsDetailList.join(',')
+      console.log(this.queryParams);
       this.getTemplateList()
     },
     resetQuery() {
       this.queryParams.pageNum = 1
       this.resetForm("queryForm");
       this.handleQuery();
+      this.queryParams.fieldsDetailList = [];
+      this.queryParams.fieldsDetail = [];
     },
     uploadBeforeClose() {
       this.uploadVisible = false
       this.loadLoading = false
       // this.tableList = []
     },
-    
+
     handleSubmit() {
       if(!this.tableList.length) return this.$message.error('请上传模板文件')
         // this.previewlabel(item.name)
       this.handleWebSocketData(0,'upload')
+      setTimeout(()=>{
+        this.uploadLoading = false;
+      },4000)
     },
     previewCancel() {
       this.previewImg = null
@@ -365,30 +379,28 @@ export default {
         this.tableList.push({
           uid: file.uid,
           name: file.name,
-          filePath:file.fileName,
+          filePath:file.response.url,
           ...file.response
         })
       }
       console.log(this.tableList,'tableList')
     },
     handleSetFieId(row) {
-    
+
       this.fileRow = row
-      let details = [] 
-      if(row.fieldsDetail) {
-       details =  row.fieldsDetail.split(',')
+      let details = []
+      if (row.fieldsDetail) {
+        details = row.fieldsDetail.split(',')
       }
-      if(!row.fieldsDetails){
+      if (!row.fieldsDetails) {
         row.fieldsDetails = details
       } else {
-        row.fieldsDetails = row.fieldsDetails? row.fieldsDetails : []
+        row.fieldsDetails = row.fieldsDetails ? row.fieldsDetails : []
       }
 
       this.form = {...row}
-      this.form.fieldsDetails = details
-
       this.dialogFie = true
-      this.$refs.form.resetFields()
+      // this.$refs.form.resetFields()
 
     },
     // 删除
@@ -430,10 +442,13 @@ export default {
     },
     // 批量
     batchPrint() {
-      let data = {
-        carrierIds: this.carrier.list.map(item => item.id),
-        labelId:this.tempInfo.id,
+      if (this.selectList.length < 1) {
+        this.$message.error('请选择待打印标签');
       }
+      let data = {
+        carrierIds: this.selectList.map(item => item.id),
+        labelId:this.tempInfo.id,
+      };
       this.postLabelJson(data,'pint')
     },
     // 保存模板
@@ -517,7 +532,7 @@ export default {
     //预览标签，即将JSON字符串发给打印服务处理，将print替换为preview
     previewlabel(filePath) {
       let jsonTemp = {
-        "Printer": 
+        "Printer":
         {
           "printerinterface":"RFID_USB",
           "printerdpi":"300",
@@ -530,6 +545,7 @@ export default {
       let jsonstr = JSON.stringify(jsonTemp);
       let newjsonstring = jsonstr.replace('"Operate":"print"', '"Operate":"preview"');
       this.uploadLoading = true;
+      console.log(newjsonstring);
       this.wsocket.send(newjsonstring);//发送JSON字符串给打印服务
     },
     handleWebSocketData(index = 0,type) {
@@ -538,13 +554,15 @@ export default {
         return;
       }
       const item = this.tableList[index];
+      console.log(item);
       this.onMessage(index, type)
-      this.previewlabel(item.name,type);
+      this.previewlabel(item.filePath,type);
     },
     onMessage(index, type) {
 
       this.wsocket.onmessage = (receiveMsg) =>{//接收服务端数据返回
         let receivecontent = receiveMsg.data;
+        console.log(receivecontent);
         if (receivecontent.indexOf("PrinterStatus_USB:") == 0) { //打印机状态码
           let printerstatus = parseInt(receivecontent.replace("PrinterStatus_USB:", ""));
           if (printerstatus != 0) { //0是打印机状态正常
@@ -562,7 +580,7 @@ export default {
             else if (printerstatus == -1007)
               statusmsg = "打印机端口异常，请检查打印机是否正常连接且已开机。";
             else {
-              
+
               this.$message.error("打印机状态异常，错误代码：" + printerstatus);
               return;
             }
@@ -595,6 +613,9 @@ export default {
           }
         }
       }
+    },
+    handleSelectionChange(row) {
+      this.selectList = row;
     },
 }
 }
@@ -649,6 +670,10 @@ export default {
       .text-content{
         width: 100%;
       }
+      .text-content > div{
+        padding-top: 5px;
+      }
+
       .hover-btn{
         position: absolute;
         left: 0;
@@ -667,14 +692,14 @@ export default {
       }
     }
   }
-  
+
 }
 
-::v-deep .el-upload-list__item .upload_item {  
-  margin-top: 10px;  
-  display: flex;  
-  justify-content: space-between;  
-  align-items: center;  
-}  
+::v-deep .el-upload-list__item .upload_item {
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
 </style>
