@@ -55,9 +55,9 @@
       </el-form-item>
     </el-form>
     <!--  底部  -->
-    <div class="el-login-footer">
-<!--      <span>Copyright © 2024-2025 北京和升达信息安全技术有限公司 All Rights Reserved.</span>-->
-    </div>
+    <!-- <div class="el-login-footer">
+      <span>Copyright © 2024-2025 北京和升达信息安全技术有限公司 All Rights Reserved.</span>
+    </div> -->
   </div>
 </template>
 

@@ -129,7 +129,8 @@ export default {
   methods: {
     createWebSoket(configValue) {
       // 没有特殊要求传参 随意定
-      this.ws = new Scoket(1, configValue)
+      let id = this.$store.getters.userId;
+      this.ws = new Scoket(id, configValue)
       this.ws.subscribe('msg', (data) => {
         this.onWsMessage(data)
       })

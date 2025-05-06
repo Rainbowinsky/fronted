@@ -603,6 +603,7 @@ export default {
                 message: '自动盘点成功',
                 type: 'success'
             })
+            this.getList();
           }
         })
       }).catch((e) => {
