@@ -313,7 +313,7 @@
           
           <el-table-column label="操作" width="150" align="center" class-name="small-padding fixed-width">
             <template slot-scope="scope">
-            <el-button size="mini" type="text" icon="el-icon-delete" @click="getStocktakingListInfo(scope.row)" >详情</el-button>
+            <el-button size="mini" type="text" icon="el-icon-info" @click="getStocktakingListInfo(scope.row)" >盘点详情</el-button>
             </template>
           </el-table-column>
         </el-table>
