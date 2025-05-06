@@ -242,7 +242,7 @@
               </el-option>
             </el-select>
           </el-form-item> -->
-           
+
             <el-col :span="8">
               <el-form-item label="保密期限截止日期" prop="secrecyEndTime">
                 <el-date-picker clearable v-model="form.secrecyEndTime" @change="secrecyEndTimeChange" type="date"
@@ -755,7 +755,7 @@ export default {
 
       this.form.holderNameId = userId
       this.form.holderName = this.seletUser.find(e => e.userId == userId).nickName
- 
+
       this.title = "添加载体信息";
     },
     handleWithdraw(row) {
@@ -775,7 +775,7 @@ export default {
     },
     /** 修改按钮操作 */
     async handleUpdate(row, type) {
-      this.disabled = type === 'view'
+      this.disabled = type === 'view';
       this.reset();
       const id = row.id || this.ids
       this.getDeptTree()
@@ -791,7 +791,6 @@ export default {
         } else {
           form.cabinetGroupIdList = []
         }
-        if (type == 'onceMore') delete form.id
         this.form = form;
         let scopeUserList = response.data.scopeList || []
         this.title = type === 'view' ? '查看载体信息' : "修改载体信息";
@@ -958,7 +957,7 @@ export default {
           if (this.form.secrecyEndTime) {
             this.form.secrecyEndTime = this.form.secrecyEndTime + ' 00:00:00'
           }
-          if (this.form.id != null) {
+          if (this.form.applyType===1) {
             let params = {
               ...this.form,
               ...cabinetInfo,

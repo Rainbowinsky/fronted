@@ -18,7 +18,7 @@
       <el-button icon="arrow-left" class="pan-back-btn" size="mini" @click="goBack">
         返回
       </el-button>
-      <el-button size="mini" type="primary" @click="siteMonitoringOnTime()">定时监测设置</el-button>
+
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
     <div class="cabinet-info">
@@ -60,7 +60,8 @@
       </el-table-column>
       <el-table-column label="操作" align="center">
         <template slot-scope="scope">
-          <el-button size="mini" type="text" @click="onSiteMonitoring(scope.row.id)" icon="el-icon-search" style="color: #13ce66;">柜格盘点</el-button>
+          <el-button size="mini" type="text" @click="onSiteMonitoring(scope.row.id)" icon="el-icon-search"
+           >柜格盘点</el-button>
           <!-- <el-button size="mini" type="text" icon="el-icon-edit" @click="assignPermissions(scope.row)"
            v-hasPermi="['carrier:CabinetItem:permission']"
             >分配权限</el-button> -->
@@ -175,11 +176,11 @@
         <el-table-column label="创建时间" align="center" prop="createTime" />
       </el-table>
 
-      <pagination v-show=" carriersTotol > 0" :total="carriersTotol" :page.sync="carriersQueryParams.pageNum"
+      <pagination v-show="carriersTotol > 0" :total="carriersTotol" :page.sync="carriersQueryParams.pageNum"
         :limit.sync="carriersQueryParams.pageSize" @pagination="carriersInfo" />
 
       <div slot="footer">
-        <el-button @click="cancelInfoDialog()">关闭</el-button>
+        <el-button @click="cancelFileDialog()">关闭</el-button>
       </div>
     </el-dialog>
 
@@ -191,9 +192,10 @@
 
 <script>
 import { getDeptTree } from "@/api/flow/template";
-import { listCabinetItem, addCabinetAuth, getNormalCabinetAuth, getExpireCabinetAuth, getCarriers,
+import {
+  listCabinetItem, addCabinetAuth, getNormalCabinetAuth, getExpireCabinetAuth, getCarriers,
   cabinetItemDetection
- } from "@/api/carrier/CabinetItem";
+} from "@/api/carrier/CabinetItem";
 
 import {
   getCabinet
@@ -341,29 +343,33 @@ export default {
       this.infoRow = {},
         this.reset();
     },
-    onSiteMonitoring(cabinetItemId){
+    onSiteMonitoring(cabinetItemId) {
       let { id } = this.$route.query
       let params = {
-        cabinetId:id,
-        cabinetItemId:cabinetItemId
+        cabinetId: id,
+        cabinetItemId: cabinetItemId
       }
       cabinetItemDetection(params).then(res => {
-        console.log(res)
+        if (res) {
+          this.$message({
+            type: 'success',
+            message: '柜格盘点任务已下发!'
+          });
+        }
+
       })
     },
-    siteMonitoringOnTime(){
-      console.log(this.$store)
-    },
+
 
     carriersInfo(row) {
-      if(!this.selectRow.id){
+      if (!this.selectRow.id) {
         this.selectRow = row
         console.log(this.selectRow)
       }
       this.filesListTitle = '文件列表'
-      getCarriers(this.selectRow.id,this.carriersQueryParams).then(res => {
+      getCarriers(this.selectRow.id, this.carriersQueryParams).then(res => {
         console.log(res)
-        if(res.code == 200) {
+        if (res.code == 200) {
           this.carriers = res.rows
           this.carriersTotol = res.total
         } else {

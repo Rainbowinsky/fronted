@@ -92,3 +92,38 @@ export function getCarriers(id,query) {
   })
 }
 
+//获取在位柜定时任务
+export function carrCabinetTask(query){
+  return request({
+    url: '/carr/CarrCabinetTask/list',
+    method: 'get',
+    params: query
+  })
+}
+
+export function addCarrCabinetTask(data){
+  return request({
+    url: '/carr/CarrCabinetTask',
+    method: 'post',
+    data: data
+  })
+}
+
+export function deleteCarrCabinetTask(id){
+  return request({
+    url: '/carr/CarrCabinetTask/' +id,
+    method: 'delete',
+  })
+}
+
+
+export function getCabinetCheckInfoList(query){
+  return request({
+    url: '/carrier/CabinetItem/getCabinetCheckInfoList',
+    method: 'get',
+    params: query
+  })
+}
+
+
+
