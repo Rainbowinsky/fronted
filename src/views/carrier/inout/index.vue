@@ -106,10 +106,17 @@
           </el-date-picker>
         </el-form-item>
         <el-form-item label="外出通道门" prop="doorId">
-          <el-select v-model="form.doorId" :disabled="disabled" placeholder="请选择">
-            <el-option v-for="item in outDoorsOption" :key="item.id" :label="item.name" :value="item.id">
-            </el-option>
-          </el-select>
+          <el-cascader ref="doorIds-cascader" :options="areaOptions"
+                       @change="handleAreaChange" :disabled="disabled" :props="{
+                           multiple: true,
+                           checkStrictly: false,
+                           label: 'name',
+                           value: 'id',
+                  }" clearable></el-cascader>
+<!--          <el-select v-model="form.doorId" :disabled="disabled" placeholder="请选择">-->
+<!--            <el-option v-for="item in outDoorsOption" :key="item.id" :label="item.name" :value="item.id">-->
+<!--            </el-option>-->
+<!--          </el-select>-->
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input style="width: 550px;" type="textarea" :rows="3" v-model="form.remark" :disabled="disabled"
@@ -148,6 +155,7 @@ import { listData } from "@/api/system/dict/data";
 import { getScopeCarrier, getOutDoors } from "@/api/carrier/CarrierInfo";
 import { listUser } from "@/api/system/user";
 import SelectCarrier from "@/components/SelectCarrier/index.vue";
+import { getLocationIndoor } from '@/api/carrier/borrow'
 
 export default {
   name: "Inout",
@@ -230,13 +238,12 @@ export default {
         returnDate: [
           { required: true, message: "预计归还时间不能为空", trigger: "blur" }
         ],
-        doorId: [
-          { required: true, message: "外出通道门不能为空", trigger: "change" }
-        ],
         purpose: [
           { required: true, message: "用途不能为空", trigger: "blur" }
         ],
       },
+      areaOptions: [],
+      selectDoorValue:[]
     };
   },
   components: {
@@ -358,7 +365,7 @@ export default {
     /** 新增按钮操作 */
     handleAdd() {
       this.getlistUser();
-      this.getOutDoors();
+      this.getlistLocation();
       this.open = true;
       this.$nextTick(() => {
         this.$refs.seltCarrier.init()
@@ -496,7 +503,32 @@ export default {
       this.download('carrier/inout/export', {
         ...this.queryParams
       }, `inout_${new Date().getTime()}.xlsx`)
-    }
+    },
+    /**加载区域信息*/
+    async getlistLocation() {
+      let res = await getLocationIndoor();
+      this.locationOptions = res.data || [];
+      console.log(res.data);
+      this.areaOptions = this.handleTree(res.data);
+    },
+    handleAreaChange(value) {
+      console.log(value);
+      if (value) {
+        this.selectDoorValue = value[value.length - 1];
+        console.log(this.selectDoorValue);
+        let tmpArr = [];
+        for (let i = 0; i < this.selectDoorValue.length; i++) {
+          for (let j = 0; j <this.locationOptions.length; j++) {
+            if(this.selectDoorValue[i] === this.locationOptions[j].id&&this.locationOptions[j].type === "inductionDoor"){
+              tmpArr.push(this.selectDoorValue[i]);
+            }
+          }
+        }
+        this.form.doorId = tmpArr.join(",");
+        console.log(this.form.doorId);
+        // this.form.doorId = value[value.length - 1]
+      }
+    },
   }
 };
 </script>

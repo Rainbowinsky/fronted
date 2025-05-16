@@ -162,3 +162,10 @@ export function getExamineBorrowCopys(params) {
   })
 }
 
+// 获取区域及通道门树
+export function getLocationIndoor() {
+  return request({
+    url: '/carrier/borrow/getLocationIndoor',
+    method: 'get'
+  })
+}
