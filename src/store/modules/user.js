@@ -8,7 +8,8 @@ const user = {
     name: '',
     avatar: '',
     roles: [],
-    permissions: []
+    permissions: [],
+    msgNum:0
   },
 
   mutations: {
@@ -29,10 +30,16 @@ const user = {
     },
     SET_PERMISSIONS: (state, permissions) => {
       state.permissions = permissions
+    },
+    SET_MSGNUM: (state, msgNum) => {
+      state.msgNum = state.msgNum + msgNum
     }
   },
 
   actions: {
+    setMsgNum({ commit }, msgNum) {
+      commit('SET_MSGNUM', msgNum)
+    },
     // 登录
     Login({ commit }, userInfo) {
       const username = userInfo.username.trim()
@@ -55,6 +62,7 @@ const user = {
       return new Promise((resolve, reject) => {
         getInfo().then(res => {
           const user = res.user
+          sessionStorage.setItem("userInfo", JSON.stringify(user))
           const avatar = (user.avatar == "" || user.avatar == null) ? require("@/assets/images/profile.jpg") : process.env.VUE_APP_BASE_API + user.avatar;
           if (res.roles && res.roles.length > 0) { // 验证返回的roles是否是一个非空数组
             commit('SET_ROLES', res.roles)

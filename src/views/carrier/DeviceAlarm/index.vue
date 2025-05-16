@@ -1,12 +1,11 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="告警描述" prop="desc">
+      <el-form-item label="告警描述" prop="alarmDesc">
         <el-input
-          v-model="queryParams.desc"
+          v-model="queryParams.alarmDesc"
           placeholder="请输入告警描述"
           clearable
-          @keyup.enter.native="handleQuery"
         />
       </el-form-item>
       <el-form-item label="告警时间" prop="alarmTime">
@@ -23,7 +22,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <!-- <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -67,20 +66,16 @@
         >导出</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
-    </el-row>
+    </el-row> -->
 
     <el-table v-loading="loading" :data="DeviceAlarmList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="设备类型" align="center" prop="deviceType" />
-      <el-table-column label="告警类型" align="center" prop="type" />
-      <el-table-column label="告警描述" align="center" prop="desc" />
+      <el-table-column label="设备类型" align="center" prop="deviceTypeName" />
+      <el-table-column label="告警类型" align="center" prop="alarmType" />
+      <el-table-column label="告警描述" align="center" prop="alarmDesc" />
       <el-table-column label="告警时间" align="center" prop="alarmTime" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.alarmTime, '{y}-{m}-{d}') }}</span>
-        </template>
       </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="状态" align="center" prop="alarmStatusName" />
+      <!-- <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -97,7 +92,7 @@
             v-hasPermi="['carrier:DeviceAlarm:remove']"
           >删除</el-button>
         </template>
-      </el-table-column>
+      </el-table-column> -->
     </el-table>
     
     <pagination

@@ -42,3 +42,12 @@ export function delDestruction(id) {
     method: 'delete'
   })
 }
+
+// 销毁申请_审批单撤回
+export function postDestructionExamineWithdraw(data) {
+  return request({
+    url: '/carrier/destruction/destructionExamineWithdraw',
+    method: 'post',
+    data
+  })
+}

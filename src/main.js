@@ -37,6 +37,9 @@ import DictTag from '@/components/DictTag'
 import VueMeta from 'vue-meta'
 // 字典数据组件
 import DictData from '@/components/DictData'
+import Print from 'vue-print-nb'
+// 表格组件
+import tableComp from '@/components/TableComponent'
 
 // 全局方法挂载
 Vue.prototype.getDicts = getDicts
@@ -57,7 +60,8 @@ Vue.component('Editor', Editor)
 Vue.component('FileUpload', FileUpload)
 Vue.component('ImageUpload', ImageUpload)
 Vue.component('ImagePreview', ImagePreview)
-
+Vue.component('TableComp', tableComp)
+Vue.use(Print)
 Vue.use(directive)
 Vue.use(plugins)
 Vue.use(VueMeta)

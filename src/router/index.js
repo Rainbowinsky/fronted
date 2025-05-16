@@ -5,6 +5,8 @@ Vue.use(Router)
 
 /* Layout */
 import Layout from '@/layout'
+// import ParentView from '@/components/ParentView'
+import screen from '@/views/screen'
 
 /**
  * Note: 路由配置项
@@ -87,6 +89,20 @@ export const constantRoutes = [
         meta: { title: '个人中心', icon: 'user' }
       }
     ]
+  },
+  {
+    path: '/message',
+    component: Layout,
+    hidden: true,
+    redirect: 'noredirect',
+    children: [
+      {
+        path: 'message',
+        component: () => import('@/views/system/message'),
+        name: 'message',
+        meta: { title: '消息中心', icon: '' }
+      }
+    ]
   }
 ]
 
@@ -131,6 +147,104 @@ export const dynamicRoutes = [
         component: () => import('@/views/system/dict/data'),
         name: 'Data',
         meta: { title: '字典数据', activeMenu: '/system/dict' }
+      }
+    ]
+  },
+  {
+    path: '/checkinApprove',
+    component: Layout,
+    hidden: true,
+    permissions: ['approves:checkinApprove:list'],
+    children: [
+      {
+        path: 'approve',
+        component: () => import('@/views/approves/checkinApprove/approve'),
+        name: 'Approve',
+        meta: { title: '登记审批', activeMenu: '/approves/checkinApprove' }
+      }
+    ]
+  },
+  {
+    path: '/distributeApprove',
+    component: Layout,
+    hidden: true,
+    permissions: ['approves:distributeApprove:list'],
+    children: [
+      {
+        path: 'approve',
+        component: () => import('@/views/approves/distributeApprove/approve'),
+        name: 'Approve',
+        meta: { title: '分发审批', activeMenu: '/approves/distributeApprove' }
+      }
+    ]
+  },
+  {
+    path: '/borrowApprove',
+    component: Layout,
+    hidden: true,
+    permissions: ['approves:borrowApprove:list'],
+    children: [
+      {
+        path: 'approve',
+        component: () => import('@/views/approves/borrowApprove/approve'),
+        name: 'Approve',
+        meta: { title: '借阅审批', activeMenu: '/approves/borrowApprove' }
+      }
+    ]
+  },
+  {
+    path: '/inoutApprove',
+    component: Layout,
+    hidden: true,
+    permissions: ['approves:inoutApprove:list'],
+    children: [
+      {
+        path: 'approve',
+        component: () => import('@/views/approves/inoutApprove/approve'),
+        name: 'Approve',
+        meta: { title: '载体出入审批', activeMenu: '/approves/inoutApprove' }
+      }
+    ]
+  },
+  {
+    path: '/destructionApprove',
+    component: Layout,
+    hidden: true,
+    permissions: ['approves:destructionApprove:list'],
+    children: [
+      {
+        path: 'approve',
+        component: () => import('@/views/approves/destructionApprove/approve'),
+        name: 'Approve',
+        meta: { title: '载体销毁审批', activeMenu: '/approves/destructionApprove' }
+      }
+    ]
+  },
+  {
+    path: '/collectionApprove',
+    component: Layout,
+    hidden: true,
+    permissions: ['approves:collectionApprove:list'],
+    children: [
+      {
+        path: 'approve',
+        component: () => import('@/views/approves/collectionApprove/approve'),
+        name: 'Approve',
+        meta: { title: '载体收缴审批', activeMenu: '/approves/collectionApprove' }
+      }
+    ]
+  },
+  {
+    path: '/screen',
+    component: screen,
+    hidden: false,
+    permissions: ['screen:screen:list'],
+    children: [
+      {
+        path: 'screen',
+        component: () => import('@/views/screen/index'),
+        name: 'Screen',
+        meta: { title: '数据大屏', activeMenu: '/screen/index' }
       }
     ]
   },

@@ -42,3 +42,40 @@ export function delCamera(id) {
     method: 'delete'
   })
 }
+// 获取服务
+export function getWebrtcConfig() {
+  return request({
+    url: '/carrier/camera/getWebrtcConfig',
+    method: 'get'
+  })
+}
+// 根据区域查询在位柜
+export function getCabinetByLocationId(locationId) {
+  return request({
+    url: `/carrier/cabinet/getCabinetByLocationId/${locationId}`,
+    method: 'get'
+  })
+}
+// 根据区域查询通道门
+export function getIndoorByLocationId(locationId) {
+  return request({
+    url: `/carrier/InductionDoor/getIndoorByLocationId/${locationId}`,
+    method: 'get'
+  })
+}
+// 根据区域查询通道门
+export function connectionDevice(data) {
+  return request({
+    url: `/carrier/camera/connectionDevice`,
+    method: 'post',
+    data
+  })
+}
+
+//查询摄像头关联设备关系详情
+export function getCameraCorrelation(locationId) {
+  return request({
+    url: `/carrier/camera/getCameraCorrelation/${locationId}`,
+    method: 'get'
+  })
+}

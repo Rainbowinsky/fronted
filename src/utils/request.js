@@ -58,8 +58,10 @@ service.interceptors.request.use(config => {
       const interval = 1000;                         // 间隔时间(ms)，小于此时间视为重复提交
       if (s_data === requestObj.data && requestObj.time - s_time < interval && s_url === requestObj.url) {
         const message = '数据正在处理，请勿重复提交';
-        console.warn(`[${s_url}]: ` + message)
-        return Promise.reject(new Error(message))
+        // console.warn(`[${s_url}]: ` + message)
+        return Promise.reject(Message({message: message,
+          type: 'info', 
+          duration: 1000}))
       } else {
         cache.session.setJSON('sessionObj', requestObj)
       }
@@ -96,7 +98,10 @@ service.interceptors.response.use(res => {
       return Promise.reject('无效的会话，或者会话已过期，请重新登录。')
     } else if (code === 500) {
       Message({ message: msg, type: 'error' })
-      return Promise.reject(new Error(msg))
+      if(msg !==  '数据正在处理，请勿重复提交') {
+        return Promise.reject(new Error(msg))
+      }
+      // return res.data
     } else if (code === 601) {
       Message({ message: msg, type: 'warning' })
       return Promise.reject('error')
@@ -104,6 +109,10 @@ service.interceptors.response.use(res => {
       Notification.error({ title: msg })
       return Promise.reject('error')
     } else {
+      // 转total类型
+      if (res.data.total) {
+        res.data.total = Number(res.data.total)
+      }
       return res.data
     }
   },
@@ -117,8 +126,10 @@ service.interceptors.response.use(res => {
     } else if (message.includes("Request failed with status code")) {
       message = "系统接口" + message.substr(message.length - 3) + "异常";
     }
-    Message({ message: message, type: 'error', duration: 5 * 1000 })
-    return Promise.reject(error)
+    if(message !==  '数据正在处理，请勿重复提交') {
+      Message({ message: message, type: 'error', duration: 3 * 1000 })
+      return Promise.reject(error)
+    }
   }
 )
 

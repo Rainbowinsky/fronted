@@ -43,8 +43,8 @@
           placeholder="请选择关门时间">
         </el-date-picker>
       </el-form-item>
-      
-      
+
+
       <el-form-item label="是否被处理" prop="izHandler">
         <el-input
           v-model="queryParams.izHandler"
@@ -126,7 +126,7 @@
         </template>
       </el-table-column>
       <el-table-column label="开门前存储列表" align="center" prop="beforeOpen" />
-      <el-table-column label="开门后存储列表" align="center" prop="afterOpen" />
+      <el-table-column label="关门后存储列表" align="center" prop="afterClose" />
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="是否被处理" align="center" prop="izHandler" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -148,7 +148,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"

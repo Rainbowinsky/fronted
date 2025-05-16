@@ -134,6 +134,8 @@ export default {
     uploadImg() {
       this.$refs.cropper.getCropBlob(data => {
         let formData = new FormData();
+        console.log(this.options.filename,'this.options.filename')
+        console.log(data,'datadata')
         formData.append("avatarfile", data, this.options.filename);
         uploadAvatar(formData).then(response => {
           this.open = false;

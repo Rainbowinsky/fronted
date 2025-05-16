@@ -113,6 +113,28 @@
               v-hasPermi="['system:user:remove']"
             >删除</el-button>
           </el-col>
+          <el-button
+            :disabled="isEndFingerPrintAction"
+            type="primary"
+            plain
+            icon="el-icon-setting"
+            size="mini"
+            v-hasPermi="['system:lock:addFingerPrint']"
+            @click="addFingerPrintAction"
+            >录入指纹
+          </el-button>
+
+          <el-button
+            v-hasPermi="['system:lock:keyAddFinger']"
+            :disabled="isEndAddFingerPrintToKeyAction"
+            type="primary"
+            plain
+            icon="el-icon-setting"
+            size="mini"
+            @click="addFingerPrintToKeyAction"
+          >分派钥匙权限
+          </el-button>
+          <el-button type="primary" size="mini" icon="el-icon-menu" @click="help = true">帮助</el-button>
           <el-col :span="1.5">
             <el-button
               type="info"
@@ -139,11 +161,18 @@
         <el-table v-loading="loading" :data="userList" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="50" align="center" />
           <el-table-column label="用户编号" align="center" key="userId" prop="userId" v-if="columns[0].visible" />
-          <el-table-column label="用户名称" align="center" key="userName" prop="userName" v-if="columns[1].visible" :show-overflow-tooltip="true" />
-          <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName" v-if="columns[2].visible" :show-overflow-tooltip="true" />
+          <el-table-column label="账号" align="center" key="userName" prop="userName" v-if="columns[1].visible" :show-overflow-tooltip="true" />
+          <el-table-column label="姓名" align="center" key="nickName" prop="nickName" v-if="columns[2].visible" :show-overflow-tooltip="true" />
           <el-table-column label="部门" align="center" key="deptName" prop="dept.deptName" v-if="columns[3].visible" :show-overflow-tooltip="true" />
           <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber" v-if="columns[4].visible" width="120" />
-          <el-table-column label="状态" align="center" key="status" v-if="columns[5].visible">
+          <el-table-column label="指纹信息" align="center" width="120">
+            <template slot-scope="scope">
+              <span :style="{color: !!scope.row.fingerFea && scope.row.fingerFea!=='0'  ? 'green':'red'}"> {{
+                  !!scope.row.fingerFea && scope.row.fingerFea !== '0' ? `已录入` : '未录入'
+                }}</span>
+            </template>
+          </el-table-column>
+              <el-table-column label="状态" align="center" key="status" v-if="columns[5].visible">
             <template slot-scope="scope">
               <el-switch
                 v-model="scope.row.status"
@@ -170,6 +199,7 @@
                 type="text"
                 icon="el-icon-edit"
                 @click="handleUpdate(scope.row)"
+                v-if="scope.row.userId !== '1' "
                 v-hasPermi="['system:user:edit']"
               >修改</el-button>
               <el-button
@@ -177,6 +207,7 @@
                 type="text"
                 icon="el-icon-delete"
                 @click="handleDelete(scope.row)"
+                 v-if="scope.row.userId !== '1' "
                 v-hasPermi="['system:user:remove']"
               >删除</el-button>
               <el-dropdown size="mini" @command="(command) => handleCommand(command, scope.row)" v-hasPermi="['system:user:resetPwd', 'system:user:edit']">
@@ -185,7 +216,7 @@
                   <el-dropdown-item command="handleResetPwd" icon="el-icon-key"
                     v-hasPermi="['system:user:resetPwd']">重置密码</el-dropdown-item>
                   <el-dropdown-item command="handleAuthRole" icon="el-icon-circle-check"
-                    v-hasPermi="['system:user:edit']">分配角色</el-dropdown-item>
+                    v-hasPermi="['system:user:edit']"   v-if="scope.row.userId !== '1' " >分配角色</el-dropdown-item>
                 </el-dropdown-menu>
               </el-dropdown>
             </template>
@@ -207,7 +238,7 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-row>
           <el-col :span="12">
-            <el-form-item label="用户昵称" prop="nickName">
+            <el-form-item label="姓名" prop="nickName">
               <el-input v-model="form.nickName" placeholder="请输入用户昵称" maxlength="30" />
             </el-form-item>
           </el-col>
@@ -231,13 +262,13 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item v-if="form.userId == undefined" label="用户名称" prop="userName">
-              <el-input v-model="form.userName" placeholder="请输入用户名称" maxlength="30" />
+            <el-form-item v-if="form.userId == undefined" label="账号" prop="userName">
+              <el-input v-model="form.userName" placeholder="请输入账号" maxlength="30" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item v-if="form.userId == undefined" label="用户密码" prop="password">
-              <el-input v-model="form.password" placeholder="请输入用户密码" type="password" maxlength="20" show-password/>
+            <el-form-item v-if="form.userId == undefined" label="密码" prop="password">
+              <el-input v-model="form.password" placeholder="请输入密码" type="password" maxlength="20" show-password/>
             </el-form-item>
           </el-col>
         </el-row>
@@ -281,7 +312,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="角色">
+            <el-form-item label="角色" prop="roleIds">
               <el-select v-model="form.roleIds" multiple placeholder="请选择角色">
                 <el-option
                   v-for="item in roleOptions"
@@ -289,6 +320,32 @@
                   :label="item.roleName"
                   :value="item.roleId"
                   :disabled="item.status == 1"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="涉密人员">
+              <el-select v-model="form.classified" placeholder="请选择是否涉密人员" @change="classifiedChange">
+                <el-option
+                  v-for="dict in dict.type.sys_is_classified"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="涉密等级">
+              <el-select v-model="form.classifiedLevel" placeholder="请选择涉密等级">
+                <el-option
+                  v-for="dict in dict.type.sys_classified_level"
+                  :key="dict.value"
+                  :label="dict.label"
+                  :value="dict.value"
                 ></el-option>
               </el-select>
             </el-form-item>
@@ -337,21 +394,98 @@
         <el-button @click="upload.open = false">取 消</el-button>
       </div>
     </el-dialog>
+
+    <!-- 帮助 -->
+    <el-dialog :close-on-click-modal="false" title="帮助" :visible.sync="help" width="80%" append-to-body>
+      <ul style="height: 60vh; overflow-y: auto; padding-right: 20px">
+        <li v-for="(item, index) in helpList" :key="index">
+          <p>
+            点击
+            <el-link :underline="false" style="margin-bottom: 3px" type="primary">{{ item.btnTitle }}</el-link>
+            按钮,
+            {{ item.title }}
+          </p>
+          <el-image class="helpImage" :src="item.imgUrl" :preview-src-list="[item.imgUrl]">
+          </el-image>
+          <!-- <img class="helpImage"  alt="" /> -->
+          <el-divider></el-divider>
+        </li>
+      </ul>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { listUser, getUser, delUser, addUser, updateUser, resetUserPwd, changeUserStatus, deptTreeSelect } from "@/api/system/user";
+import { listPersons, getUser, delUser, addUser, updateUser, resetUserPwd, changeUserStatus, deptTreeSelect } from "@/api/system/user";
 import { getToken } from "@/utils/auth";
 import Treeselect from "@riophae/vue-treeselect";
+import {addFingerPrint, addFingerToKey} from "@/api/lock";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 
 export default {
   name: "User",
-  dicts: ['sys_normal_disable', 'sys_user_sex'],
+  dicts: ['sys_normal_disable', 'sys_user_sex','sys_is_classified','sys_classified_level'],
   components: { Treeselect },
   data() {
     return {
+      isEndFingerPrintAction: false,
+      isEndAddFingerPrintToKeyAction: false,
+      help:false,
+      helpList: [
+        {
+          btnTitle: "搜索",
+          title: "在输入搜索条件后回车查询用户",
+          imgUrl: require("@/assets/images/help/user/sousuo.png"),
+        },
+        {
+          btnTitle: "重置",
+          title: "可重置搜索条件",
+          imgUrl: require("@/assets/images/help/user/chongzhi.png"),
+        },
+        {
+          btnTitle: "新增",
+          title: "可手动添加用户信息",
+          imgUrl: require("@/assets/images/help/user/xinzeng.png"),
+        },
+        {
+          btnTitle: "删除",
+          title: "可批量删除用户",
+          imgUrl: require("@/assets/images/help/user/piliangshanchu.png"),
+        },
+        {
+          btnTitle: "导入",
+          title: "可导入xls,xlsx格式的文件中的用户信息(若无模板，可点击下载下载模板下载)",
+          imgUrl: require("@/assets/images/help/user/daoru.png"),
+        },
+        {
+          btnTitle: "导出",
+          title: "可批量导出用户信息",
+          imgUrl: require("@/assets/images/help/user/daochu.png"),
+        },
+        {
+          btnTitle: "状态",
+          title: "可更改用户状态",
+          imgUrl: require("@/assets/images/help/user/zhuangtai.png"),
+        },
+        {
+          btnTitle: "修改",
+          title: "可修改用户信息",
+          imgUrl: require("@/assets/images/help/user/xiugai.png"),
+        },
+        {
+          btnTitle: "删除",
+          title: "可单个删除用户信息",
+          imgUrl: require("@/assets/images/help/user/shanchu.png"),
+        }, {
+          btnTitle: "更多(重置密码)",
+          title: "可重置用户密码",
+          imgUrl: require("@/assets/images/help/user/chongzhimima.png"),
+        }, {
+          btnTitle: "更多(分配角色)",
+          title: "可重新分配用户角色",
+          imgUrl: require("@/assets/images/help/user/fenpeijuese.png"),
+        }
+      ],
       // 遮罩层
       loading: true,
       // 选中数组
@@ -412,11 +546,12 @@ export default {
         status: undefined,
         deptId: undefined
       },
+      fingerList:[],
       // 列信息
       columns: [
         { key: 0, label: `用户编号`, visible: true },
         { key: 1, label: `用户名称`, visible: true },
-        { key: 2, label: `用户昵称`, visible: true },
+        { key: 2, label: `姓名`, visible: true },
         { key: 3, label: `部门`, visible: true },
         { key: 4, label: `手机号码`, visible: true },
         { key: 5, label: `状态`, visible: true },
@@ -450,6 +585,10 @@ export default {
             trigger: "blur"
           }
         ]
+        ,
+        roleIds:[
+          { required: true, message: "用户角色不能为空", trigger: "blur" },
+        ]
       }
     };
   },
@@ -467,10 +606,104 @@ export default {
     });
   },
   methods: {
+    // 录入指纹
+    addFingerPrintAction() {
+      this.isEndFingerPrintAction = true;
+      if (this.ids.length === 0) {
+        this.$alert("请选择用户", "提示", {type: "warning"});
+        this.isEndFingerPrintAction = false;
+      } else if (this.ids.length > 1) {
+        this.$alert("请选择单个用户", "提示", {type: "warning"});
+        this.isEndFingerPrintAction = false;
+      } else {
+        let selectId = this.ids[0];
+        addFingerPrint(selectId).then(result => {
+          if (result.msg === "操作成功") {
+            this.$notify(
+                {
+                  title: "成功",
+                  message: "录入指纹成功",
+                  type: "success",
+                  duration: 2000
+                }
+            )
+            for (let item of this.userList) {
+              if (item.userId === selectId) {
+                item.fingerFea = 1;
+              }
+            }
+            this.$emit("closeFinger")
+          } else {
+            this.$notify(
+                {
+                  title: "失败",
+                  message: result.msg,
+                  type: "error",
+                  duration: 2000
+                }
+            )
+          }
+        }).finally(() => {
+          this.isEndFingerPrintAction = false;
+        });
+      }
+    },
+    //分配钥匙权限
+    addFingerPrintToKeyAction() {
+      this.isEndAddFingerPrintToKeyAction = true;
+
+      if (this.ids.length === 0) {
+        this.$alert("请选择用户", "提示", {type: "warning"});
+        this.isEndAddFingerPrintToKeyAction = false;
+      } else if (this.ids.length > 1) {
+        this.$alert("请选择单个用户", "提示", {type: "warning"});
+        this.isEndAddFingerPrintToKeyAction = false;
+      } else {
+        if (this.fingerList.some(item => {
+          return item.fingerFea === '0'
+        })) {
+          this.$notify(
+              {
+                title: "警告",
+                message: "该用户为录入指纹请先录入指纹",
+                type: "warning",
+              }
+          )
+          this.isEndAddFingerPrintToKeyAction = false;
+          return
+        }
+        addFingerToKey(this.ids[0]).then(result => {
+          if (result.msg == "操作成功") {
+            this.$notify(
+                {
+                  title: "成功",
+                  message: "人员权限分配成功",
+                  type: "success",
+                  duration: 2000
+                }
+            )
+            this.$emit("closeFinger")
+
+          } else {
+            this.$notify(
+                {
+                  title: "失败",
+                  message: result.msg,
+                  type: "error",
+                  duration: 2000
+                }
+            )
+          }
+        }).finally(() => {
+          this.isEndAddFingerPrintToKeyAction = false;
+        });
+      }
+
+    },
     /** 查询用户列表 */
     getList() {
       this.loading = true;
-      listUser(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
+      listPersons(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
           this.userList = response.rows;
           this.total = response.total;
           this.loading = false;
@@ -542,6 +775,7 @@ export default {
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
+      this.fingerList = selection
       this.ids = selection.map(item => item.userId);
       this.single = selection.length != 1;
       this.multiple = !selection.length;
@@ -670,6 +904,11 @@ export default {
     // 提交上传文件
     submitFileForm() {
       this.$refs.upload.submit();
+    },
+    classifiedChange(value) {
+      if (value == '0') {
+        this.form.classifiedLevel = '';
+      }
     }
   }
 };

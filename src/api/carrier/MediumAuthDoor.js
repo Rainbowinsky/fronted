@@ -36,9 +36,10 @@ export function updateMediumAuthDoor(data) {
 }
 
 // 删除载体授权通道门
-export function delMediumAuthDoor(id) {
+export function delMediumAuthDoor(data) {
   return request({
-    url: '/carrier/MediumAuthDoor/' + id,
-    method: 'delete'
+    url: '/carrier/MediumAuthDoor/cancel',
+    method: 'delete',
+    data: data
   })
 }

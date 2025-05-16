@@ -8,14 +8,29 @@
     <div class="right-menu">
       <template v-if="device!=='mobile'">
         <search id="header-search" class="right-menu-item" />
-
-        <el-tooltip content="源码地址" effect="dark" placement="bottom">
-          <ruo-yi-git id="ruoyi-git" class="right-menu-item hover-effect" />
-        </el-tooltip>
-
-        <el-tooltip content="文档地址" effect="dark" placement="bottom">
-          <ruo-yi-doc id="ruoyi-doc" class="right-menu-item hover-effect" />
-        </el-tooltip>
+        <el-dropdown class="right-menu-item" trigger="click" placement="bottom" @command="toMessage" @visible-change="changeDrop">
+          <span class="el-dropdown-link">
+            <el-badge :value="msgTotal" class="el-icon-message-solid">
+            </el-badge>
+          </span>
+          <el-dropdown-menu slot="dropdown">
+            <div class="message-container">
+              <div class="message-title">消息通知</div>
+              <ul class="message-list">
+                <li class="message-item" v-for="(item, idx) in messageList" :key="idx">
+                  <div class="message-content">
+                    <span>{{ item.noticeTitle }}</span>
+                    <span>{{ item.createTime }}</span>
+                  </div>
+                  <div>{{ item.noticeContent }}</div>
+                </li>
+              </ul>
+              <div class="message-footer">
+                <el-dropdown-item>进入消息中心</el-dropdown-item>
+              </div>
+            </div>
+          </el-dropdown-menu>
+        </el-dropdown>
 
         <screenfull id="screenfull" class="right-menu-item hover-effect" />
 
@@ -32,13 +47,16 @@
         </div>
         <el-dropdown-menu slot="dropdown">
           <router-link to="/user/profile">
-            <el-dropdown-item>个人中心</el-dropdown-item>
+            <el-dropdown-item  style="text-align: center;" >个人中心</el-dropdown-item>
           </router-link>
-          <el-dropdown-item @click.native="setting = true">
+          <el-dropdown-item @click.native="setting = true" style="text-align: center;">
             <span>布局设置</span>
           </el-dropdown-item>
-          <el-dropdown-item divided @click.native="logout">
+          <el-dropdown-item divided @click.native="logout"  style="text-align: center;">
             <span>退出登录</span>
+          </el-dropdown-item>
+          <el-dropdown-item divided   style="text-align: center;">
+            <span>版本:V3.1.0</span>
           </el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>
@@ -56,8 +74,18 @@ import SizeSelect from '@/components/SizeSelect'
 import Search from '@/components/HeaderSearch'
 import RuoYiGit from '@/components/RuoYi/Git'
 import RuoYiDoc from '@/components/RuoYi/Doc'
-
+import { getPersonalList,putNotice } from "@/api/system/user";
+import Scoket from "@/utils/scoket.js"
+import { listConfig } from "@/api/system/config";
 export default {
+  data () {
+    return {
+      ws:null,
+      messageList: [],
+      msgTotal: 0,
+      times:null,
+    }
+  },
   components: {
     Breadcrumb,
     TopNav,
@@ -91,7 +119,61 @@ export default {
       }
     }
   },
+  mounted() {
+    this.getMessage(true);
+    this.getConfig().then((configValue) => {
+      this.createWebSoket(configValue)
+    })
+
+  },
   methods: {
+    createWebSoket(configValue) {
+      // 没有特殊要求传参 随意定
+      let id = this.$store.getters.userId;
+      this.ws = new Scoket(id, configValue)
+      this.ws.subscribe('msg', (data) => {
+        this.onWsMessage(data)
+      })
+    },
+    onWsMessage(data) {
+      if (!this.isJsonString(data)) {
+        console.log(data, '接受的消息')
+        this.$store.dispatch('setMsgNum', 1)
+        this.$notify({
+          title: '警告',
+          message: data,
+          type: 'warning'
+        });
+      }
+    },
+    isJsonString(str) {
+      try {
+        JSON.parse(str);
+      } catch (e) {
+        return false;
+      }
+      return true;
+    },
+    async getConfig() {
+      let res = await listConfig({ configKey: 'sys.webSocket.str' })
+      return res.rows[0]?.configValue
+    },
+    toMessage() {
+      this.$router.push({ path: '/message/message' })
+    },
+    async getMessage(bool) {
+      let res = await getPersonalList()
+      this.messageList = res.rows
+      this.msgTotal = res.total
+      if (bool) {
+        this.setIntervalMsg()
+      }
+    },
+    setIntervalMsg() {
+      this.times = setInterval(() => {
+        this.getMessage(false)
+      }, 10000)
+    },
     toggleSideBar() {
       this.$store.dispatch('app/toggleSideBar')
     },
@@ -101,10 +183,31 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
+        clearInterval(this.times);
+        this.times = null;
+        // 关闭scoket
+        if(this.ws) {
+          this.ws.closeWebsocket()
+          this.ws.unsubscribe('msg')
+        }
         this.$store.dispatch('LogOut').then(() => {
           location.href = '/index';
         })
-      }).catch(() => {});
+      }).catch((e) => {
+        console.log(e)
+      });
+    },
+    async changeDrop(bool){
+      if(!bool){
+        for (let i = 0; i < this.messageList.length; i++) {
+          let row = this.messageList[i];
+          row.status = 1;
+          let res = await putNotice(row);
+          if (res.code == 200) {
+            this.msgTotal--;
+          }
+        }
+      }
     }
   }
 }
@@ -156,7 +259,7 @@ export default {
 
     .right-menu-item {
       display: inline-block;
-      padding: 0 8px;
+      padding: 0 15px;
       height: 100%;
       font-size: 18px;
       color: #5a5e66;
@@ -195,6 +298,58 @@ export default {
         }
       }
     }
+
   }
+}
+.message-container{
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  padding: 15px 15px 0 15px;
+  color: #555;
+  .message-title{
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 15px;
+    text-align: center;
+  }
+  .message-list{
+    width: 100%;
+    height: 350px;
+    padding-left: 0 !important;
+    overflow: auto; /* 启用滚动 */
+    -ms-overflow-style: none; /* IE 和 Edge */
+    scrollbar-width: none; /* Firefox */
+    .message-item{
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 5px 3px;
+      border-bottom: 1px solid #eee;
+      .message-content{
+        display: flex;
+        justify-content: space-between;
+      }
+    }
+  }
+  /* 兼容所有浏览器的通用方法 */
+  .message-list::-webkit-scrollbar {
+      display: none;
+    }
+  li {
+    list-style-type: none;
+  }
+  .message-footer{
+    padding-top: 8px;
+    border-top: 1px solid #eee;
+    text-align: center;
+    cursor: pointer;
+  }
+}
+.el-icon-message-solid{
+  font-size: 20px;
+  cursor: pointer;
 }
 </style>
