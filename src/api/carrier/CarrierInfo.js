@@ -160,3 +160,12 @@ export function getHolderCarrier(params) {
     params
   })
 }
+
+
+export function scopeList(params) {
+  return request({
+    url: '/carrier/CarrierInfo/scopeList',
+    method: 'get',
+    params
+  })
+}

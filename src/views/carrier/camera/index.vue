@@ -72,8 +72,8 @@
             v-hasPermi="['carrier:camera:edit']">修改</el-button>
           <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)"
             v-hasPermi="['carrier:camera:remove']">删除</el-button>
-          <el-button size="mini" type="text" icon="el-icon-video-camera-solid"
-            @click="openCamera(scope.row)">关联设备</el-button>
+          <!-- <el-button size="mini" type="text" icon="el-icon-video-camera-solid"
+            @click="openCamera(scope.row)">关联设备</el-button> -->
         </template>
       </el-table-column>
     </el-table>
@@ -506,7 +506,6 @@ export default {
     },
     openCamera(e) {
       this.cameraForm.cameraId = e.id
-
       this.cameraForm.areaId = getParentsById(this.areaOptions, e.locationId, 'id')
       this.getCabinetByLocationIds(e.locationId)
       this.getIndoorByLocationIds(e.locationId)
@@ -635,9 +634,8 @@ export default {
       let req = await listUser()
       this.seletUser = req.rows
       getCamera(id).then(response => {
-        response.data.connectStatus = response.data.connectStatus.toString()
+        response.data.connectStatus = response.data.connectStatus+"";
         this.form = response.data;
-
         this.$set(this.form,'locationIds',getParentsById(this.areaOptions, this.form.locationId,'id'))
         // this.form.locationIds = getParentsById(this.areaOptions, this.form.locationId,'id')
         this.open = true;

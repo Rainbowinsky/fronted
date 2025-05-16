@@ -254,6 +254,7 @@ export default {
       multiple: true,
       // 显示搜索条件
       showSearch: true,
+      selectRow:{},
       // 总条数
       total: 0,
       // 载体操作表格数据
@@ -369,6 +370,7 @@ export default {
     handleUpdate(row) {
       this.reset();
       const id = row.id || this.ids
+      this.selectRow = row
       this.title = "操作记录";
       getCarrierInfo(id).then(response => {
         this.form = response.data;
@@ -379,11 +381,14 @@ export default {
     },
     async getdialoglistCarrier(id) {
       let { pageNum, pageSize } = this.dialogColumn
-      let res = await listCarrierOperationLog({ mediumId:id, pageNum, pageSize })
-      if (res.code == 200) {
-        this.dialogColumn.list = res.rows
-        this.dialogColumn.total = res.total
-      }
+      let obj = { mediumId:this.selectRow.id, pageNum: pageNum, pageSize: pageSize }
+      await listCarrierOperationLog(obj).then(res => {
+        if (res.code == 200) {
+          this.dialogColumn.list = res.rows
+          this.dialogColumn.total = res.total
+        }
+      })
+   
 
     },
     /** 提交按钮 */

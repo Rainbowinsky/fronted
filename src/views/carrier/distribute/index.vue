@@ -66,7 +66,7 @@
       <el-table-column label="申请标题" align="center" prop="applyTitle" />
       <el-table-column label="申请用途" align="center" prop="purpose" />
       <!-- <el-table-column label="申请类型" align="center" prop="levelName" /> -->
-      <el-table-column label="申请人" align="center" prop="applicantName" />
+<!--      <el-table-column label="申请人" align="center" prop="applicantName" />-->
       <el-table-column label="经办人" align="center" prop="operators" />
       <el-table-column label="分发开始时间" align="center" prop="distributeStartDate" />
       <el-table-column label="分发结束时间" align="center" prop="distributeEndDate" />

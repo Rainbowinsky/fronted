@@ -203,6 +203,7 @@
                     label: 'regionName',
                     value: 'id',
                   }" clearable></el-cascader>
+
               </el-form-item>
             </el-col>
             <el-col :span="8">
@@ -241,7 +242,7 @@
               </el-option>
             </el-select>
           </el-form-item> -->
-           
+
             <el-col :span="8">
               <el-form-item label="保密期限截止日期" prop="secrecyEndTime">
                 <el-date-picker clearable v-model="form.secrecyEndTime" @change="secrecyEndTimeChange" type="date"
@@ -647,7 +648,9 @@ export default {
     },
     // 取消按钮
     closeDialog() {
-      this.$refs.userTable.clearSelection()
+      if(this.$refs.userTable) {
+        this.$refs.userTable.clearSelection()
+      }
       this.deptReset()
       this.reset();
       this.open = false;
@@ -701,6 +704,8 @@ export default {
     },
     selectUserChange(value) {
       this.form.responsiblePerson = this.seletUser.find(e => e.userId == value).nickName
+      this.form.holderNameId = value
+      this.form.holderName = this.seletUser.find(e => e.userId == value).nickName
     },
     selectionUserChange(row) {
       this.scopeUserList = row
@@ -724,9 +729,7 @@ export default {
     //     this.departOptions = res.data.filter(e => e.parentId !== '0')
     //   }
     // },
-    async getlistDept() {
 
-    },
     async getlistUser() {
       let req = await listUser({ pageNum: 1, pageSize: 9999 })
       this.seletUser = req.rows.map(e => {
@@ -742,9 +745,17 @@ export default {
       this.disabled = false;
       await this.getlistLocation();
       await this.getlistUser()
+      await this.getDeptTree()
       this.cabinetList = await this.getSelectCarrCabinet()
       // await this.getlistDept()
-      this.getDeptTree()
+
+      let userId = this.$store.getters.userId
+      this.form.responsiblePersonId = userId
+      this.form.responsiblePerson = this.seletUser.find(e => e.userId == userId).nickName
+
+      this.form.holderNameId = userId
+      this.form.holderName = this.seletUser.find(e => e.userId == userId).nickName
+
       this.title = "添加载体信息";
     },
     handleWithdraw(row) {
@@ -764,7 +775,7 @@ export default {
     },
     /** 修改按钮操作 */
     async handleUpdate(row, type) {
-      this.disabled = type === 'view'
+      this.disabled = type === 'view';
       this.reset();
       const id = row.id || this.ids
       this.getDeptTree()
@@ -780,7 +791,6 @@ export default {
         } else {
           form.cabinetGroupIdList = []
         }
-        if (type == 'onceMore') delete form.id
         this.form = form;
         let scopeUserList = response.data.scopeList || []
         this.title = type === 'view' ? '查看载体信息' : "修改载体信息";
@@ -790,7 +800,9 @@ export default {
             this.userList.forEach(item => {
               let idx = scopeUserList.findIndex(e => e.userId == item.userId)
               if (idx > -1) {
-                this.$refs.userTable.toggleRowSelection(item, true)
+                if(this.$refs.userTable) {
+                  this.$refs.userTable.toggleRowSelection(item, true)
+                 }
               }
             })
           }
@@ -869,8 +881,28 @@ export default {
         this.departOptions = form.children;
       }
     },
+
+    findItemById(data, id) {
+      for (let i = 0; i < data.length; i++) {
+        let item = data[i];
+        if (item.id === id) {
+          return item;
+        }
+        if (item.children && item.children.length > 0) {
+          let result = this.findItemById(item.children, id);
+          if (result) {
+            return result;
+          }
+        }
+      }
+      return null;
+    },
+
     departChange(value) {
-      this.form.departmentId = value[value.length - 1];
+     let obj = this.findItemById(this.deptOptions,value[value.length - 1])
+      this.form.departmentId = obj.id;
+      this.form.departmentName = obj.label
+
     },
     secrecyEndTimeChange(value) {
       let day = getDays(null, value)
@@ -925,7 +957,7 @@ export default {
           if (this.form.secrecyEndTime) {
             this.form.secrecyEndTime = this.form.secrecyEndTime + ' 00:00:00'
           }
-          if (this.form.id != null) {
+          if (this.form.applyType===1) {
             let params = {
               ...this.form,
               ...cabinetInfo,

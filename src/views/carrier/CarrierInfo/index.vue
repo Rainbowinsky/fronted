@@ -161,7 +161,7 @@
             </el-col>
             <el-col :span="8">
               <el-form-item label="rfid编码" prop="rfid">
-                <el-input v-model="form.rfid" :disabled="disabled" placeholder="请输入rfid编码" />
+                <el-input v-model="form.rfid" disabled placeholder="请输入rfid编码" />
               </el-form-item>
             </el-col>
             <el-col :span="8">
@@ -375,7 +375,7 @@
           </el-row>
         </div>
       </div>
-      <div v-else>
+      <div v-else style="width: 100%;">
         <el-table v-loading="loading" row-key="userId" height="280" ref="userTable" :data="form.scopeList">
           <el-table-column label="用户编号" align="center" key="userId" prop="userId" v-if="columns[0].visible" />
           <el-table-column label="账号" align="center" key="userName" prop="userName" v-if="columns[1].visible"
@@ -397,9 +397,11 @@
             </template>
           </el-table-column>
         </el-table>
-        <pagination v-show="userPages.total > 0" :total="userPages.total" :page.sync="userPages.pageNum"
-          :limit.sync="userPages.pageSize" @pagination="getuserList('curr')" />
-      </div>
+        <pagination v-show="scopeTotal > 0" :total="scopeTotal" :page.sync="scopeQueryParams.pageNum"
+          :limit.sync="scopeQueryParams.pageSize" @pagination="getScopeList()"  style="margin-right: 10%;"/>
+          </div>
+        <!-- <pagination v-show="userPages.total > 0" :total="userPages.total" :page.sync="userPages.pageNum"
+          :limit.sync="userPages.pageSize" @pagination="getuserList('curr')" /> -->
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm" v-if="!disabled">提交</el-button>
         <el-button @click="closeDialog">取消</el-button>
@@ -525,7 +527,8 @@ import {
   updateCarrierInfo,
   getSelectCarrCabinet,
   carrierBindEpc,
-  mediumqueryRFID, mediuregisterRfid
+  mediumqueryRFID, mediuregisterRfid,
+  scopeList
 } from "@/api/carrier/CarrierInfo";
 import { listDept } from "@/api/system/dept";
 import { listLocation } from "@/api/carrier/location";
@@ -633,6 +636,7 @@ export default {
       userList: [],
       seletUser: [],
       scopeUserList: [],
+      scopeUSerTotal: 0,
       cabinetList: [],
       companyOptions: [],
       departOptions: [],
@@ -642,6 +646,7 @@ export default {
         status: undefined,
         deptId: undefined,
       },
+      selectRow: {},
       userPages: {
         pageNum: 1,
         pageSize: 10,
@@ -666,24 +671,24 @@ export default {
       ],
       // 表单校验
       rules: {
-        // name: [
-        //   { required: true, message: "载体名称不能为空", trigger: "blur" }
-        // ],
+        name: [
+          { required: true, message: "载体名称不能为空", trigger: "blur" }
+        ],
         // deviceSerialNumber: [
         //   { required: true, message: "sn码不能为空", trigger: "blur" }
         // ],
         // number: [
         //   { required: true, message: "载体编号不能为空", trigger: "blur" }
         // ],
-        // type: [
-        //   { required: true, message: "载体类型不能为空", trigger: "change" }
-        // ],
+        type: [
+          { required: true, message: "载体类型不能为空", trigger: "change" }
+        ],
         // rfid: [
         //   { required: true, message: "rfid编码不能为空", trigger: "blur" }
         // ],
-        // responsiblePersonId: [
-        //   { required: true, message: "责任人不能为空", trigger: "change" }
-        // ],
+        responsiblePersonId: [
+          { required: true, message: "负责人不能为空", trigger: "change" }
+        ],
         // cabinetGroupIdList: [
         //   { required: true, message: "存放柜子不能为空", trigger: "change" }
         // ],
@@ -699,21 +704,21 @@ export default {
         // secrecyEndTime: [
         //   { required: true, message: "保密期限截止日期", trigger: "change" }
         // ],
-        // securityLevel: [
-        //   { required: true, message: "密级不能为空", trigger: "change" }
-        // ],
+        securityLevel: [
+          { required: true, message: "密级不能为空", trigger: "change" }
+        ],
         // usefulLife: [
         //   { required: true, message: "使用寿命不能为空", trigger: "blur" }
         // ],
-        // holderNameId: [
-        //   { required: true, message: "当前持有者不能为空", trigger: "chang" }
-        // ],
+        holderNameId: [
+          { required: true, message: "当前持有者不能为空", trigger: "chang" }
+        ],
         // companyName: [
         //   { required: true, message: "生产单位不能为空", trigger: "chang" }
         // ],
-        // departmentId: [
-        //   { required: true, message: "部门不能为空", trigger: "chang" }
-        // ],
+        departmentId: [
+          { required: true, message: "部门不能为空", trigger: "chang" }
+        ],
         // documentNumber: [
         //   { required: true, message: "文号不能为空", trigger: "blur" }
         // ],
@@ -742,7 +747,12 @@ export default {
         number: 0,
         result: ""
       },
-      writeNumber: 0
+      writeNumber: 0,
+      scopeQueryParams:{
+        pageNum: 1,
+        pageSize: 10,
+      },
+      scopeTotal:0,
     };
   },
 
@@ -797,6 +807,14 @@ export default {
       let req = await listData({ dictType: 'secrecy_level' })
       this.secrecyLevel = req.rows
     },
+    getScopeList(){
+      let obj = this.scopeQueryParams 
+      obj.id = this.selectRow.id
+      scopeList(obj).then(res => {
+          this.scopeUserList = res.rows 
+          this.scopeTotal = res.total
+        })
+    },
     /** 查询载体信息列表 */
     getList() {
       this.loading = true;
@@ -815,7 +833,9 @@ export default {
     },
     // 取消按钮
     closeDialog() {
-      this.$refs.userTable.clearSelection()
+      if(this.$refs.userTable) {
+        this.$refs.userTable.clearSelection()
+       }
       this.deptReset()
       this.reset();
       this.open = false;
@@ -846,11 +866,16 @@ export default {
       this.multiple = !selection.length
     },
     selectUserChange(value) {
+      console.log(value)
       this.form.responsiblePerson = this.seletUser.find(e => e.userId == value).nickName
+      this.form.holderNameId = value
+      this.form.holderName = this.seletUser.find(e => e.userId == value).nickName
     },
     selectionUserChange(row) {
       console.log(row, 'rowrow')
-      this.scopeUserList = row
+      if(!this.initState) {
+        this.scopeUserList = row
+      } 
     },
     checkSelectable() {
       if (this.disabled) {
@@ -884,7 +909,6 @@ export default {
     async handleAdd() {
       this.disabled = false;
       this.reset();
-
       this.getlistUser()
       this.cabinetList = await this.getSelectCarrCabinet()
       this.getlistDept()
@@ -895,6 +919,7 @@ export default {
     },
     /** 修改按钮操作 */
     async handleUpdate(row, type) {
+      this.selectRow = row;
       this.disabled = type === 'view'
       this.reset();
       const id = row.id || this.ids
@@ -912,17 +937,30 @@ export default {
         }
         this.form = form;
         this.scopeUserList = response.data.scopeList || []
+
+
         this.title = type === 'view' ? '查看载体信息' : "修改载体信息";
         this.open = true;
-        this.$nextTick(() => {
+        let obj = this.scopeQueryParams 
+        obj.id = id
+        scopeList(obj).then(res => {
+          this.scopeUserList = res.rows 
+          this.scopeTotal = res.total
+          this.$nextTick(() => {
           if (this.scopeUserList.length) {
+            this.initState = true
+            console.log(this.scopeUserList ,  this.userList)
             this.userList.forEach(item => {
-              let idx = this.scopeUserList.findIndex(e => e.userId == item.userId)
+              console.log(item)
+              let idx = this.scopeUserList.findIndex(e => e.userId === item.userId)
+              console.log(idx)
               if (idx > -1) {
                 this.$refs.userTable.toggleRowSelection(item, true)
               }
             })
+            this.initState = false
           }
+        })
         })
       });
     },

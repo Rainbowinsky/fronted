@@ -17,7 +17,7 @@
       </el-form-item>
       <!-- <el-form-item label="申请类型" prop="level">
         <el-select v-model="queryParams.level" clearable placeholder="请选择申请类型">
-          <el-option 
+          <el-option
             v-for="item in levelOption"
             :key="item.dictValue"
             :label="item.dictLabel"
@@ -37,7 +37,7 @@
       <el-table-column label="申请标题" align="center" prop="applyTitle" />
       <el-table-column label="申请用途" align="center" prop="purpose" />
       <!-- <el-table-column label="申请类型" align="center" prop="levelName" /> -->
-      <el-table-column label="申请人" align="center" prop="applicantName" />
+<!--      <el-table-column label="申请人" align="center" prop="applicantName" />-->
       <el-table-column label="经办人" align="center" prop="operators" />
       <el-table-column label="预计申领日期" align="center" prop="distributeDate" width="180">
       </el-table-column>
@@ -60,7 +60,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -261,7 +261,7 @@ export default {
     },
     selectAll() {
       this.$refs.multipleTable.toggleAllSelection();
-    }, 
+    },
     handleSelectionChange(rows) {
       this.distributeDetailList = rows
     },
@@ -279,7 +279,7 @@ export default {
           });
         }
       }).catch(() => {});
-      
+
     },
     /** 提交按钮 */
     async submitForm() {

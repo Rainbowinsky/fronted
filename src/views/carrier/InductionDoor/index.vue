@@ -129,8 +129,8 @@
             @click="handleDelete(scope.row)"
             v-hasPermi="['carrier:InductionDoor:remove']"
           >删除</el-button>
-          <el-button size="mini" type="text" icon="el-icon-video-camera-solid"
-          @click="openCamera(scope.row)">关联摄像头</el-button>
+          <!-- <el-button size="mini" type="text" icon="el-icon-video-camera-solid"
+          @click="openCamera(scope.row)">关联摄像头</el-button> -->
         </template>
       </el-table-column>
     </el-table>

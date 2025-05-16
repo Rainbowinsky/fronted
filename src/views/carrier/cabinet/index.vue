@@ -34,6 +34,12 @@
         <el-button type="danger" plain icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete"
           v-hasPermi="['carrier:cabinet:remove']">删除</el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button size="mini" type="primary" v-hasPermi="['carrier:cabinet:task']" @click="openStocktakingDialog()">柜格盘点日志</el-button>
+      </el-col>
+
+
+    
       <!-- <el-col :span="1.5">
         <el-button
           type="warning"
@@ -47,22 +53,30 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="cabinetList" @selection-change="handleSelectionChange" :default-expand-all="isExpandAll"
-              :tree-props="{children: 'cabinetItemList', hasChildren: 'hasChildren'}">
+    <el-table v-loading="loading" :data="cabinetList" @selection-change="handleSelectionChange"
+      :default-expand-all="isExpandAll" :tree-props="{ children: 'cabinetItemList', hasChildren: 'hasChildren' }">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column v-for="item in columns" :key="item.prop" :prop="item.prop" :label="item.label"
         :formatter="item.formatter"></el-table-column>
       <el-table-column label="操作" width="150" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-
+            
           <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)"
             v-hasPermi="['carrier:cabinet:edit']">修改</el-button>
           <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)"
             v-hasPermi="['carrier:cabinet:remove']">删除</el-button>
-          <el-button size="mini" type="text" icon="el-icon-video-camera-solid"
-            @click="openCamera(scope.row)">关联摄像头</el-button>
-          <el-button size="mini" type="text" icon="el-icon-video-camera-solid"
-                     @click="handDetails(scope.row)">柜格详情</el-button>
+            <el-dropdown>
+              <span class="el-dropdown-link">
+                操作<i class="el-icon-arrow-down el-icon--right"></i>
+              </span>
+              <el-dropdown-menu slot="dropdown">
+                <el-dropdown-item v-hasPermi="['carrier:cabinet:bindCamera']" @click.native="openCamera(scope.row)"  icon="el-icon-video-camera-solid">关联摄像头</el-dropdown-item>
+                <el-dropdown-item  v-hasPermi="['carrier:cabinet:cabinetInfo']"  @click.native="handDetails(scope.row)"  icon="el-icon-info">柜格详情</el-dropdown-item>
+                <el-dropdown-item @click.native="onSiteMonitoringAll(scope.row)" v-hasPermi="['carrier:cabinet:stocking']" icon="el-icon-search">柜组盘点</el-dropdown-item>
+                <el-dropdown-item @click.native="siteMonitoringOnTime(scope.row)" v-hasPermi="['carrier:cabinet:stockingTask']" icon="el-icon-info">定时盘点设置</el-dropdown-item>
+              </el-dropdown-menu>
+            </el-dropdown>
+         
         </template>
       </el-table-column>
     </el-table>
@@ -71,12 +85,12 @@
       @pagination="getList" />
 
     <!-- 添加或修改在位柜对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="60%" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="70%" append-to-body>
       <el-row :gutter="10">
         <el-form class="class_form" ref="form" :model="form" :rules="rules" label-width="130px" :inline="true">
           <el-col :span="8">
             <el-form-item label="连接状态" prop="connectStatus" v-if="dialogEdit">
-              <el-select v-model="form.connectStatus" placeholder="请选择状态">
+              <el-select v-model="form.status" placeholder="请选择状态">
                 <el-option v-for="item in connectStatus" :key="item.dictValue" :label="item.dictLabel"
                   :value="item.dictValue">
                 </el-option>
@@ -85,7 +99,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="设备启用状态" prop="status">
-              <el-switch class="switch" v-model="form.status" active-color="#13ce66" inactive-color="#eaecf0"
+              <el-switch class="switch" v-model="form.connectStatus" active-color="#13ce66" inactive-color="#eaecf0"
                 :active-value="1" :inactive-value="0" active-text="启用" inactive-text="停用">
               </el-switch>
             </el-form-item>
@@ -189,6 +203,188 @@
         <el-button type="primary" @click="submitBindCamera">提交</el-button>
       </span>
     </el-dialog>
+    <!-- 定时盘点任务弹窗-->
+    <el-dialog :title="monitoringDialogTitle" :visible.sync="monitoringDialogOpen" @close="cancelCabinetTaskDialog" width="50%" append-to-body>
+      <div class="info-box">
+        <h3 style="margin-top: 10px; margin-bottom:10px; margin-left:20px">添加定时任务</h3>
+        <el-row :gutter="10">
+          <el-form class="class_form" ref="cabinetTaskForm" :model="cabinetTaskForm" :rules="cabinetTaskRules"
+            label-width="150px" :inline="true">
+            <el-col :span="12">
+              <el-form-item label="运行时间" prop="pointTime">
+                <el-time-picker v-model="cabinetTaskForm.pointTime" format="HH:mm" value-format="HH:mm"
+                  :disabled="disabled" placeholder="请选择">
+                </el-time-picker>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="是否重复运行" prop="izRepeat">
+                <el-select v-model="cabinetTaskForm.izRepeat" placeholder="请选择是否重复">
+                  <el-option v-for="item in izRepeatList" :key="item.dictValue" :label="item.dictLabel"
+                    :value="item.dictValue">
+                  </el-option>
+                </el-select>
+              </el-form-item>
+
+            </el-col>
+            <el-col :span="24">
+              <div style="width: 100%;">
+                <el-button type="primary" size="small" @click="submitCabinetTask"
+                  style="float:right;margin-right:30px;margin-bottom:10px">确
+                  定</el-button>
+              </div>
+            </el-col>
+          </el-form>
+        </el-row>
+      </div>
+      <div :key="'tab1'">
+        <el-table :data="cabinetTaskList">
+          <el-table-column type="index" label="序号" width="50" />
+          <el-table-column label="开始时间" align="center" prop="pointTime" />
+          <el-table-column label="是否重复" align="center" prop="izRepeat" >
+            <template slot-scope="scope">
+              {{ scope.row.izRepeat === 1?'是':'否'}}
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="150" align="center" class-name="small-padding fixed-width">
+            <template slot-scope="scope">
+            <el-button size="mini" type="text" icon="el-icon-delete" @click="deleteCarrCabinetTaskInfo(scope.row)" >删除</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+        <pagination v-show="cabinetTaskTotal > 0" :total="cabinetTaskTotal" :page.sync="cabinetTaskForm.pageNum"
+          :limit.sync="cabinetTaskForm.pageSize" @pagination="getCabinetTaskList" />
+      </div>
+
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="cancelCabinetTaskDialog">关 闭</el-button>
+      </div>
+    </el-dialog>
+
+    <!-- 关联摄像头 -->
+    <el-dialog title="盘点日志" :visible.sync="stocktakingDialogOpen" width="80%" @close="colseStocktakingDialog">
+      <el-form :model="stocktakingQueryParams" ref="stocktakingForm" inline label-width="80px">
+
+        <el-form-item label="触发类型">
+          <el-select v-model="stocktakingQueryParams.triggerType" placeholder="请选择是否重复">
+            <el-option v-for="item in triggerList" :key="item.dictValue" :label="item.dictLabel"
+              :value="item.dictValue">
+            </el-option>
+          </el-select>
+        </el-form-item> 
+        <el-form-item label="盘点类型">
+          <el-select v-model="stocktakingQueryParams.monitorType" placeholder="请选择是否重复">
+            <el-option v-for="item in monitorList" :key="item.dictValue" :label="item.dictLabel"
+              :value="item.dictValue">
+            </el-option>
+          </el-select>
+        </el-form-item> 
+        
+        <el-form-item label="柜组名称">
+          <el-input v-model="stocktakingQueryParams.cabinetName" placeholder="请输入柜组名称"></el-input>
+        </el-form-item> 
+
+        <el-form-item label="柜格编号">
+          <el-input v-model="stocktakingQueryParams.cabinetItemCode" placeholder="请输入柜格编号"></el-input>
+        </el-form-item>
+
+        <el-form-item>
+          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleStocktakingQuery">搜索</el-button>
+          <el-button icon="el-icon-refresh" size="mini" @click="resetStocktakingQuery">重置</el-button>
+        </el-form-item>
+      </el-form>
+
+      <el-card style="margin-left: 10px;">
+        <el-table :data="stocktakingList" height="400" >
+          <el-table-column type="index" label="序号" width="50" />
+          <el-table-column label="触发类型" align="center" prop="triggerType" >
+             <template slot-scope="scope">
+            {{ scope.row.triggerType === '1'?'手动盘点':'定时盘点'}}
+          </template>
+        </el-table-column>
+          <el-table-column label="盘点类型" align="center" prop="monitorType" >
+            <template slot-scope="scope">
+              {{ scope.row.monitorType === '2'?'柜格盘点':'柜组盘点'}}
+            </template>
+          </el-table-column>
+          <el-table-column label="柜组名称" align="center" prop="cabinetName" />
+          <el-table-column label="柜格名称" align="center" prop="cabinetItemCode" />
+          <el-table-column label="盘点时间" align="center" prop="createTime" />
+          
+          <el-table-column label="操作" width="150" align="center" class-name="small-padding fixed-width">
+            <template slot-scope="scope">
+            <el-button size="mini" type="text" icon="el-icon-info" @click="getStocktakingListInfo(scope.row)" >盘点详情</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+        <pagination v-show="stocktakingTotal > 0" :total="stocktakingTotal" :page.sync="stocktakingQueryParams.pageNum"
+          :limit.sync="stocktakingQueryParams.pageSize" @pagination="getStocktakingList" />
+      </el-card>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="colseStocktakingDialog">关 闭</el-button>
+      </span>
+      
+      
+    </el-dialog>
+
+    <el-dialog title="盘点日志详情" :visible.sync="stocktakingDetailsOpen" width="80%" @close="closeStocktakingDetail" style="z-index: 999;">
+      <el-card style="margin-left: 10px; width: calc(100% - 10px);">
+        <h3>盘点任务信息</h3>
+        <el-descriptions :column="2" size="medium">
+          <el-descriptions-item label="柜组名称">{{ stocktaking.cabinetName }}</el-descriptions-item>
+          <el-descriptions-item label="触发类型">{{ stocktaking.triggerType === 2?'手动盘点':'定时盘点' }}</el-descriptions-item>
+          <el-descriptions-item label="盘点时间">{{ stocktaking.createTime }}</el-descriptions-item>
+          <el-descriptions-item label="盘点类型">{{ stocktaking.monitorType === 1?'柜格盘点':'柜组盘点' }}</el-descriptions-item>
+        </el-descriptions>
+      </el-card>
+      <div style="display: flex; margin-top:20px; margin-bottom:20px;"> 
+        <el-card style="margin-left: 10px; width: calc(50% - 10px);">
+          <h3>历史记录</h3>
+          <el-table :data="cabinetHistoryDetails" height="300" >
+            <el-table-column type="index" label="序号" width="50" />
+            <el-table-column label="名称" align="center" prop="name" />
+            <el-table-column label="载体类型" align="center" prop="typeName" />
+            <el-table-column label="载体编号" align="center" prop="number" />
+            <el-table-column label="柜组名称" align="center" prop="cabinetGroupName" />
+            <el-table-column label="柜格序号" align="center" prop="cabinetCellStorageNumber" />
+          </el-table>
+        </el-card>
+        <el-card style="margin-left: 10px; width: calc(50% - 10px);">
+          <h3>监测结果</h3>
+          <el-table :data="checkInfo" height="300" >
+            <el-table-column type="index" label="序号" width="50" />
+            <el-table-column label="名称" align="center" prop="name" />
+            <el-table-column label="载体类型" align="center" prop="typeName" />
+            <el-table-column label="载体编号" align="center" prop="number" />
+            <el-table-column label="柜组名称" align="center" prop="cabinetGroupName" />
+            <el-table-column label="柜格序号" align="center" prop="cabinetCellStorageNumber" />
+          </el-table>
+        </el-card>
+      </div>
+      <div v-if="errorInfoDetails && errorInfoDetails.length > 0 ">
+        <el-card style="margin-left: 10px;" >
+        <h3>错误信息</h3>
+        <el-table :data="errorInfoDetails" height="300" >
+          <el-table-column type="index" label="序号" width="50" />
+          <el-table-column label="名称" align="center" prop="carrierName" />
+          <el-table-column label="载体类型" align="center" prop="typeName" />
+          <el-table-column label="载体编号" align="center" prop="carrierNumber" />
+          <el-table-column label="错误信息" align="center" prop="info" />
+        </el-table>
+        </el-card>
+      </div>
+      
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="closeStocktakingDetail">关 闭</el-button>
+      </span>
+      
+      
+    </el-dialog>
+
+
+
+
+
   </div>
 </template>
 
@@ -198,6 +394,8 @@ import {
   updateCabinet, selectLocationCameraList,
   getCameraListByCabinetId, connectionCamera
 } from "@/api/carrier/cabinet";
+
+import { cabinetDetection, carrCabinetTask, addCarrCabinetTask, deleteCarrCabinetTask,getCabinetCheckInfoList } from "@/api/carrier/CabinetItem";
 import { listData } from "@/api/system/dict/data";
 import { listLocation } from "@/api/carrier/location";
 import { getParentsById } from "@/utils/ruoyi.js";
@@ -237,7 +435,7 @@ export default {
       }
     }
     return {
-      isExpandAll:true,
+      isExpandAll: true,
       cameraList: [],
       cameraOpt: [],
       cameraForm: {},
@@ -256,6 +454,26 @@ export default {
       total: 0,
       // 在位柜表格数据
       cabinetList: [],
+      cabinetTaskList: [],
+      izRepeatList: [
+        {
+          dictLabel: '是',
+          dictValue: '1',
+        },
+        {
+          dictLabel: '否',
+          dictValue: '0',
+        }
+      ],
+      cabinetTaskForm: {
+        pointTime: '',
+        izRepeat: '',
+        cabinetId: '',
+        cabinetName: '',
+        pageSize: 10,
+        pageNum: 1
+      },
+      stocktakingDialogOpen:false,
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -282,6 +500,16 @@ export default {
       locationOptions: [],
       connectStatus: [],
       deviceStatus: [],
+      stocktakingQueryParams: {
+        pageNum: 1,
+        pageSize: 10,
+        triggerType:undefined,
+        monitorType:undefined,
+        cabinetName:undefined,
+        cabinetItemCode:undefined,
+        createBy:this.$store.getters.userId
+      },
+      stocktakingTotal:0,
       // 表单参数
       form: {},
       // 表单校验
@@ -320,16 +548,25 @@ export default {
           { required: true, message: "mac不能为空", trigger: "blur" }
         ],
       },
+      cabinetTaskRules: {
+        pointTime: [
+          { required: true, message: "运行时间不可为空", trigger: "change" }
+        ],
+        izRepeat: [
+          { required: true, message: "是否重复状态不可为空", trigger: "change" }
+        ],
+
+      },
       columns: [
         { label: '柜组名称', prop: 'cabinetName' },
         { label: 'ip地址', prop: 'ipAddress' },
         {
-          label: '连接状态', prop: 'connectStatus', formatter: (row) => {
-            return this.connectStatus.find(item => item.dictValue == row.connectStatus)?.dictLabel || ''
+          label: '连接状态', prop: 'status', formatter: (row) => {
+            return this.connectStatus.find(item => item.dictValue == row.status)?.dictLabel || ''
           }
         },
         {
-          label: '启用状态', prop: 'status', formatter: (row) => {
+          label: '启用状态', prop: 'connectStatus', formatter: (row) => {
             return this.deviceStatus.find(item => item.dictValue == row.status)?.dictLabel || ''
           }
         },
@@ -342,8 +579,34 @@ export default {
         { label: '最长开门时间', prop: 'openMaxTime' },
         { label: '备注', prop: 'remark' },
       ],
-      smallTree: []
+      smallTree: [],
+      monitoringDialogOpen: false,
+      cabinetTaskTotal: 0,
+      monitoringDialogTitle: '',
+      stocktakingList:[],
+      triggerList:[{
+          dictLabel: '手动盘点',
+          dictValue: '1',
+        },
+        {
+          dictLabel: '定时盘点',
+          dictValue: '2',
+        }],
+      monitorList:[{
+          dictLabel: '柜格盘点',
+          dictValue: '1',
+        },
+        {
+          dictLabel: '柜组盘点',
+          dictValue: '2',
+        }],
+        stocktakingDetailsOpen:false,
+        cabinetHistoryDetails:[],
+        errorInfoDetails:[],
+        checkInfo:[],
+        stocktaking:{},
     };
+   
   },
   async created() {
     await this.getlistLocation()
@@ -380,6 +643,16 @@ export default {
         }
       })
     },
+    onSiteMonitoringAll(row) {
+      let id = row.id
+      cabinetDetection(id).then(res => {
+        this.$message({
+            type: 'success',
+            message: '柜组盘点任务已下发!'
+          });
+
+      })
+    },
     cancelBindCamera() {
       this.dialogVisible = false
       this.cameraForm = {}
@@ -404,6 +677,71 @@ export default {
         label: str,
         cameraId: this.cameraForm.carmeId
       })
+    },
+    getCabinetTaskList() {
+      let obj = {
+        pageNum: this.cabinetTaskForm.pageNum,
+        pageSize: this.cabinetTaskForm.pageSize,
+        cabinetId: this.cabinetTaskForm.cabinetId
+      }
+      carrCabinetTask(obj).then(res => {
+        if (res) {
+          this.cabinetTaskTotal = res.total
+          this.cabinetTaskList = res.rows
+        }
+      })
+    },
+    submitCabinetTask() {
+      this.$refs["cabinetTaskForm"].validate(valid => {
+        if (valid) {
+          let obj = {
+            pointTime: this.cabinetTaskForm.pointTime,
+            izRepeat: this.cabinetTaskForm.izRepeat,
+            cabinetId: this.cabinetTaskForm.cabinetId,
+            cabinetName: this.cabinetTaskForm.cabinetName,
+          }
+          addCarrCabinetTask(obj).then(res => {
+            if (res) {
+              if (res.code === 200) {
+                this.$message({
+                  type: 'success',
+                  message: '新增定时任务成功!'
+                })
+              }
+              this.getCabinetTaskList()
+            }
+          })
+        }
+      });
+    },
+
+    deleteCarrCabinetTaskInfo(row) {
+      let ids = []
+      ids.push(row.id)
+      deleteCarrCabinetTask(ids).then(res => {
+        if (res) {
+          this.$message({
+            type: 'success',
+            message: '删除定时任务成功!'
+          })
+          this.getCabinetTaskList()
+        }
+      })
+    },
+    cancelCabinetTaskDialog() {
+      this.cabinetTaskForm = {
+        pointTime: '',
+        izRepeat: '',
+        cabinetId: '',
+        cabinetName: '',
+        pageNum: 1,
+        pageSize: 10
+      }
+      this.monitoringDialogOpen = false;
+      this.cabinetTaskList = []
+    },
+    cancelCabinetTask() {
+
     },
     areaChange(e) {
       if ((Array.isArray(e) && !e.length) || !Array.isArray(e)) {
@@ -508,6 +846,19 @@ export default {
       this.open = true;
       this.title = "添加在位柜";
     },
+    siteMonitoringOnTime(row) {
+      this.monitoringDialogTitle = '定时任务设置'
+      this.cabinetTaskForm = {
+        cabinetId: row.id,
+        cabinetName: row.cabinetName,
+        pageNum: 1,
+        pageSize: 10
+      }
+      this.getCabinetTaskList();
+      this.monitoringDialogOpen = true
+      this.resetForm("cabinetTaskForm");
+    
+    },
     /** 修改按钮操作 */
     handleUpdate(row, type) {
       this.dialogEdit = true
@@ -570,16 +921,91 @@ export default {
       }, `cabinet_${new Date().getTime()}.xlsx`)
     },
 
-    handDetails(row){
+    handDetails(row) {
       this.$router.push({
-        name: 'CabinetItem',
-        params:{id:row.id}
+        path: 'CabinetItem',
+        query: {
+          id: row.id
+        }
       })
+    },
+    openStocktakingDialog(){
+      this.stocktakingList = [],
+      this.stocktakingDialogOpen = true,
+      this.getStocktakingList();
+    },
+    colseStocktakingDialog(){
+      this.stocktakingDialogOpen = false
+      this.stocktakingQueryParams= {
+        pageNum: 1,
+        pageSize: 10,
+        triggerType:undefined,
+        monitorType:undefined,
+        cabinetName:undefined,
+        cabinetItemCode:undefined,
+      }
+      this.resetForm("stocktakingForm");
+    },
+    handleStocktakingQuery(){
+      this.getStocktakingList();
+    },
+    resetStocktakingQuery(){
+      this.stocktakingQueryParams= {
+        pageNum: 1,
+        pageSize: 10,
+        triggerType:undefined,
+        monitorType:undefined,
+        cabinetName:undefined,
+        cabinetItemCode:undefined,
+        createBy:this.$store.getters.userId
+      }
+      this.getStocktakingList();
+    },
+    getStocktakingList(){
+      console.log(this.stocktakingQueryParams)
+      getCabinetCheckInfoList(this.stocktakingQueryParams).then(res => {
+        if(res) {
+          this.stocktakingList = res.rows
+          this.stocktakingTotal = res.total
+        }
+      })
+    },
+    
+    getStocktakingListInfo(row){
+      console.log(row)
+      let cabinetHistoryDetails = JSON.parse(row.cabinetHistoryDetails);
+      let errorInfoDetails = JSON.parse(row.errorInfoDetails);
+      let checkInfo = JSON.parse(row.checkInfo);
+
+      console.log(cabinetHistoryDetails,errorInfoDetails,checkInfo)
+
+      this.cabinetHistoryDetails = cabinetHistoryDetails;
+      this.checkInfo = checkInfo;
+      this.errorInfoDetails = errorInfoDetails;
+      this.stocktakingDetailsOpen = true;
+      this.stocktaking = row
+    },
+
+    closeStocktakingDetail(){
+      this.stocktaking = {}
+      this.cabinetHistoryDetails = [];
+      this.checkInfo = [];
+      this.errorInfoDetails = [];
+      this.stocktakingDetailsOpen = false;
     }
+
   }
 };
 </script>
 <style lang="scss" scoped>
+.info-box {
+  border: 1px solid rgb(220, 223, 230);
+  border-radius: 5px;
+  padding-top: 10px;
+  background-color: rgba(220, 223, 230, 0.20);
+  margin-bottom: 15px;
+}
+
 input[aria-hidden=true] {
   display: none !important;
 }
